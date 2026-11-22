@@ -223,6 +223,36 @@ def test_bl109_entropy_health_check_and_unique_words(monkeypatch):
     assert len(set(m24.split())) == 24
 
 
+def test_s1_qa_defensive_branches_and_edge_cases(monkeypatch, tmp_path: Path):
+    """Cobertura QA de todos os branches defensivos do motor criptográfico (Sprint 1)."""
+    # 1. Wordlist ausente
+    with pytest.raises(crypto_engine.WordlistIntegrityError, match="não encontrada"):
+        crypto_engine.load_wordlist(tmp_path / "missing_bip39.txt")
+    # 2. Tamanhos de bytes inválidos em entropy_to_mnemonic e check_entropy_health
+    with pytest.raises(ValueError, match="16 bytes"):
+        crypto_engine.entropy_to_mnemonic(b"\x01\x02\x03")
+    with pytest.raises(ValueError, match="16 bytes"):
+        crypto_engine.check_entropy_health(b"\x01\x02\x03")
+    # 3. validate_mnemonic com tamanho inválido ou palavra inexistente no dicionário
+    assert crypto_engine.validate_mnemonic("abandon ability able") is False
+    assert crypto_engine.validate_mnemonic("satoshi " * 12) is False
+    # 4. Esgotamento das 64 tentativas de rejection sampling
+    dup_word_entropy = b"\x00\x00\x00" + bytes(range(1, 14))
+    monkeypatch.setattr(crypto_engine.secrets, "token_bytes", lambda n: dup_word_entropy)
+    with pytest.raises(crypto_engine.WeakEntropyError, match="após 64 tentativas"):
+        crypto_engine.generate_mnemonic(12)
+    monkeypatch.undo()
+    # 5. word_indices, mnemonic_from_indices e derive_bip84 com entradas inválidas
+    with pytest.raises(ValueError, match="inválido para conversão"):
+        crypto_engine.word_indices("abandon " * 12)
+    with pytest.raises(ValueError, match="não numérico"):
+        crypto_engine.mnemonic_from_indices(["XXXX"] + ["0001"] * 11)
+    with pytest.raises(ValueError, match="Mnemônico BIP39 inválido"):
+        crypto_engine.derive_bip84("abandon " * 12)
+    with pytest.raises(ValueError, match="n_addresses"):
+        crypto_engine.derive_bip84(TEST_MNEMONIC, n_addresses=0)
+
+
 # --------------------------------------------------------------------------
 # CA-03 — Air-Gap Switch e interlock (BL-201..BL-205)
 # --------------------------------------------------------------------------

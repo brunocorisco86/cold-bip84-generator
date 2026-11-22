@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Unreleased]
 
 ### Added
+- **Sprint 1 Review (QA & Security Audit):** Cobertura 100% dos branches defensivos de `crypto_engine.py` (`test_s1_qa_defensive_branches_and_edge_cases`) e relatório formal de revisão/auditoria da Sprint 1 em `docs/audit/S1-review.md` (`31 passed, 6 xfailed`).
 - **BL-109 (CA-01/CA-02):** Guarda de qualidade de entropia (`crypto_engine.check_entropy_health()`, `WeakEntropyError`) e garantia de 100% de palavras únicas (sem códigos `0001–2048` duplicados) em `generate_mnemonic()` para carteiras de 12 e 24 palavras, com demonstração ao vivo no CLI `--demo`.
 - **BL-108:** CLI seguro de demonstração (`python -m bip84_vault.crypto_engine --demo`) que imprime a tabela dual e derivação BIP84 do vetor público oficial e bloqueia argumentos externos.
 - **BL-107 (CA-01/CA-02):** Suíte parametrizada com 10 vetores públicos BIP39/BIP84 (12 e 24 palavras, sem passphrase, com `"TREZOR"` e com Unicode `NFKD`) em `tests/vectors/iancoleman_bip84.json`.

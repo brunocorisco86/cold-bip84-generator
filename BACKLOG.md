@@ -9,7 +9,7 @@
 
 | Sprint | Itens | Soma | CAs |
 |---|---|---|---|
-| S1 | BL-101 … BL-108 | 5,5d | CA-01, CA-02 |
+| S1 | BL-101 … BL-109 | 6,0d | CA-01, CA-02 |
 | S2 | BL-201 … BL-207 | 5,0d | CA-03 |
 | S3 | BL-301 … BL-309 | 6,0d | CA-04, CA-05, CA-06 |
 | S4 | BL-401 … BL-409 | 5,5d (+1d stretch) | AUDIT_CHECKLIST |
@@ -63,6 +63,13 @@
 ### BL-108 — CLI de demonstração/depuração
 - **P2** · 0,5d · `crypto-engineer`
 - `python -m bip84_vault.crypto_engine --demo` (somente com o vetor de teste; recusa seeds reais via flag).
+- **Status:** ✅ done
+
+### BL-109 — Guarda de qualidade de entropia (CSPRNG Health Check) e unicidade de palavras
+- **P0** · 0,5d · `crypto-engineer` · **CA-01 / CA-02**
+- `check_entropy_health()` bloqueia buffers zerados, constantes, simétricos ou com baixa diversidade de bytes (`WeakEntropyError`).
+- `generate_mnemonic()` exige entropia extra não-repetitiva e garante via *rejection sampling* que todas as 12 ou 24 palavras geradas sejam 100% únicas (zero palavras ou códigos `0001–2048` duplicados na mesma carteira).
+- **DoD:** `test_bl109_entropy_health_check_and_unique_words` verde + seção de demonstração com 12 palavras distintas no `--demo`.
 - **Status:** ✅ done
 
 ---

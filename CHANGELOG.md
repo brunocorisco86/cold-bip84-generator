@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Unreleased]
 
 ### Added
+- **BL-109 (CA-01/CA-02):** Guarda de qualidade de entropia (`crypto_engine.check_entropy_health()`, `WeakEntropyError`) e garantia de 100% de palavras únicas (sem códigos `0001–2048` duplicados) em `generate_mnemonic()` para carteiras de 12 e 24 palavras, com demonstração ao vivo no CLI `--demo`.
 - **BL-108:** CLI seguro de demonstração (`python -m bip84_vault.crypto_engine --demo`) que imprime a tabela dual e derivação BIP84 do vetor público oficial e bloqueia argumentos externos.
 - **BL-107 (CA-01/CA-02):** Suíte parametrizada com 10 vetores públicos BIP39/BIP84 (12 e 24 palavras, sem passphrase, com `"TREZOR"` e com Unicode `NFKD`) em `tests/vectors/iancoleman_bip84.json`.
 - **BL-106 (CA-02):** Recuperação inversa em `crypto_engine.mnemonic_from_indices()` aceitando inteiros (`1..2048`) ou strings formatadas (`"0001".."2048"`), com validação estrita de faixa e checksum BIP39.

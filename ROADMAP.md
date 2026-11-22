@@ -36,7 +36,7 @@ Repositório local, docs organizadas, oráculo `iancoleman/bip39` como submódul
 |---|---|---|
 | **CA-01 e CA-02 verdes**, recuperação por índices | `crypto-engineer` | `security-auditor`, `qa-acceptance` |
 
-Itens: BL-101 … BL-108 (100% concluídos). **Demo:** CLI de depuração (`python -m bip84_vault.crypto_engine --demo`) imprimindo fingerprint/zpub/endereços do vetor `abandon…about` lado a lado com o `bip39-standalone.html`.
+Itens: BL-101 … BL-109 (100% concluídos). **Demo:** CLI de depuração (`python -m bip84_vault.crypto_engine --demo`) imprimindo fingerprint/zpub/endereços do vetor `abandon…about` lado a lado com o `bip39-standalone.html` e simulação CSPRNG com 12 palavras únicas.
 
 ### S2 — Air-Gap Guard & Sanitização (30/11 → 06/12)
 | Meta | Agente líder | Revisão |

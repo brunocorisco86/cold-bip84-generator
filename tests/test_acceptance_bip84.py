@@ -189,10 +189,38 @@ def test_bl107_iancoleman_oracle_vectors(vec: dict):
 def test_bl108_demo_cli_only_allows_public_demo_flag(capsys):
     assert crypto_engine.run_demo_cli(["--demo"]) == 0
     out = capsys.readouterr().out
-    assert "73c5da0a" in out and CA01["addr0"] in out and "0001" in out
+    assert "73c5da0a" in out and CA01["addr0"] in out and "12/12 palavras únicas" in out
     # Qualquer tentativa de passar argumentos extras/seeds reais deve ser recusada com código 2
     assert crypto_engine.run_demo_cli(["--seed", "abandon"]) == 2
     assert crypto_engine.run_demo_cli([]) == 2
+
+
+def test_bl109_entropy_health_check_and_unique_words(monkeypatch):
+    # 1. Buffers degenerados (zeros, constantes, metades repetidas) devem ser bloqueados
+    with pytest.raises(crypto_engine.WeakEntropyError):
+        crypto_engine.check_entropy_health(b"\x00" * 16)
+    with pytest.raises(crypto_engine.WeakEntropyError):
+        crypto_engine.check_entropy_health(b"\xff" * 32)
+    with pytest.raises(crypto_engine.WeakEntropyError):
+        crypto_engine.check_entropy_health(bytes(range(8)) * 2)
+    # 2. Entropia extra viciada do usuário deve ser bloqueada
+    with pytest.raises(crypto_engine.WeakEntropyError):
+        crypto_engine.generate_mnemonic(12, extra_entropy=b"1111111111")
+    with pytest.raises(crypto_engine.WeakEntropyError):
+        crypto_engine.generate_mnemonic(12, extra_entropy=b"curta")
+    # 3. Se uma rodada do CSPRNG produzir palavra duplicada, generate_mnemonic re-sorteia
+    # Buffer com 8 bytes distintos mas primeiros 22 bits zero -> duas primeiras palavras "abandon"
+    dup_word_entropy = b"\x00\x00\x00" + bytes(range(1, 14))
+    good_entropy = bytes(range(1, 17))
+    samples = iter([dup_word_entropy, good_entropy])
+    monkeypatch.setattr(crypto_engine.secrets, "token_bytes", lambda n: next(samples))
+    mnemonic = crypto_engine.generate_mnemonic(12)
+    words = mnemonic.split()
+    assert len(words) == 12 and len(set(words)) == 12
+    # 4. Amostragem real em 24 palavras garante 24 palavras 100% distintas
+    monkeypatch.undo()
+    m24 = crypto_engine.generate_mnemonic(24)
+    assert len(set(m24.split())) == 24
 
 
 # --------------------------------------------------------------------------

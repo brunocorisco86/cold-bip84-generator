@@ -27,6 +27,10 @@ class WordlistIntegrityError(RuntimeError):
     """Falha de integridade SHA-256 ou tamanho inválido na wordlist BIP39."""
 
 
+class WeakEntropyError(ValueError):
+    """Buffer de entropia reprovado no teste de saúde (zeros, repetição ou baixa diversidade)."""
+
+
 @dataclass(frozen=True)
 class WordIndex:
     """Representação dual de uma palavra da seed (UI e ficha Cold)."""
@@ -131,24 +135,69 @@ def validate_mnemonic(mnemonic: str) -> bool:
     return cs_bits == expected_cs
 
 
-def generate_mnemonic(words: int = 12, extra_entropy: bytes | None = None) -> str:
+def check_entropy_health(entropy: bytes) -> None:
+    """Valida a qualidade estatística mínima do buffer de entropia (BL-109).
+
+    Inspirado nos Continuous Health Tests (FIPS 140-3): rejeita buffers zerados,
+    constantes, metades repetidas ou com baixa diversidade de bytes distintos.
+    """
+    if not isinstance(entropy, (bytes, bytearray)) or len(entropy) not in (16, 32):
+        raise ValueError("Entropia BIP39 deve ter exatamente 16 bytes (128b) ou 32 bytes (256b).")
+
+    raw = bytes(entropy)
+    half = len(raw) // 2
+    min_distinct = 8 if len(raw) == 16 else 14
+
+    if len(set(raw)) < min_distinct:
+        raise WeakEntropyError(
+            f"Entropia rejeitada por baixa diversidade "
+            f"({len(set(raw))} bytes distintos de {len(raw)})."
+        )
+    if raw[:half] == raw[half:]:
+        raise WeakEntropyError("Entropia rejeitada por repetição simétrica de blocos.")
+
+
+def generate_mnemonic(
+    words: int = 12,
+    extra_entropy: bytes | None = None,
+    *,
+    unique_words: bool = True,
+) -> str:
     """Gera mnemônico via CSPRNG (``secrets``), opcionalmente misturado via SHA-256
-    com entropia física do usuário (BL-102)."""
+    com entropia física do usuário (BL-102 / BL-109).
+
+    Quando ``unique_words=True`` (padrão), garante via rejection sampling que o
+    buffer passe no ``check_entropy_health`` e que todas as 12 ou 24 palavras
+    sejam 100% distintas entre si (sem códigos 0001-2048 duplicados).
+    """
     if words not in VALID_WORD_COUNTS:
         raise ValueError(f"Número de palavras inválido ({words}); use 12 ou 24.")
-
-    entropy_bytes = 16 if words == 12 else 32
-    os_entropy = secrets.token_bytes(entropy_bytes)
 
     if extra_entropy is not None:
         if not isinstance(extra_entropy, (bytes, bytearray)) or len(extra_entropy) == 0:
             raise ValueError("extra_entropy deve ser um objeto bytes não vazio.")
-        mixed = hashlib.sha256(os_entropy + bytes(extra_entropy)).digest()
-        final_entropy = mixed[:entropy_bytes]
-    else:
-        final_entropy = os_entropy
+        if len(extra_entropy) < 8 or len(set(extra_entropy)) < 4:
+            raise WeakEntropyError(
+                "Entropia extra muito curta ou repetitiva (mínimo 8 bytes e 4 símbolos distintos)."
+            )
 
-    return entropy_to_mnemonic(final_entropy)
+    entropy_bytes = 16 if words == 12 else 32
+    for attempt in range(64):
+        os_entropy = secrets.token_bytes(entropy_bytes)
+        if extra_entropy is not None:
+            mixed = hashlib.sha256(
+                os_entropy + bytes(extra_entropy) + attempt.to_bytes(2, "big")
+            ).digest()
+            final_entropy = mixed[:entropy_bytes]
+        else:
+            final_entropy = os_entropy
+
+        check_entropy_health(final_entropy)
+        mnemonic = entropy_to_mnemonic(final_entropy)
+        if not unique_words or len(set(mnemonic.split())) == words:
+            return mnemonic
+
+    raise WeakEntropyError("Falha ao obter mnemônico com palavras únicas após 64 tentativas.")
 
 
 def word_indices(mnemonic: str) -> list[WordIndex]:
@@ -420,21 +469,27 @@ def run_demo_cli(argv: list[str] | None = None) -> int:
         return 2
 
     wallet = derive_bip84(_DEMO_MNEMONIC, passphrase="", n_addresses=5)
-    table = word_indices(_DEMO_MNEMONIC)
-    print("=== BIP84 Offline Vault — Demo Vector (CA-01 / CA-02) ===")
+    print("=== [1/2] BIP84 Offline Vault — Oráculo Estático (CA-01 / CA-02) ===")
     print(f"Master Fingerprint : [{wallet.master_fingerprint}]")
     print(f"Derivation Path    : {wallet.derivation_path}")
     print(f"Account zpub       : {wallet.zpub}")
     print(f"Output Descriptor  : {wallet.output_descriptor}")
-    print("\n--- Dual Table (first 3 & last word) ---")
-    for row in (*table[:3], table[-1]):
-        print(
-            f"  #{row.position:02d} | {row.word:<8} | 1-based={row.code_1b} "
-            f"| 0-based={row.code_0b} | bits={row.bits}"
-        )
     print("\n--- Receiving Addresses (m/84'/0'/0'/0/0..4) ---")
     for addr in wallet.addresses:
         print(f"  {addr.path}: {addr.address}")
+
+    live_mnemonic = generate_mnemonic(12)
+    live_table = word_indices(live_mnemonic)
+    unique_count = len({row.word for row in live_table})
+    print(
+        f"\n=== [2/2] Simulação CSPRNG com Guarda BL-109 Ativa "
+        f"({unique_count}/12 palavras únicas) ==="
+    )
+    for row in live_table:
+        print(
+            f"  #{row.position:02d} | {row.word:<10} | 1-based={row.code_1b} "
+            f"| 0-based={row.code_0b} | bits={row.bits}"
+        )
     return 0
 
 

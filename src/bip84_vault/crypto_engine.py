@@ -479,17 +479,26 @@ def run_demo_cli(argv: list[str] | None = None) -> int:
         print(f"  {addr.path}: {addr.address}")
 
     live_mnemonic = generate_mnemonic(12)
+    live_wallet = derive_bip84(live_mnemonic, passphrase="", n_addresses=5)
     live_table = word_indices(live_mnemonic)
     unique_count = len({row.word for row in live_table})
     print(
         f"\n=== [2/2] Simulação CSPRNG com Guarda BL-109 Ativa "
         f"({unique_count}/12 palavras únicas) ==="
     )
+    print(f"Master Fingerprint : [{live_wallet.master_fingerprint}]")
+    print(f"Derivation Path    : {live_wallet.derivation_path}")
+    print(f"Account zpub       : {live_wallet.zpub}")
+    print(f"Output Descriptor  : {live_wallet.output_descriptor}")
+    print("\n--- Dual Table (CSPRNG Live Wallet) ---")
     for row in live_table:
         print(
             f"  #{row.position:02d} | {row.word:<10} | 1-based={row.code_1b} "
             f"| 0-based={row.code_0b} | bits={row.bits}"
         )
+    print("\n--- Receiving Addresses (CSPRNG Live Wallet m/84'/0'/0'/0/0..4) ---")
+    for addr in live_wallet.addresses:
+        print(f"  {addr.path}: {addr.address}")
     return 0
 
 

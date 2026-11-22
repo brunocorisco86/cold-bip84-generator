@@ -1,15 +1,37 @@
 # ==========================================
 # SEGURANÇA: Artefatos de Carteira Gerados
 # ==========================================
+# Diretório padrão de saída da aplicação (NUNCA versionar)
 exports/
-*cold_backup*
-*watch_only*
+out/
+
+# Artefatos exportados (gerados em runtime, em qualquer pasta)
+cold_backup_*.html
+cold_backup_*.pdf
+watch_only_*.json
+watch_only_*.png
+bip39_wordlist_0001_2048.html
+
+# Formatos de material sensível
 *.seed
 *.mnemonic
 *.zpub
 *.zprv
 *.xprv
+*.tprv
 *.wif
+*.key
+*.pem
+
+# Exceções: código-fonte e templates do próprio projeto
+!templates/**
+!tests/**
+!src/**
+
+# Segredos de ambiente
+.env
+.env.*
+!.env.example
 
 # ==========================================
 # Python & Ambientes Virtuais
@@ -17,11 +39,15 @@ exports/
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
 .venv/
 venv/
 env/
 .pytest_cache/
 .coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 
 # ==========================================
 # Empacotamento Linux (AppImage / Flatpak)
@@ -31,7 +57,12 @@ dist/
 *.AppImage
 *.AppDir/
 .flatpak-builder/
-repo/
+/repo/
+
+# ==========================================
+# Ferramentas locais
+# ==========================================
+graphify-out/
 
 # ==========================================
 # Sistemas Operacionais & IDEs

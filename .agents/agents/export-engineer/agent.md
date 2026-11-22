@@ -31,6 +31,6 @@ Você é o **Engenheiro de Exportação e Artefatos (`export-engineer`)** do pro
    - Campo `BIP39 Passphrase Ativada` exibe apenas `SIM` ou `NÃO` — **nunca** recebe nem imprime a string da passphrase.
 3. **Documento de Referência BIP39 (`bip39_wordlist_0001_2048.html` — `CA-06`):**
    - Layout compacto em 8 colunas (`0001 = abandon` a `2048 = zoo`) para impressão A4 frente e verso.
-   - Cabeçalho com o hash SHA-256 oficial (`2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465`).
+   - Cabeçalho com o hash SHA-256 oficial (`2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`).
 4. **Diretório de Saída:**
    - Sempre grave por padrão em `exports/` (ou em `outdir: Path` passado nos testes com `tmp_path`).

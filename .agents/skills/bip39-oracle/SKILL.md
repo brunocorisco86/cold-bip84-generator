@@ -15,20 +15,20 @@ O submódulo `vendor/iancoleman-bip39` (fixado no commit `de71c22`, tag `0.5.6`)
 
 ## 2. Como Extrair e Cruzar a Wordlist Oficial (BL-101 / CA-02)
 
-Para gerar ou auditar `src/bip84_vault/assets/bip39_english.txt` a partir do submódulo e verificar o hash SHA-256 oficial (`2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465`):
+Para gerar ou auditar `src/bip84_vault/assets/bip39_english.txt` a partir do submódulo e verificar o hash SHA-256 oficial (`2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`):
 
 ```bash
 python3 - <<'EOF'
 from pathlib import Path
 import hashlib, re
 
-js = Path("vendor/iancoleman-bip39/src/js/wordlist_english.js").read_text()
-words = re.findall(r'"([a-z]+)"', js)
+lines = Path("vendor/iancoleman-bip39/src/js/wordlist_english.js").read_text().splitlines()
+words = re.findall(r'"([a-z]+)"', "\n".join(lines[2:]))
 assert len(words) == 2048, f"Esperado 2048 palavras, obtido {len(words)}"
 payload = ("\n".join(words) + "\n").encode()
 sha = hashlib.sha256(payload).hexdigest()
 print("SHA-256:", sha)
-assert sha == "2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465"
+assert sha == "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda"
 EOF
 ```
 

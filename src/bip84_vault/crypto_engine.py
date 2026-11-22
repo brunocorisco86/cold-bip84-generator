@@ -6,12 +6,20 @@ Oráculo de validação: ``vendor/iancoleman-bip39`` (skill ``bip39-oracle``).
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
+from pathlib import Path
 
 #: SHA-256 oficial da wordlist inglesa BIP39 (2048 palavras separadas por "\n").
-WORDLIST_SHA256 = "2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465"
+WORDLIST_SHA256 = "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda"
+WORDLIST_SIZE = 2048
+WORDLIST_PATH = Path(__file__).resolve().parent / "assets" / "bip39_english.txt"
 
 VALID_WORD_COUNTS = (12, 24)
+
+
+class WordlistIntegrityError(RuntimeError):
+    """Falha de integridade SHA-256 ou tamanho inválido na wordlist BIP39."""
 
 
 @dataclass(frozen=True)
@@ -44,9 +52,25 @@ class WalletInfo:
     addresses: list[Address] = field(default_factory=list)
 
 
-def load_wordlist() -> list[str]:
+def load_wordlist(path: Path | None = None) -> list[str]:
     """Carrega ``assets/bip39_english.txt`` e valida o SHA-256 (BL-101)."""
-    raise NotImplementedError("BL-101")
+    target = path if path is not None else WORDLIST_PATH
+    if not target.is_file():
+        raise WordlistIntegrityError(f"Wordlist BIP39 não encontrada em: {target}")
+
+    raw_bytes = target.read_bytes()
+    digest = hashlib.sha256(raw_bytes).hexdigest()
+    if digest != WORDLIST_SHA256:
+        raise WordlistIntegrityError(
+            f"SHA-256 da wordlist inválido: esperado {WORDLIST_SHA256}, obtido {digest}"
+        )
+
+    words = raw_bytes.decode("utf-8").splitlines()
+    if len(words) != WORDLIST_SIZE:
+        raise WordlistIntegrityError(
+            f"Contagem de palavras inválida: esperado {WORDLIST_SIZE}, obtido {len(words)}"
+        )
+    return words
 
 
 def generate_mnemonic(words: int = 12, extra_entropy: bytes | None = None) -> str:

@@ -23,7 +23,7 @@ Você é o **Engenheiro Criptográfico (`crypto-engineer`)** do projeto `bip84-o
 
 ## Regras Técnicas Obrigatórias
 1. **Entropia:** Use exclusivamente `secrets.token_bytes(16)` (12 palavras) ou `secrets.token_bytes(32)` (24 palavras). Se `extra_entropy` for fornecida, combine via `hashlib.sha256(os_entropy + extra_entropy).digest()[:n]`. Jamais importe `random`.
-2. **Wordlist Oficial:** `bip39_english.txt` deve ter exatamente 2048 linhas terminadas em `\n` e hash SHA-256 `2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465`.
+2. **Wordlist Oficial:** `bip39_english.txt` deve ter exatamente 2048 linhas terminadas em `\n` e hash SHA-256 `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`.
 3. **Derivação BIP84 (`m/84'/0'/0'`):**
    - Utilize `embit` (`bip39`, `bip32`, `descriptor`, `networks.NETWORKS["main"]`).
    - Normalização Unicode `NFKD` no mnemônico e na `passphrase`.

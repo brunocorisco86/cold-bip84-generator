@@ -55,12 +55,20 @@ def test_ca01_bip84_with_passphrase_trezor():
 # --------------------------------------------------------------------------
 # CA-02 — Integridade da wordlist e indexação 0001–2048 (BL-101, BL-105, BL-106)
 # --------------------------------------------------------------------------
-@todo
 def test_ca02_wordlist_sha256():
     words = crypto_engine.load_wordlist()
     digest = hashlib.sha256(("\n".join(words) + "\n").encode()).hexdigest()
     assert len(words) == 2048
+    assert words[0] == "abandon"
+    assert words[-1] == "zoo"
     assert digest == crypto_engine.WORDLIST_SHA256
+
+
+def test_ca02_wordlist_tamper_rejected(tmp_path: Path):
+    corrupted = tmp_path / "bip39_corrupted.txt"
+    corrupted.write_text("abandon\nability\n", encoding="utf-8")
+    with pytest.raises(crypto_engine.WordlistIntegrityError):
+        crypto_engine.load_wordlist(corrupted)
 
 
 @todo

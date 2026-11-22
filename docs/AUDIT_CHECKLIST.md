@@ -17,7 +17,7 @@ Este documento estabelece o protocolo obrigatório de auditoria para validar a i
     sha256sum bip39_english.txt
     ```
   - Confirmar se o resultado é exatamente:
-    `2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465`
+    `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`
 
 ---
 

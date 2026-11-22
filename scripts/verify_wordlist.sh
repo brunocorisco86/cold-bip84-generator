@@ -3,7 +3,7 @@
 # Uso: scripts/verify_wordlist.sh [arquivo] [--allow-missing]
 set -euo pipefail
 
-EXPECTED="2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465"
+EXPECTED="2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda"
 FILE="src/bip84_vault/assets/bip39_english.txt"
 ALLOW_MISSING=0
 

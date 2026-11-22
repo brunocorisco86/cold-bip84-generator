@@ -23,7 +23,7 @@
 - Obter `english.txt` de `bitcoin/bips` e cruzar com `vendor/iancoleman-bip39/src/js/wordlist_english.js`; salvar em `src/bip84_vault/assets/bip39_english.txt`.
 - Implementar `load_wordlist()` validando hash `2f5eed53…` e 2048 linhas; falhar alto se divergir.
 - **DoD:** `test_ca02_wordlist_sha256` verde · `scripts/verify_wordlist.sh` ✅
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-102 — Geração de mnemônico 12/24 via CSPRNG
 - **P0** · 0,5d · `crypto-engineer` · **CA-01**

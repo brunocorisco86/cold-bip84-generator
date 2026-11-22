@@ -19,7 +19,7 @@ Este documento define os requisitos verificáveis para considerar a aplicação 
 * **Dado** o dicionário de palavras em inglês embarcado na aplicação e no documento de referência exportado,
 * **Quando** o cálculo de integridade e mapeamento de índices for verificado,
 * **Então** o hash **SHA-256** da lista completa (2048 palavras separadas por `\n`) deve ser idêntico ao padrão BIP39:
-  * `2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465`
+  * `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`
 * **E** a indexação exibida na interface e na ficha de backup deve seguir estritamente o padrão comercial **1-based**:
   * Posição `0001` = `abandon` (Binário: `00000000000`)
   * Posição `2048` = `zoo` (Binário: `11111111111`)

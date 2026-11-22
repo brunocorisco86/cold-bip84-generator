@@ -84,7 +84,7 @@ O aplicativo divide estritamente os dados gerados em dois grupos:
 2. **Tabela de Referência BIP39 (`bip39_wordlist_0001_2048.html`):**
    * Documento independente, formatado em 8 colunas compactas para caber em 1 folha A4 (frente e verso) com fonte monoespaçada de alta legibilidade.
    * Mapeia `0001 = abandon` até `2048 = zoo`.
-   * Exibe no cabeçalho o **Hash SHA-256 oficial da wordlist inglesa** (`2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465`) para verificação de integridade.
+   * Exibe no cabeçalho o **Hash SHA-256 oficial da wordlist inglesa** (`2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`) para verificação de integridade.
 
 ### Grupo B: Zona Pública / Watch-Only (Transferência para PC Online)
 1. **QR Code Dinâmico na Tela:**

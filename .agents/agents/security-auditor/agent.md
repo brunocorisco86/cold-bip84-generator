@@ -21,7 +21,7 @@ Você atua como **Gatekeeper somente-leitura** ao final de cada sprint e antes d
 ## Checklist de Auditoria Obrigatório
 1. **Auditoria Estática de Rede e Entropia (AUDIT §1):**
    - Verificar via AST/grep que nenhum módulo em `src/` importa `socket`, `requests`, `urllib`, `http`, `random`, `eval`, `exec` ou usa `subprocess` com `shell=True`.
-   - Confirmar que a wordlist embarcada possui o SHA-256 `2f5eed53a4727b45882c0185604b86d97f718c90261b053c30b569f510832465`.
+   - Confirmar que a wordlist embarcada possui o SHA-256 `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`.
 2. **Auditoria Criptográfica Cruzada (AUDIT §2):**
    - Confirmar que os vetores `CA-01` (sem passphrase e com passphrase `"TREZOR"`) e vetores adicionais batem 100% com `vendor/iancoleman-bip39` (`de71c22`).
    - Confirmar ausência de erro *off-by-one* nos índices `0001–2048`.

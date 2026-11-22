@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bip84-offline-vault"
+version = "0.0.1"
+description = "Gerador 100% offline de carteiras Bitcoin BIP84 com índices numéricos 0001-2048 e Air-Gap Switch para Linux."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Bruno Conter" }]
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Security :: Cryptography",
+    "Development Status :: 2 - Pre-Alpha",
+]
+# Versões serão fixadas por hash (requirements.lock) no BL-402 / Sprint 4.
+dependencies = [
+    "embit>=0.8",
+    "qrcode>=7.4",
+    "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+bip84-vault = "bip84_vault.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bip84_vault = ["assets/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+xfail_strict = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S"]
+# S311 (random) é proibido por política; mantido ativo propositalmente.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "E501"]

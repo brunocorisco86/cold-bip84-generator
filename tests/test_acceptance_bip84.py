@@ -1,0 +1,180 @@
+"""Suíte de aceitação — espelho executável de docs/ACCEPTANCE_CRITERIA.md.
+
+Convenção: cada CA começa como ``xfail(raises=NotImplementedError)`` com
+``xfail_strict=true``. Quando o item do BACKLOG for implementado e o teste
+passar, o pytest acusará XPASS(strict) — remova o marcador nesse momento.
+
+Use APENAS vetores públicos de teste. Nunca coloque seeds reais aqui.
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+from pathlib import Path
+
+import pytest
+
+from bip84_vault import backup_check, crypto_engine, exporter, network_guard
+from bip84_vault.memory_sanitizer import SecretSession
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src" / "bip84_vault"
+
+# Vetores públicos (BIP39 test vectors / Ian Coleman)
+TEST_MNEMONIC = "abandon " * 11 + "about"
+CA01 = {
+    "fingerprint": "73c5da0a",
+    "zpub": "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs",
+    "addr0": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+}
+CA01_TREZOR = {"fingerprint": "c61368bb", "addr0": "bc1q34aq5drpuwy3wgl9lhup9892qp6svr8ldzyy7c"}
+
+todo = pytest.mark.xfail(raises=NotImplementedError, reason="pendente no BACKLOG")
+
+
+# --------------------------------------------------------------------------
+# CA-01 — Determinismo criptográfico (BL-103, BL-104)
+# --------------------------------------------------------------------------
+@todo
+def test_ca01_bip84_without_passphrase():
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC)
+    assert w.master_fingerprint == CA01["fingerprint"]
+    assert w.zpub == CA01["zpub"]
+    assert w.derivation_path == "m/84'/0'/0'"
+    assert w.addresses[0].address == CA01["addr0"]
+
+
+@todo
+def test_ca01_bip84_with_passphrase_trezor():
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="TREZOR")
+    assert w.master_fingerprint == CA01_TREZOR["fingerprint"]
+    assert w.addresses[0].address == CA01_TREZOR["addr0"]
+
+
+# --------------------------------------------------------------------------
+# CA-02 — Integridade da wordlist e indexação 0001–2048 (BL-101, BL-105, BL-106)
+# --------------------------------------------------------------------------
+@todo
+def test_ca02_wordlist_sha256():
+    words = crypto_engine.load_wordlist()
+    digest = hashlib.sha256(("\n".join(words) + "\n").encode()).hexdigest()
+    assert len(words) == 2048
+    assert digest == crypto_engine.WORDLIST_SHA256
+
+
+@todo
+def test_ca02_one_based_indices_and_bits():
+    table = crypto_engine.word_indices(TEST_MNEMONIC)
+    first, last = table[0], table[-1]
+    assert (first.word, first.index_1b, first.index_0b, first.bits) == (
+        "abandon",
+        1,
+        0,
+        "00000000000",
+    )
+    assert last.word == "about" and last.index_1b == 4
+
+
+@todo
+def test_ca02_recover_from_indices():
+    assert crypto_engine.mnemonic_from_indices([1] * 11 + [4]) == TEST_MNEMONIC
+
+
+# --------------------------------------------------------------------------
+# CA-03 — Air-Gap Switch e interlock (BL-201..BL-205)
+# --------------------------------------------------------------------------
+@todo
+def test_ca03_generation_blocked_when_online():
+    online = network_guard.NetworkState(online=True, active_interfaces=["wlan0"])
+    assert network_guard.generation_allowed(online) is False
+    assert network_guard.generation_allowed(online, simulation_mode=True) is True
+
+
+@todo
+def test_ca03_interlock_wipes_before_reconnect(monkeypatch):
+    calls: list[list[str]] = []
+    monkeypatch.setattr(network_guard, "_run_cmd", lambda args: calls.append(args))
+    session = SecretSession()
+    session.load(TEST_MNEMONIC, "TREZOR")
+    network_guard.go_online(session)
+    assert session.has_secrets is False
+    assert ["nmcli", "networking", "on"] in calls
+
+
+# --------------------------------------------------------------------------
+# CA-04 — Validação obrigatória de transcrição (BL-303)
+# --------------------------------------------------------------------------
+@todo
+def test_ca04_challenge_accepts_word_or_index():
+    positions = backup_check.challenge_positions(12)
+    assert len(set(positions)) == 3 and all(1 <= p <= 12 for p in positions)
+    assert backup_check.verify_answers(TEST_MNEMONIC, {1: "abandon", 2: "0001", 12: "about"})
+    assert not backup_check.verify_answers(TEST_MNEMONIC, {12: "0003"})
+
+
+# --------------------------------------------------------------------------
+# CA-05 — Isolamento Cold × Watch-Only (BL-304, BL-306, BL-307)
+# --------------------------------------------------------------------------
+@todo
+def test_ca05_watch_only_has_no_secrets():
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC)
+    payload = exporter.build_watch_only_payload(w)
+    blob = repr(payload).lower()
+    assert not exporter.FORBIDDEN_PUBLIC_KEYS & set(payload)
+    for secret in ("abandon", "about", "xprv", "zprv", "trezor"):
+        assert secret not in blob
+
+
+@todo
+def test_ca05_cold_backup_never_prints_passphrase(tmp_path):
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="TREZOR")
+    table = crypto_engine.word_indices(TEST_MNEMONIC)
+    html = exporter.export_cold_backup(w, table, True, tmp_path).read_text()
+    assert "TREZOR" not in html and "SIM" in html
+
+
+# --------------------------------------------------------------------------
+# CA-06 — Documento imprimível da wordlist (BL-305)
+# --------------------------------------------------------------------------
+@todo
+def test_ca06_wordlist_a4_document(tmp_path):
+    html = exporter.render_wordlist_a4(tmp_path).read_text()
+    assert crypto_engine.WORDLIST_SHA256 in html
+    assert "0001" in html and "abandon" in html and "2048" in html and "zoo" in html
+
+
+# --------------------------------------------------------------------------
+# Guardas de política (ativas desde o dia 1 — NÃO são xfail)
+# --------------------------------------------------------------------------
+FORBIDDEN_IMPORTS = {
+    "socket",
+    "requests",
+    "urllib",
+    "http",
+    "httpx",
+    "aiohttp",
+    "ftplib",
+    "smtplib",
+    "telnetlib",
+    "xmlrpc",
+    "websocket",
+    "random",
+}
+
+
+def _imported_modules(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(), filename=str(path))
+    mods: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            mods |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            mods.add(node.module.split(".")[0])
+    return mods
+
+
+@pytest.mark.parametrize("module", sorted(SRC.rglob("*.py")), ids=lambda p: p.name)
+def test_policy_no_network_or_weak_rng_imports(module: Path):
+    bad = _imported_modules(module) & FORBIDDEN_IMPORTS
+    assert not bad, f"{module.name} importa módulos proibidos: {bad}"

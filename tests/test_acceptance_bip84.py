@@ -111,17 +111,36 @@ def test_ca02_wordlist_tamper_rejected(tmp_path: Path):
         crypto_engine.load_wordlist(corrupted)
 
 
-@todo
 def test_ca02_one_based_indices_and_bits():
     table = crypto_engine.word_indices(TEST_MNEMONIC)
+    assert len(table) == 12
     first, last = table[0], table[-1]
-    assert (first.word, first.index_1b, first.index_0b, first.bits) == (
+    assert (first.position, first.word, first.index_1b, first.index_0b, first.bits) == (
+        1,
         "abandon",
         1,
         0,
         "00000000000",
     )
-    assert last.word == "about" and last.index_1b == 4
+    assert first.code_1b == "0001" and first.code_0b == "0000"
+    assert (last.position, last.word, last.index_1b, last.index_0b, last.bits) == (
+        12,
+        "about",
+        4,
+        3,
+        "00000000011",
+    )
+    # Vetor oficial de entropia máxima (0xff * 16 -> 11x "zoo" + "wrong")
+    max_mnemonic = crypto_engine.entropy_to_mnemonic(b"\xff" * 16)
+    max_table = crypto_engine.word_indices(max_mnemonic)
+    zoo_entry = max_table[0]
+    assert (zoo_entry.word, zoo_entry.index_1b, zoo_entry.index_0b, zoo_entry.bits) == (
+        "zoo",
+        2048,
+        2047,
+        "11111111111",
+    )
+    assert zoo_entry.code_1b == "2048" and zoo_entry.code_0b == "2047"
 
 
 @todo

@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Unreleased]
 
 ### Added
+- **BL-105 (CA-02):** Conversão para tabela dual em `crypto_engine.word_indices()` com posição (`1..24`), palavra BIP39, índice comercial 1-based (`0001..2048`), índice técnico 0-based (`0000..2047`) e representação binária de 11 bits (`00000000000..11111111111`).
 - **BL-104 (CA-01):** Suporte completo a BIP39 Passphrase ("25ª palavra") em `crypto_engine.derive_bip84()` com normalização Unicode `NFKD`, isolamento de segredo fora de `WalletInfo` e validação contra o vetor oficial `"TREZOR"` (`b4e3f5ed`, `bc1qv5rmq0kt9yz3pm36wvzct7p3x6mtgehjul0feu`).
 - **BL-103 (CA-01):** Derivação determinística BIP84 (`m/84'/0'/0'`) em `crypto_engine.derive_bip84()` calculando Master Fingerprint (`73c5da0a`), `zpub` (SLIP-132), `xpub`, Output Descriptor (`wpkh([fp/84'/0'/0']xpub/0/*)`) e endereços Native SegWit Bech32 (`bc1q...`) validados contra o oráculo Ian Coleman.
 - **BL-102 (CA-01):** Geração de mnemônicos BIP39 de 12 (128 bits) e 24 palavras (256 bits) via CSPRNG (`secrets.token_bytes`), suporte a entropia híbrida via SHA-256 (`extra_entropy`), `entropy_to_mnemonic()` e `validate_mnemonic()` com verificação de checksum BIP39.

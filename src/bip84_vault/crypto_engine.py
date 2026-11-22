@@ -36,6 +36,16 @@ class WordIndex:
     index_0b: int  # 0..2047 (índice real de 11 bits)
     bits: str  # "00000000000".."11111111111"
 
+    @property
+    def code_1b(self) -> str:
+        """Código comercial de 4 dígitos com zeros à esquerda ('0001'..'2048')."""
+        return f"{self.index_1b:04d}"
+
+    @property
+    def code_0b(self) -> str:
+        """Código técnico 0-based de 4 dígitos ('0000'..'2047')."""
+        return f"{self.index_0b:04d}"
+
 
 @dataclass(frozen=True)
 class Address:
@@ -142,7 +152,27 @@ def generate_mnemonic(words: int = 12, extra_entropy: bytes | None = None) -> st
 
 def word_indices(mnemonic: str) -> list[WordIndex]:
     """Converte o mnemônico em tabela posição/palavra/índices/binário (BL-105)."""
-    raise NotImplementedError("BL-105")
+    if not validate_mnemonic(mnemonic):
+        raise ValueError("Mnemônico BIP39 inválido para conversão em tabela de índices.")
+
+    tokens = unicodedata.normalize("NFKD", mnemonic).strip().split()
+    words = load_wordlist()
+    word_to_idx = {w: idx for idx, w in enumerate(words)}
+
+    table: list[WordIndex] = []
+    for pos, token in enumerate(tokens, start=1):
+        idx_0b = word_to_idx[token]
+        idx_1b = idx_0b + 1
+        table.append(
+            WordIndex(
+                position=pos,
+                word=token,
+                index_1b=idx_1b,
+                index_0b=idx_0b,
+                bits=f"{idx_0b:011b}",
+            )
+        )
+    return table
 
 
 def mnemonic_from_indices(indices_1b: list[int]) -> str:

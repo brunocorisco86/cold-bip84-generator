@@ -46,7 +46,7 @@
 ### BL-105 — Tabela dual (palavra · 1-based · 0-based · binário 11 bits)
 - **P0** · 0,5d · `crypto-engineer` · **CA-02**
 - **DoD:** `test_ca02_one_based_indices_and_bits` verde; teste de borda `zoo = 2048 = 11111111111`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-106 — Recuperação inversa a partir de índices `0001–2048`
 - **P1** · 0,5d · `crypto-engineer` · **CA-02 / SPEC §4.4**

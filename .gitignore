@@ -1,0 +1,43 @@
+# ==========================================
+# SEGURANÇA: Artefatos de Carteira Gerados
+# ==========================================
+exports/
+*cold_backup*
+*watch_only*
+*.seed
+*.mnemonic
+*.zpub
+*.zprv
+*.xprv
+*.wif
+
+# ==========================================
+# Python & Ambientes Virtuais
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+
+# ==========================================
+# Empacotamento Linux (AppImage / Flatpak)
+# ==========================================
+build/
+dist/
+*.AppImage
+*.AppDir/
+.flatpak-builder/
+repo/
+
+# ==========================================
+# Sistemas Operacionais & IDEs
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

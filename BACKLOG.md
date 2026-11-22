@@ -1,0 +1,200 @@
+# 📋 BACKLOG — bip84-offline-vault
+
+> Legenda de status: `☐ todo` · `🔄 doing` · `✅ done` · `⛔ blocked`
+> Prioridade: **P0** (bloqueia release) · **P1** (necessário no mês) · **P2** (stretch)
+> Estimativa em dias ideais (d). Capacidade assumida: ~5d por sprint.
+> Fluxo de trabalho: skill [`sprint-workflow`](.agents/skills/sprint-workflow/SKILL.md).
+
+## Resumo
+
+| Sprint | Itens | Soma | CAs |
+|---|---|---|---|
+| S1 | BL-101 … BL-108 | 5,5d | CA-01, CA-02 |
+| S2 | BL-201 … BL-207 | 5,0d | CA-03 |
+| S3 | BL-301 … BL-309 | 6,0d | CA-04, CA-05, CA-06 |
+| S4 | BL-401 … BL-409 | 5,5d (+1d stretch) | AUDIT_CHECKLIST |
+
+---
+
+## S1 — Motor Criptográfico (23/11 → 29/11)
+
+### BL-101 — Wordlist oficial embarcada + verificação SHA-256
+- **P0** · 0,5d · `crypto-engineer` · **CA-02**
+- Obter `english.txt` de `bitcoin/bips` e cruzar com `vendor/iancoleman-bip39/src/js/wordlist_english.js`; salvar em `src/bip84_vault/assets/bip39_english.txt`.
+- Implementar `load_wordlist()` validando hash `2f5eed53…` e 2048 linhas; falhar alto se divergir.
+- **DoD:** `test_ca02_wordlist_sha256` verde · `scripts/verify_wordlist.sh` ✅
+- **Status:** ☐ todo
+
+### BL-102 — Geração de mnemônico 12/24 via CSPRNG
+- **P0** · 0,5d · `crypto-engineer` · **CA-01**
+- `secrets.token_bytes(16|32)`; entropia extra opcional misturada via `SHA-256(os_entropy ‖ user_entropy)` truncado.
+- **DoD:** testes de tamanho/checksum; nenhuma referência a `random`.
+- **Status:** ☐ todo
+
+### BL-103 — Derivação BIP84 (fingerprint, zpub, descriptor, endereços)
+- **P0** · 1d · `crypto-engineer` · **CA-01**
+- `derive_bip84()` com `embit`: fingerprint mestre, `m/84'/0'/0'`, `zpub` (SLIP-132), `xpub`, descriptor `wpkh([fp/84'/0'/0']xpub/0/*)`, 5 endereços.
+- **DoD:** `test_ca01_bip84_without_passphrase` verde.
+- **Status:** ☐ todo
+
+### BL-104 — Suporte a BIP39 passphrase
+- **P0** · 0,5d · `crypto-engineer` · **CA-01**
+- Normalização NFKD; passphrase nunca logada nem retornada em `WalletInfo`.
+- **DoD:** `test_ca01_bip84_with_passphrase_trezor` verde.
+- **Status:** ☐ todo
+
+### BL-105 — Tabela dual (palavra · 1-based · 0-based · binário 11 bits)
+- **P0** · 0,5d · `crypto-engineer` · **CA-02**
+- **DoD:** `test_ca02_one_based_indices_and_bits` verde; teste de borda `zoo = 2048 = 11111111111`.
+- **Status:** ☐ todo
+
+### BL-106 — Recuperação inversa a partir de índices `0001–2048`
+- **P1** · 0,5d · `crypto-engineer` · **CA-02 / SPEC §4.4**
+- Valida checksum; mensagens de erro claras (índice fora da faixa, checksum inválido).
+- **DoD:** `test_ca02_recover_from_indices` verde + casos negativos.
+- **Status:** ☐ todo
+
+### BL-107 — Cruzamento com o oráculo Ian Coleman (vetores extras)
+- **P0** · 1d · `crypto-engineer` + `qa-acceptance` · **CA-01**
+- Extrair ≥ 10 vetores (12/24 palavras, passphrase ASCII e unicode) do `bip39-standalone.html` offline → `tests/vectors/iancoleman_bip84.json` (somente vetores de teste públicos).
+- **DoD:** teste parametrizado verde; procedimento documentado na skill `bip39-oracle`.
+- **Status:** ☐ todo
+
+### BL-108 — CLI de demonstração/depuração
+- **P2** · 0,5d · `crypto-engineer`
+- `python -m bip84_vault.crypto_engine --demo` (somente com o vetor de teste; recusa seeds reais via flag).
+- **Status:** ☐ todo
+
+---
+
+## S2 — Air-Gap Guard & Sanitização (30/11 → 06/12)
+
+### BL-201 — Leitura do estado de rede
+- **P0** · 1d · `airgap-engineer` · **CA-03**
+- `/sys/class/net/*/operstate` (exceto `lo`), `nmcli networking`, `rfkill list`; tolerante à ausência de NetworkManager.
+- **DoD:** testes com `tmp_path` simulando `/sys/class/net` + mock de `_run_cmd`.
+- **Status:** ☐ todo
+
+### BL-202 — Desligar rede (`nmcli` + `rfkill`, fallback `pkexec`)
+- **P0** · 1d · `airgap-engineer` · **CA-03**
+- Argumentos fixos, sem `shell=True`; verificar o estado após o comando.
+- **Status:** ☐ todo
+
+### BL-203 — `SecretSession` + limpeza de clipboard
+- **P0** · 1d · `airgap-engineer` · **CA-03**
+- Segredos em `bytearray`, `wipe()` sobrescreve com zeros; limpar CLIPBOARD/PRIMARY.
+- **DoD:** testes de `wipe()`; ADR-0002 sobre os limites de limpeza de memória em CPython.
+- **Status:** ☐ todo
+
+### BL-204 — Interlock: religar somente após sanitizar
+- **P0** · 0,5d · `airgap-engineer` · **CA-03**
+- **DoD:** `test_ca03_interlock_wipes_before_reconnect` verde (ordem: wipe → clipboard → `rfkill unblock` → `nmcli on`).
+- **Status:** ☐ todo
+
+### BL-205 — Trava de geração + "Modo Teste/Simulação"
+- **P0** · 0,5d · `airgap-engineer` · **CA-03**
+- **DoD:** `test_ca03_generation_blocked_when_online` verde.
+- **Status:** ☐ todo
+
+### BL-206 — Regra Polkit e documentação de permissões
+- **P1** · 0,5d · `airgap-engineer` + `release-engineer`
+- Exemplo `packaging/polkit/` + seção no README.
+- **Status:** ☐ todo
+
+### BL-207 — Teste manual em hardware (ASUS X415)
+- **P1** · 0,5d · `airgap-engineer` · **AUDIT §3**
+- Executar o roteiro do AUDIT_CHECKLIST §3 e registrar a evidência em `docs/audit/`.
+- **Status:** ☐ todo
+
+---
+
+## S3 — Interface, Validação & Exportação (07/12 → 13/12)
+
+### BL-301 — Janela principal em 4 zonas (dark mode, monoespaçada)
+- **P0** · 1d · `ui-engineer` · **UI_GUIDELINES §2**
+- **Status:** ☐ todo
+
+### BL-302 — Banner de rede em tempo real + botões Air-Gap
+- **P0** · 0,5d · `ui-engineer` · **CA-03**
+- Polling não bloqueante (`after()`), vermelho/verde em tela cheia no topo.
+- **Status:** ☐ todo
+
+### BL-303 — Tabela dual + modal de sanidade (3 posições)
+- **P0** · 1d · `ui-engineer` · **CA-04**
+- Implementar `backup_check.py`; botões de exportação desabilitados até validar.
+- **DoD:** `test_ca04_challenge_accepts_word_or_index` verde.
+- **Status:** ☐ todo
+
+### BL-304 — Ficha Cold `cold_backup_<fp>.html`
+- **P0** · 1d · `export-engineer` · **CA-05**
+- Template `templates/cold_backup_sheet.html`, CSS de impressão, passphrase como SIM/NÃO.
+- **DoD:** `test_ca05_cold_backup_never_prints_passphrase` verde.
+- **Status:** ☐ todo
+
+### BL-305 — Wordlist A4 em 8 colunas
+- **P0** · 0,5d · `export-engineer` · **CA-06**
+- **DoD:** `test_ca06_wordlist_a4_document` verde; impressão real conferida.
+- **Status:** ☐ todo
+
+### BL-306 — `watch_only_<fp>.json` + QR da `zpub`
+- **P0** · 1d · `export-engineer` · **CA-05**
+- **DoD:** `test_ca05_watch_only_has_no_secrets` verde; importação no Sparrow.
+- **Status:** ☐ todo
+
+### BL-307 — Teste anti-vazamento por varredura de artefatos
+- **P0** · 0,5d · `qa-acceptance` · **CA-05**
+- Gera todos os artefatos em `tmp_path` e procura palavras da seed / `xprv` / passphrase nos arquivos públicos.
+- **Status:** ☐ todo
+
+### BL-308 — Aba de Auditoria / Recuperação Inversa na GUI
+- **P1** · 0,5d · `ui-engineer` · **SPEC §4.4**
+- **Status:** ☐ todo
+
+### BL-309 — Entropia híbrida na GUI (dados/moedas)
+- **P2** · 0,5d · `ui-engineer`
+- **Status:** ☐ todo
+
+---
+
+## S4 — Auditoria, Empacotamento & Release (14/12 → 20/12)
+
+### BL-401 — Auditoria estática completa (AUDIT §1)
+- **P0** · 0,5d · `security-auditor`
+- Imports de rede, `random`, `eval/exec`, `shell=True`; relatório em `docs/audit/S4-static.md`.
+- **Status:** ☐ todo
+
+### BL-402 — Lock de dependências por hash
+- **P0** · 0,5d · `release-engineer`
+- `requirements.lock` com `--require-hashes`; revisar a árvore transitiva.
+- **Status:** ☐ todo
+
+### BL-403 — AppImage
+- **P0** · 1,5d · `release-engineer`
+- `packaging/appimage/{AppRun,bip84-vault.desktop,build_appimage.sh}` + ícone; SHA-256 publicado.
+- **Status:** ☐ todo
+
+### BL-404 — Manifesto Flatpak sem `--share=network`
+- **P2** · 1d · `release-engineer`
+- **Status:** ☐ todo
+
+### BL-405 — Auditoria cruzada com o oráculo (AUDIT §2)
+- **P0** · 0,5d · `security-auditor` + `qa-acceptance`
+- **Status:** ☐ todo
+
+### BL-406 — Simulação de recuperação + importação Watch-Only no Sparrow (AUDIT §4–5)
+- **P0** · 0,5d · `qa-acceptance` (humano executa)
+- **Status:** ☐ todo
+
+### BL-407 — Documentação final, CHANGELOG e tag `v0.1.0`
+- **P0** · 0,5d · `release-engineer`
+- **Status:** ☐ todo
+
+### BL-408 — Publicação no remoto (GitHub) + FUNDING real
+- **P1** · 0,5d · `release-engineer`
+- Somente após o checklist "Critério para ir ao remoto" do ROADMAP.
+- **Status:** ☐ todo
+
+### BL-409 — Spike Rust (`egui` + `bip39` + `zeroize`)
+- **P2 / stretch** · 1d · `crypto-engineer`
+- Protótipo de derivação CA-01 em Rust + nota comparativa (ADR-0003).
+- **Status:** ☐ todo

@@ -33,9 +33,9 @@
 
 ### BL-103 — Derivação BIP84 (fingerprint, zpub, descriptor, endereços)
 - **P0** · 1d · `crypto-engineer` · **CA-01**
-- `derive_bip84()` com `embit`: fingerprint mestre, `m/84'/0'/0'`, `zpub` (SLIP-132), `xpub`, descriptor `wpkh([fp/84'/0'/0']xpub/0/*)`, 5 endereços.
+- `derive_bip84()`: fingerprint mestre, `m/84'/0'/0'`, `zpub` (SLIP-132), `xpub`, descriptor `wpkh([fp/84'/0'/0']xpub/0/*)`, 5 endereços `bc1q...`.
 - **DoD:** `test_ca01_bip84_without_passphrase` verde.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-104 — Suporte a BIP39 passphrase
 - **P0** · 0,5d · `crypto-engineer` · **CA-01**

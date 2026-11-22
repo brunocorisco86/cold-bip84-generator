@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Unreleased]
 
 ### Added
+- **BL-103 (CA-01):** Derivação determinística BIP84 (`m/84'/0'/0'`) em `crypto_engine.derive_bip84()` calculando Master Fingerprint (`73c5da0a`), `zpub` (SLIP-132), `xpub`, Output Descriptor (`wpkh([fp/84'/0'/0']xpub/0/*)`) e endereços Native SegWit Bech32 (`bc1q...`) validados contra o oráculo Ian Coleman.
 - **BL-102 (CA-01):** Geração de mnemônicos BIP39 de 12 (128 bits) e 24 palavras (256 bits) via CSPRNG (`secrets.token_bytes`), suporte a entropia híbrida via SHA-256 (`extra_entropy`), `entropy_to_mnemonic()` e `validate_mnemonic()` com verificação de checksum BIP39.
 - **BL-101 (CA-02):** Wordlist oficial BIP39 em inglês (`src/bip84_vault/assets/bip39_english.txt`) extraída do oráculo Ian Coleman e validada por SHA-256 (`2f5eed53...`) em `crypto_engine.load_wordlist()`.
 - S0 Bootstrap: repositório git local, documentação de ideação organizada em `docs/`.

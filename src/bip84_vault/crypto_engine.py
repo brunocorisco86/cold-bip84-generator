@@ -7,7 +7,9 @@ Oráculo de validação: ``vendor/iancoleman-bip39`` (skill ``bip39-oracle``).
 from __future__ import annotations
 
 import hashlib
+import hmac
 import secrets
+import struct
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -148,6 +150,206 @@ def mnemonic_from_indices(indices_1b: list[int]) -> str:
     raise NotImplementedError("BL-106")
 
 
+# ---------------------------------------------------------------------------
+# Primitivas secp256k1 / BIP32 / SLIP-132 / Bech32 (BIP173) — puro Python stdlib
+# ---------------------------------------------------------------------------
+_SECP256K1_P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+_SECP256K1_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+_SECP256K1_G = (
+    0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
+    0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8,
+)
+_BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+_BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+_BECH32_GEN = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
+_HARDENED = 0x80000000
+_XPUB_VERSION = bytes.fromhex("0488b21e")  # BIP32 mainnet xpub
+_ZPUB_VERSION = bytes.fromhex("04b24746")  # SLIP-132 mainnet P2WPKH zpub
+
+
+def _point_add(
+    p1: tuple[int, int] | None,
+    p2: tuple[int, int] | None,
+) -> tuple[int, int] | None:
+    if p1 is None:
+        return p2
+    if p2 is None:
+        return p1
+    x1, y1 = p1
+    x2, y2 = p2
+    if x1 == x2 and y1 != y2:
+        return None
+    if x1 == x2:
+        lam = (3 * x1 * x1 * pow(2 * y1, -1, _SECP256K1_P)) % _SECP256K1_P
+    else:
+        lam = ((y2 - y1) * pow(x2 - x1, -1, _SECP256K1_P)) % _SECP256K1_P
+    x3 = (lam * lam - x1 - x2) % _SECP256K1_P
+    y3 = (lam * (x1 - x3) - y1) % _SECP256K1_P
+    return (x3, y3)
+
+
+def _point_mul(k: int, pt: tuple[int, int] = _SECP256K1_G) -> tuple[int, int]:
+    result: tuple[int, int] | None = None
+    addend: tuple[int, int] | None = pt
+    scalar = k
+    while scalar:
+        if scalar & 1:
+            result = _point_add(result, addend)
+        addend = _point_add(addend, addend)
+        scalar >>= 1
+    if result is None:  # pragma: no cover
+        raise ValueError("Ponto no infinito inválido na derivação secp256k1.")
+    return result
+
+
+def _serialize_pubkey(pt: tuple[int, int]) -> bytes:
+    x, y = pt
+    prefix = b"\x02" if (y % 2 == 0) else b"\x03"
+    return prefix + x.to_bytes(32, "big")
+
+
+def _hash160(data: bytes) -> bytes:
+    return hashlib.new("ripemd160", hashlib.sha256(data).digest()).digest()
+
+
+def _b58check_encode(payload: bytes) -> str:
+    checksum = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    raw = payload + checksum
+    num = int.from_bytes(raw, "big")
+    encoded: list[str] = []
+    while num > 0:
+        num, rem = divmod(num, 58)
+        encoded.append(_BASE58_ALPHABET[rem])
+    leading_zeros = len(raw) - len(raw.lstrip(b"\x00"))
+    return ("1" * leading_zeros) + "".join(reversed(encoded))
+
+
+def _bech32_polymod(values: list[int]) -> int:
+    chk = 1
+    for val in values:
+        top = chk >> 25
+        chk = ((chk & 0x1FFFFFF) << 5) ^ val
+        for i in range(5):
+            if (top >> i) & 1:
+                chk ^= _BECH32_GEN[i]
+    return chk
+
+
+def _convertbits(data: bytes, frombits: int, tobits: int, pad: bool = True) -> list[int]:
+    acc = 0
+    bits = 0
+    ret: list[int] = []
+    maxv = (1 << tobits) - 1
+    max_acc = (1 << (frombits + tobits - 1)) - 1
+    for value in data:
+        acc = ((acc << frombits) | value) & max_acc
+        bits += frombits
+        while bits >= tobits:
+            bits -= tobits
+            ret.append((acc >> bits) & maxv)
+    if pad and bits:
+        ret.append((acc << (tobits - bits)) & maxv)
+    return ret
+
+
+def _encode_p2wpkh_address(pubkey_bytes: bytes, hrp: str = "bc") -> str:
+    witprog = _hash160(pubkey_bytes)
+    data = [0] + _convertbits(witprog, 8, 5, pad=True)
+    hrp_exp = [ord(c) >> 5 for c in hrp] + [0] + [ord(c) & 31 for c in hrp]
+    polymod = _bech32_polymod(hrp_exp + data + [0, 0, 0, 0, 0, 0]) ^ 1
+    checksum = [(polymod >> (5 * (5 - i))) & 31 for i in range(6)]
+    return hrp + "1" + "".join(_BECH32_CHARSET[d] for d in (data + checksum))
+
+
+def _ckd_priv(k_par: int, c_par: bytes, index: int) -> tuple[int, bytes]:
+    if index >= _HARDENED:
+        data = b"\x00" + k_par.to_bytes(32, "big") + struct.pack(">I", index)
+    else:
+        data = _serialize_pubkey(_point_mul(k_par)) + struct.pack(">I", index)
+    digest = hmac.new(c_par, data, hashlib.sha512).digest()
+    il = int.from_bytes(digest[:32], "big")
+    ir = digest[32:]
+    child_k = (il + k_par) % _SECP256K1_N
+    if il >= _SECP256K1_N or child_k == 0:  # pragma: no cover
+        raise ValueError("Chave derivada BIP32 inválida.")
+    return child_k, ir
+
+
+def _serialize_ext_pubkey(
+    version: bytes,
+    depth: int,
+    parent_fingerprint: bytes,
+    child_number: int,
+    chain_code: bytes,
+    pubkey: bytes,
+) -> str:
+    payload = (
+        version
+        + bytes([depth])
+        + parent_fingerprint
+        + struct.pack(">I", child_number)
+        + chain_code
+        + pubkey
+    )
+    return _b58check_encode(payload)
+
+
 def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 5) -> WalletInfo:
     """Deriva fingerprint, zpub, descriptor e endereços ``m/84'/0'/0'/0/i`` (BL-103/BL-104)."""
-    raise NotImplementedError("BL-103")
+    if passphrase:
+        raise NotImplementedError("BL-104")
+    if not validate_mnemonic(mnemonic):
+        raise ValueError("Mnemônico BIP39 inválido (palavras ou checksum incorretos).")
+    if n_addresses < 1:
+        raise ValueError("n_addresses deve ser >= 1.")
+
+    norm_mnemonic = " ".join(unicodedata.normalize("NFKD", mnemonic).strip().split())
+    norm_passphrase = unicodedata.normalize("NFKD", passphrase)
+
+    seed = hashlib.pbkdf2_hmac(
+        "sha512",
+        norm_mnemonic.encode("utf-8"),
+        ("mnemonic" + norm_passphrase).encode("utf-8"),
+        2048,
+    )
+
+    master = hmac.new(b"Bitcoin seed", seed, hashlib.sha512).digest()
+    k = int.from_bytes(master[:32], "big")
+    c = master[32:]
+    master_pub = _serialize_pubkey(_point_mul(k))
+    master_fp = _hash160(master_pub)[:4].hex()
+
+    # Derivação da conta BIP84: m / 84' / 0' / 0'
+    account_steps = (84 | _HARDENED, 0 | _HARDENED, 0 | _HARDENED)
+    parent_fp = b"\x00\x00\x00\x00"
+    for step in account_steps:
+        parent_fp = _hash160(_serialize_pubkey(_point_mul(k)))[:4]
+        k, c = _ckd_priv(k, c, step)
+
+    account_pub = _serialize_pubkey(_point_mul(k))
+    zpub = _serialize_ext_pubkey(_ZPUB_VERSION, 3, parent_fp, 0 | _HARDENED, c, account_pub)
+    xpub = _serialize_ext_pubkey(_XPUB_VERSION, 3, parent_fp, 0 | _HARDENED, c, account_pub)
+
+    # Branch externo (recebimento): m/84'/0'/0'/0/i
+    k_ext, c_ext = _ckd_priv(k, c, 0)
+    addresses: list[Address] = []
+    for idx in range(n_addresses):
+        k_addr, _ = _ckd_priv(k_ext, c_ext, idx)
+        pub_addr = _serialize_pubkey(_point_mul(k_addr))
+        addresses.append(
+            Address(
+                index=idx,
+                path=f"m/84'/0'/0'/0/{idx}",
+                address=_encode_p2wpkh_address(pub_addr),
+            )
+        )
+
+    descriptor = f"wpkh([{master_fp}/84'/0'/0']{xpub}/0/*)"
+    return WalletInfo(
+        master_fingerprint=master_fp,
+        derivation_path="m/84'/0'/0'",
+        zpub=zpub,
+        xpub=xpub,
+        output_descriptor=descriptor,
+        addresses=addresses,
+    )

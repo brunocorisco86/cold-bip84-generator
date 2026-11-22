@@ -59,13 +59,16 @@ def test_bl102_hybrid_entropy_and_known_zero_vector():
         crypto_engine.generate_mnemonic(12, extra_entropy=b"")
 
 
-@todo
 def test_ca01_bip84_without_passphrase():
     w = crypto_engine.derive_bip84(TEST_MNEMONIC)
     assert w.master_fingerprint == CA01["fingerprint"]
     assert w.zpub == CA01["zpub"]
     assert w.derivation_path == "m/84'/0'/0'"
+    assert len(w.addresses) == 5
+    assert w.addresses[0].path == "m/84'/0'/0'/0/0"
     assert w.addresses[0].address == CA01["addr0"]
+    assert w.output_descriptor.startswith("wpkh([73c5da0a/84'/0'/0']xpub")
+    assert w.output_descriptor.endswith("/0/*)")
 
 
 @todo

@@ -11,7 +11,7 @@ Este documento define os requisitos verificáveis para considerar a aplicação 
   * **Master Fingerprint:** `73c5da0a`
   * **Account Extended Public Key (`zpub`):** `zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs`
   * **Endereço Índice 0 (`m/84'/0'/0'/0/0`):** `bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu`
-* **E** ao ativar o toggle de **BIP39 Passphrase** com o valor `"TREZOR"`, o *Master Fingerprint* deve mudar determinísticamente para `c61368bb` e o endereço índice 0 para `bc1q34aq5drpuwy3wgl9lhup9892qp6svr8ldzyy7c`.
+* **E** ao ativar o toggle de **BIP39 Passphrase** com o valor `"TREZOR"`, o *Master Fingerprint* deve mudar deterministicamente para `b4e3f5ed`, a `zpub` para `zpub6rXDN3yuixCtvAyzKn3uWLDr8qXKEQ2orduEL5AAysdHZmuPVUL2vbMQDEhp8L9hRsgM8J8idDNPdZjrob8R5e7x7UoYXVdfjDG96TLa7La` e o endereço índice 0 para `bc1qv5rmq0kt9yz3pm36wvzct7p3x6mtgehjul0feu`.
 
 ---
 

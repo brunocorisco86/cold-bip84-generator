@@ -41,7 +41,7 @@
 - **P0** · 0,5d · `crypto-engineer` · **CA-01**
 - Normalização NFKD; passphrase nunca logada nem retornada em `WalletInfo`.
 - **DoD:** `test_ca01_bip84_with_passphrase_trezor` verde.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-105 — Tabela dual (palavra · 1-based · 0-based · binário 11 bits)
 - **P0** · 0,5d · `crypto-engineer` · **CA-02**

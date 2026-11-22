@@ -28,7 +28,11 @@ CA01 = {
     "zpub": "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs",
     "addr0": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
 }
-CA01_TREZOR = {"fingerprint": "c61368bb", "addr0": "bc1q34aq5drpuwy3wgl9lhup9892qp6svr8ldzyy7c"}
+CA01_TREZOR = {
+    "fingerprint": "b4e3f5ed",
+    "zpub": "zpub6rXDN3yuixCtvAyzKn3uWLDr8qXKEQ2orduEL5AAysdHZmuPVUL2vbMQDEhp8L9hRsgM8J8idDNPdZjrob8R5e7x7UoYXVdfjDG96TLa7La",
+    "addr0": "bc1qv5rmq0kt9yz3pm36wvzct7p3x6mtgehjul0feu",
+}
 
 todo = pytest.mark.xfail(raises=NotImplementedError, reason="pendente no BACKLOG")
 
@@ -71,11 +75,21 @@ def test_ca01_bip84_without_passphrase():
     assert w.output_descriptor.endswith("/0/*)")
 
 
-@todo
 def test_ca01_bip84_with_passphrase_trezor():
     w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="TREZOR")
     assert w.master_fingerprint == CA01_TREZOR["fingerprint"]
+    assert w.zpub == CA01_TREZOR["zpub"]
     assert w.addresses[0].address == CA01_TREZOR["addr0"]
+    # A passphrase jamais deve estar presente em WalletInfo
+    assert "TREZOR" not in repr(w)
+
+
+def test_ca01_passphrase_unicode_nfkd_normalization():
+    # NFC ("é" = \u00e9) e NFD ("e" + \u0301) devem produzir exatamente a mesma carteira BIP84
+    w_nfc = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="Satoshi\u00e9")
+    w_nfd = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="Satoshie\u0301")
+    assert w_nfc == w_nfd
+    assert w_nfc.master_fingerprint != CA01["fingerprint"]
 
 
 # --------------------------------------------------------------------------

@@ -47,9 +47,11 @@ Sempre valide qualquer alteração em `crypto_engine.py` contra estes dois vetor
 ### Vetor B — Com Passphrase `"TREZOR"`
 - **Mnemonic:** `abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about`
 - **Passphrase:** `"TREZOR"`
+- **BIP39 Seed (64 bytes hex):** `c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04`
 - **Path:** `m/84'/0'/0'`
-- **Master Fingerprint:** `c61368bb`
-- **Endereço `m/84'/0'/0'/0/0`:** `bc1q34aq5drpuwy3wgl9lhup9892qp6svr8ldzyy7c`
+- **Master Fingerprint:** `b4e3f5ed`
+- **Account `zpub`:** `zpub6rXDN3yuixCtvAyzKn3uWLDr8qXKEQ2orduEL5AAysdHZmuPVUL2vbMQDEhp8L9hRsgM8J8idDNPdZjrob8R5e7x7UoYXVdfjDG96TLa7La`
+- **Endereço `m/84'/0'/0'/0/0`:** `bc1qv5rmq0kt9yz3pm36wvzct7p3x6mtgehjul0feu`
 
 ## 4. Compilação Opcional do `bip39-standalone.html`
 

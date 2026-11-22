@@ -296,8 +296,6 @@ def _serialize_ext_pubkey(
 
 def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 5) -> WalletInfo:
     """Deriva fingerprint, zpub, descriptor e endereços ``m/84'/0'/0'/0/i`` (BL-103/BL-104)."""
-    if passphrase:
-        raise NotImplementedError("BL-104")
     if not validate_mnemonic(mnemonic):
         raise ValueError("Mnemônico BIP39 inválido (palavras ou checksum incorretos).")
     if n_addresses < 1:

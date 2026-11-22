@@ -52,7 +52,7 @@
 - **P1** · 0,5d · `crypto-engineer` · **CA-02 / SPEC §4.4**
 - Valida checksum; mensagens de erro claras (índice fora da faixa, checksum inválido).
 - **DoD:** `test_ca02_recover_from_indices` verde + casos negativos.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-107 — Cruzamento com o oráculo Ian Coleman (vetores extras)
 - **P0** · 1d · `crypto-engineer` + `qa-acceptance` · **CA-01**

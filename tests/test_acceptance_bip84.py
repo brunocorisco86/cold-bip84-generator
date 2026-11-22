@@ -143,9 +143,22 @@ def test_ca02_one_based_indices_and_bits():
     assert zoo_entry.code_1b == "2048" and zoo_entry.code_0b == "2047"
 
 
-@todo
 def test_ca02_recover_from_indices():
     assert crypto_engine.mnemonic_from_indices([1] * 11 + [4]) == TEST_MNEMONIC
+    assert crypto_engine.mnemonic_from_indices(["0001"] * 11 + ["0004"]) == TEST_MNEMONIC
+    # Ida e volta (round-trip) de seed 24 palavras
+    m24 = crypto_engine.generate_mnemonic(24)
+    codes = [entry.code_1b for entry in crypto_engine.word_indices(m24)]
+    assert crypto_engine.mnemonic_from_indices(codes) == m24
+    # Casos negativos: fora da faixa (0 ou 2049), tamanho inválido e checksum inválido
+    with pytest.raises(ValueError, match="fora da faixa"):
+        crypto_engine.mnemonic_from_indices([0] + [1] * 11)
+    with pytest.raises(ValueError, match="fora da faixa"):
+        crypto_engine.mnemonic_from_indices([2049] + [1] * 11)
+    with pytest.raises(ValueError, match="Quantidade de índices"):
+        crypto_engine.mnemonic_from_indices([1, 2, 3])
+    with pytest.raises(ValueError, match="Checksum BIP39 inválido"):
+        crypto_engine.mnemonic_from_indices([1] * 12)
 
 
 # --------------------------------------------------------------------------

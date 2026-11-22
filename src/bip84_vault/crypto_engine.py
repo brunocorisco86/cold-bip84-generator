@@ -175,9 +175,26 @@ def word_indices(mnemonic: str) -> list[WordIndex]:
     return table
 
 
-def mnemonic_from_indices(indices_1b: list[int]) -> str:
+def mnemonic_from_indices(indices_1b: list[int | str]) -> str:
     """Recupera o mnemônico a partir dos índices ``0001–2048`` validando checksum (BL-106)."""
-    raise NotImplementedError("BL-106")
+    if len(indices_1b) not in VALID_WORD_COUNTS:
+        raise ValueError(f"Quantidade de índices inválida ({len(indices_1b)}); esperado 12 ou 24.")
+
+    words = load_wordlist()
+    recovered: list[str] = []
+    for pos, raw_idx in enumerate(indices_1b, start=1):
+        try:
+            idx = int(str(raw_idx).strip(), 10)
+        except ValueError as exc:
+            raise ValueError(f"Posição {pos}: índice não numérico ({raw_idx!r}).") from exc
+        if not (1 <= idx <= WORDLIST_SIZE):
+            raise ValueError(f"Posição {pos}: índice {idx} fora da faixa permitida (0001..2048).")
+        recovered.append(words[idx - 1])
+
+    candidate = " ".join(recovered)
+    if not validate_mnemonic(candidate):
+        raise ValueError("Checksum BIP39 inválido para a sequência de índices informada.")
+    return candidate
 
 
 # ---------------------------------------------------------------------------

@@ -7,6 +7,8 @@ Oráculo de validação: ``vendor/iancoleman-bip39`` (skill ``bip39-oracle``).
 from __future__ import annotations
 
 import hashlib
+import secrets
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -73,10 +75,67 @@ def load_wordlist(path: Path | None = None) -> list[str]:
     return words
 
 
+def entropy_to_mnemonic(entropy: bytes) -> str:
+    """Converte 16 bytes (128 bits) ou 32 bytes (256 bits) em mnemônico BIP39."""
+    if not isinstance(entropy, (bytes, bytearray)) or len(entropy) not in (16, 32):
+        raise ValueError("Entropia BIP39 deve ter exatamente 16 bytes (128b) ou 32 bytes (256b).")
+
+    raw = bytes(entropy)
+    words = load_wordlist()
+    checksum_len = (len(raw) * 8) // 32  # 4 bits (12w) ou 8 bits (24w)
+    digest_first_byte = hashlib.sha256(raw).digest()[0]
+
+    ent_bits = "".join(f"{b:08b}" for b in raw)
+    cs_bits = f"{digest_first_byte:08b}"[:checksum_len]
+    bitstream = ent_bits + cs_bits
+
+    word_count = len(bitstream) // 11
+    selected = [words[int(bitstream[i * 11 : (i + 1) * 11], 2)] for i in range(word_count)]
+    return " ".join(selected)
+
+
+def validate_mnemonic(mnemonic: str) -> bool:
+    """Valida se o mnemônico possui 12 ou 24 palavras oficiais e checksum BIP39 íntegro."""
+    norm = unicodedata.normalize("NFKD", mnemonic).strip()
+    tokens = norm.split()
+    if len(tokens) not in VALID_WORD_COUNTS:
+        return False
+
+    words = load_wordlist()
+    word_to_idx = {w: idx for idx, w in enumerate(words)}
+    try:
+        indices = [word_to_idx[w] for w in tokens]
+    except KeyError:
+        return False
+
+    bitstream = "".join(f"{idx:011b}" for idx in indices)
+    checksum_len = len(tokens) // 3
+    ent_bits = bitstream[:-checksum_len]
+    cs_bits = bitstream[-checksum_len:]
+
+    entropy = int(ent_bits, 2).to_bytes(len(ent_bits) // 8, "big")
+    expected_cs = f"{hashlib.sha256(entropy).digest()[0]:08b}"[:checksum_len]
+    return cs_bits == expected_cs
+
+
 def generate_mnemonic(words: int = 12, extra_entropy: bytes | None = None) -> str:
     """Gera mnemônico via CSPRNG (``secrets``), opcionalmente misturado via SHA-256
     com entropia física do usuário (BL-102)."""
-    raise NotImplementedError("BL-102")
+    if words not in VALID_WORD_COUNTS:
+        raise ValueError(f"Número de palavras inválido ({words}); use 12 ou 24.")
+
+    entropy_bytes = 16 if words == 12 else 32
+    os_entropy = secrets.token_bytes(entropy_bytes)
+
+    if extra_entropy is not None:
+        if not isinstance(extra_entropy, (bytes, bytearray)) or len(extra_entropy) == 0:
+            raise ValueError("extra_entropy deve ser um objeto bytes não vazio.")
+        mixed = hashlib.sha256(os_entropy + bytes(extra_entropy)).digest()
+        final_entropy = mixed[:entropy_bytes]
+    else:
+        final_entropy = os_entropy
+
+    return entropy_to_mnemonic(final_entropy)
 
 
 def word_indices(mnemonic: str) -> list[WordIndex]:

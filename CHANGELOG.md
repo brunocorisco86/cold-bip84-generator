@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Unreleased]
 
 ### Added
+- **BL-102 (CA-01):** Geração de mnemônicos BIP39 de 12 (128 bits) e 24 palavras (256 bits) via CSPRNG (`secrets.token_bytes`), suporte a entropia híbrida via SHA-256 (`extra_entropy`), `entropy_to_mnemonic()` e `validate_mnemonic()` com verificação de checksum BIP39.
 - **BL-101 (CA-02):** Wordlist oficial BIP39 em inglês (`src/bip84_vault/assets/bip39_english.txt`) extraída do oráculo Ian Coleman e validada por SHA-256 (`2f5eed53...`) em `crypto_engine.load_wordlist()`.
 - S0 Bootstrap: repositório git local, documentação de ideação organizada em `docs/`.
 - Oráculo `iancoleman/bip39` como submódulo fixado em `de71c22` (v0.5.6).

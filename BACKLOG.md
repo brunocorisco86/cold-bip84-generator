@@ -29,7 +29,7 @@
 - **P0** · 0,5d · `crypto-engineer` · **CA-01**
 - `secrets.token_bytes(16|32)`; entropia extra opcional misturada via `SHA-256(os_entropy ‖ user_entropy)` truncado.
 - **DoD:** testes de tamanho/checksum; nenhuma referência a `random`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-103 — Derivação BIP84 (fingerprint, zpub, descriptor, endereços)
 - **P0** · 1d · `crypto-engineer` · **CA-01**

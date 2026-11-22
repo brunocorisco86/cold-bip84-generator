@@ -34,8 +34,31 @@ todo = pytest.mark.xfail(raises=NotImplementedError, reason="pendente no BACKLOG
 
 
 # --------------------------------------------------------------------------
-# CA-01 — Determinismo criptográfico (BL-103, BL-104)
+# CA-01 — Determinismo criptográfico e geração CSPRNG (BL-102, BL-103, BL-104)
 # --------------------------------------------------------------------------
+def test_bl102_generate_mnemonic_12_and_24_csprng():
+    m12 = crypto_engine.generate_mnemonic(12)
+    m24 = crypto_engine.generate_mnemonic(24)
+    assert len(m12.split()) == 12 and crypto_engine.validate_mnemonic(m12)
+    assert len(m24.split()) == 24 and crypto_engine.validate_mnemonic(m24)
+    # Duas chamadas consecutivas jamais devem colidir
+    assert m12 != crypto_engine.generate_mnemonic(12)
+
+
+def test_bl102_hybrid_entropy_and_known_zero_vector():
+    # 16 bytes zero -> "abandon abandon ... about" (vetor oficial BIP39)
+    assert crypto_engine.entropy_to_mnemonic(b"\x00" * 16) == TEST_MNEMONIC
+    # Entropia híbrida com dados físicos
+    m_hybrid = crypto_engine.generate_mnemonic(24, extra_entropy=b"dice:6,2,5,1,4,3")
+    assert len(m_hybrid.split()) == 24 and crypto_engine.validate_mnemonic(m_hybrid)
+    # Checksum inválido deve ser rejeitado
+    assert not crypto_engine.validate_mnemonic("abandon " * 12)
+    with pytest.raises(ValueError):
+        crypto_engine.generate_mnemonic(15)
+    with pytest.raises(ValueError):
+        crypto_engine.generate_mnemonic(12, extra_entropy=b"")
+
+
 @todo
 def test_ca01_bip84_without_passphrase():
     w = crypto_engine.derive_bip84(TEST_MNEMONIC)

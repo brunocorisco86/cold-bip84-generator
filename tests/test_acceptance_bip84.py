@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -159,6 +160,39 @@ def test_ca02_recover_from_indices():
         crypto_engine.mnemonic_from_indices([1, 2, 3])
     with pytest.raises(ValueError, match="Checksum BIP39 inválido"):
         crypto_engine.mnemonic_from_indices([1] * 12)
+
+
+# --------------------------------------------------------------------------
+# BL-107 & BL-108 — Cruzamento parametrizado com o oráculo e CLI --demo
+# --------------------------------------------------------------------------
+ORACLE_VECTORS = json.loads(
+    (ROOT / "tests" / "vectors" / "iancoleman_bip84.json").read_text(encoding="utf-8")
+)["vectors"]
+
+
+@pytest.mark.parametrize("vec", ORACLE_VECTORS, ids=lambda v: v["id"])
+def test_bl107_iancoleman_oracle_vectors(vec: dict):
+    mnemonic = crypto_engine.entropy_to_mnemonic(bytes.fromhex(vec["entropy_hex"]))
+    assert mnemonic == vec["mnemonic"]
+    table = crypto_engine.word_indices(mnemonic)
+    assert table[0].code_1b == vec["first_index_1b"]
+    assert table[-1].code_1b == vec["last_index_1b"]
+    wallet = crypto_engine.derive_bip84(mnemonic, passphrase=vec["passphrase"], n_addresses=3)
+    assert wallet.master_fingerprint == vec["master_fingerprint"]
+    assert wallet.zpub == vec["zpub"]
+    assert wallet.xpub == vec["xpub"]
+    assert wallet.output_descriptor == vec["output_descriptor"]
+    assert wallet.addresses[0].address == vec["addr_0"]
+    assert wallet.addresses[2].address == vec["addr_2"]
+
+
+def test_bl108_demo_cli_only_allows_public_demo_flag(capsys):
+    assert crypto_engine.run_demo_cli(["--demo"]) == 0
+    out = capsys.readouterr().out
+    assert "73c5da0a" in out and CA01["addr0"] in out and "0001" in out
+    # Qualquer tentativa de passar argumentos extras/seeds reais deve ser recusada com código 2
+    assert crypto_engine.run_demo_cli(["--seed", "abandon"]) == 2
+    assert crypto_engine.run_demo_cli([]) == 2
 
 
 # --------------------------------------------------------------------------

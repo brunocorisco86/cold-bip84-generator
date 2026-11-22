@@ -58,12 +58,12 @@
 - **P0** · 1d · `crypto-engineer` + `qa-acceptance` · **CA-01**
 - Extrair ≥ 10 vetores (12/24 palavras, passphrase ASCII e unicode) do `bip39-standalone.html` offline → `tests/vectors/iancoleman_bip84.json` (somente vetores de teste públicos).
 - **DoD:** teste parametrizado verde; procedimento documentado na skill `bip39-oracle`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-108 — CLI de demonstração/depuração
 - **P2** · 0,5d · `crypto-engineer`
 - `python -m bip84_vault.crypto_engine --demo` (somente com o vetor de teste; recusa seeds reais via flag).
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ---
 

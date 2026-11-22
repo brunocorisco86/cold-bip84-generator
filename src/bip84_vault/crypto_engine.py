@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import secrets
 import struct
+import sys
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -398,3 +399,44 @@ def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 5) -> W
         output_descriptor=descriptor,
         addresses=addresses,
     )
+
+
+_DEMO_MNEMONIC = "abandon " * 11 + "about"
+
+
+def run_demo_cli(argv: list[str] | None = None) -> int:
+    """CLI de demonstração do Sprint 1 (BL-108).
+
+    Opera exclusivamente com o vetor público oficial ``abandon ... about`` e
+    recusa qualquer tentativa de passar seeds reais via argumentos de CLI.
+    """
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args != ["--demo"]:
+        print(
+            "Uso permitido: python -m bip84_vault.crypto_engine --demo\n"
+            "Por segurança, este CLI aceita apenas '--demo' (vetor público BIP39).",
+            file=sys.stderr,
+        )
+        return 2
+
+    wallet = derive_bip84(_DEMO_MNEMONIC, passphrase="", n_addresses=5)
+    table = word_indices(_DEMO_MNEMONIC)
+    print("=== BIP84 Offline Vault — Demo Vector (CA-01 / CA-02) ===")
+    print(f"Master Fingerprint : [{wallet.master_fingerprint}]")
+    print(f"Derivation Path    : {wallet.derivation_path}")
+    print(f"Account zpub       : {wallet.zpub}")
+    print(f"Output Descriptor  : {wallet.output_descriptor}")
+    print("\n--- Dual Table (first 3 & last word) ---")
+    for row in (*table[:3], table[-1]):
+        print(
+            f"  #{row.position:02d} | {row.word:<8} | 1-based={row.code_1b} "
+            f"| 0-based={row.code_0b} | bits={row.bits}"
+        )
+    print("\n--- Receiving Addresses (m/84'/0'/0'/0/0..4) ---")
+    for addr in wallet.addresses:
+        print(f"  {addr.path}: {addr.address}")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(run_demo_cli())

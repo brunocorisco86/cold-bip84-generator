@@ -5,7 +5,7 @@
 
 ```mermaid
 flowchart LR
-  S0["S0 Bootstrap<br/>22/11 ✅"] --> S1["S1 Motor Cripto<br/>23–29/11"]
+  S0["S0 Bootstrap<br/>22/11 ✅"] --> S1["S1 Motor Cripto<br/>23–29/11 ✅"]
   S1 --> S2["S2 Air-Gap + Sanitização<br/>30/11–06/12"]
   S2 --> S3["S3 UI + Validação + Export<br/>07–13/12"]
   S3 --> S4["S4 Auditoria + Empacotamento<br/>14–20/12"]
@@ -31,12 +31,12 @@ Ao final de 20/12/2026, uma aplicação desktop Linux que:
 ### S0 — Bootstrap (22/11) ✅
 Repositório local, docs organizadas, oráculo `iancoleman/bip39` como submódulo, esqueleto do pacote, testes de aceitação `xfail`, agentes e regras.
 
-### S1 — Motor Criptográfico (23/11 → 29/11)
+### S1 — Motor Criptográfico (23/11 → 29/11) ✅
 | Meta | Agente líder | Revisão |
 |---|---|---|
 | **CA-01 e CA-02 verdes**, recuperação por índices | `crypto-engineer` | `security-auditor`, `qa-acceptance` |
 
-Itens: BL-101 … BL-108. **Demo de sexta:** CLI de depuração (`python -m bip84_vault.crypto_engine --demo`) imprimindo fingerprint/zpub/endereços do vetor `abandon…about` lado a lado com o `bip39-standalone.html`.
+Itens: BL-101 … BL-108 (100% concluídos). **Demo:** CLI de depuração (`python -m bip84_vault.crypto_engine --demo`) imprimindo fingerprint/zpub/endereços do vetor `abandon…about` lado a lado com o `bip39-standalone.html`.
 
 ### S2 — Air-Gap Guard & Sanitização (30/11 → 06/12)
 | Meta | Agente líder | Revisão |

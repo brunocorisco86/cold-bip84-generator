@@ -282,7 +282,14 @@ def test_ca03_interlock_wipes_before_reconnect(monkeypatch):
 def test_bl201_get_state_reads_sysfs_and_tolerates_missing_nmcli(tmp_path, monkeypatch):
     import subprocess
 
-    for name, state in [("lo", "unknown"), ("eth0", "down"), ("wlan0", "up")]:
+    for name, state in [
+        ("lo", "unknown"),
+        ("br-1c13c373f77b", "up"),
+        ("veth4358c92", "up"),
+        ("docker0", "up"),
+        ("eth0", "down"),
+        ("wlan0", "up"),
+    ]:
         d = tmp_path / name
         d.mkdir()
         (d / "operstate").write_text(f"{state}\n", encoding="utf-8")
@@ -338,6 +345,21 @@ def test_bl202_go_offline_pkexec_fallback(monkeypatch):
     assert st.online is False
     assert ["pkexec", "nmcli", "networking", "off"] in calls
     assert ["pkexec", "rfkill", "block", "all"] in calls
+
+
+def test_bl202_go_offline_skips_pkexec_when_binary_missing(monkeypatch):
+    import subprocess
+
+    calls: list[list[str]] = []
+
+    def fake_run(args: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(args)
+        return subprocess.CompletedProcess(args, 127, "", "command not found")
+
+    monkeypatch.setattr(network_guard, "_run_cmd", fake_run)
+    st = network_guard.go_offline()
+    assert st.nm_networking == "unknown"
+    assert not any(c[0] == "pkexec" for c in calls)
 
 
 def test_bl203_secret_session_zeroes_buffers_and_interlock_guards():

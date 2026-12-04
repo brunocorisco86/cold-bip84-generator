@@ -26,9 +26,12 @@ def _run_cmd(args: list[str]) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(args, 127, "", "command not found")
 
 
+_VIRTUAL_IFACE_PREFIXES = ("veth", "docker", "br-", "virbr", "lxcbr", "podman")
+
+
 def _run_with_pkexec_fallback(args: list[str]) -> None:
     res = _run_cmd(args)
-    if res is not None and res.returncode != 0:
+    if res is not None and res.returncode not in (0, 127):
         _run_cmd(["pkexec", *args])
 
 
@@ -49,7 +52,11 @@ def get_state(sys_net_path: Path = Path("/sys/class/net")) -> NetworkState:
     active_interfaces: list[str] = []
     if sys_net_path.exists():
         for iface in sorted(sys_net_path.iterdir(), key=lambda p: p.name):
-            if iface.name == "lo" or not iface.is_dir():
+            if (
+                iface.name == "lo"
+                or iface.name.startswith(_VIRTUAL_IFACE_PREFIXES)
+                or not iface.is_dir()
+            ):
                 continue
             try:
                 state = (iface / "operstate").read_text(encoding="utf-8").strip().lower()

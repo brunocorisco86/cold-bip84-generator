@@ -111,7 +111,7 @@
 ### BL-207 — Teste manual em hardware (ASUS X415)
 - **P1** · 0,5d · `airgap-engineer` · **AUDIT §3**
 - Executar o roteiro do AUDIT_CHECKLIST §3 e registrar a evidência em `docs/audit/`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ---
 

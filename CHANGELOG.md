@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Unreleased]
 
 ### Added
+- **BL-207 (AUDIT §3):** Script `scripts/verify_bl207.sh` e evidência física registrada em `docs/audit/S2-hardware-airgap.md` no host `asus-x415-mint` (`nmcli`, `rfkill`, `wlo1 DOWN` e interlock `SecretSession`).
 - **BL-206 / BL-207 (Sprint 2):** Regra Polkit opcional em `packaging/polkit/90-bip84-vault-network.rules`, seção de permissões no `README.md` e roteiro de evidência física em `docs/audit/S2-hardware-airgap.md`.
 - **BL-201..BL-205 (CA-03):** Módulo `network_guard.py` (`get_state`, `go_offline`, `go_online` com interlock, `generation_allowed`, fallback `pkexec`) e `memory_sanitizer.py` (`SecretSession` com `bytearray` zerado em `wipe()`, `clear_clipboard()` e `ADR-0002`).
 - **Sprint 1 Review (QA & Security Audit):** Cobertura 100% dos branches defensivos de `crypto_engine.py` (`test_s1_qa_defensive_branches_and_edge_cases`) e relatório formal de revisão/auditoria da Sprint 1 em `docs/audit/S1-review.md` (`31 passed, 6 xfailed`).

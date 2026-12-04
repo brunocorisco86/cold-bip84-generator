@@ -461,30 +461,65 @@ def test_bl307_export_artifacts_anti_leak_scan(tmp_path):
 
 
 def test_export_cold_bundle_zip_gpg_and_audit(tmp_path):
+    import importlib.util
     import shutil
 
     w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="TREZOR")
     table = crypto_engine.word_indices(TEST_MNEMONIC)
     secret_words = {entry.word for entry in table}
 
+    expected_files = {
+        f"cold_backup_{w.master_fingerprint}.html",
+        f"watch_only_{w.master_fingerprint}.json",
+        "bip39_wordlist_0001_2048.html",
+    }
+    if importlib.util.find_spec("qrcode") is not None:
+        qr_path = exporter.export_zpub_qr_png(w, tmp_path)
+        assert qr_path.name == f"watch_only_qr_{w.master_fingerprint}.png"
+        assert qr_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+        expected_files.add(qr_path.name)
+
     zip_path = exporter.export_cold_bundle(w, table, True, tmp_path)
     assert zip_path.name == f"cold_bundle_{w.master_fingerprint}.zip"
-    zip_report = exporter.audit_exported_artifact(zip_path, known_secret_words=secret_words)
-    assert len(zip_report) == 3 and all(line.startswith("✅") for line in zip_report)
+    zip_report, zip_files = exporter.audit_and_extract_bundle(
+        zip_path, known_secret_words=secret_words
+    )
+    assert len(zip_report) == len(expected_files) and all(
+        line.startswith("✅") for line in zip_report
+    )
+    assert set(zip_files) == expected_files
 
     if shutil.which("gpg"):
         gpg_path = exporter.export_cold_bundle(
             w, table, True, tmp_path, bundle_password="AuditPassword#2026"
         )
         assert gpg_path.name == f"cold_bundle_{w.master_fingerprint}.tar.gz.gpg"
-        gpg_report = exporter.audit_exported_artifact(
+        gpg_report, gpg_files = exporter.audit_and_extract_bundle(
             gpg_path, password="AuditPassword#2026", known_secret_words=secret_words
         )
         assert any("AES-256" in line for line in gpg_report)
+        assert gpg_files == zip_files
         with pytest.raises(ValueError, match="Senha obrigatória"):
             exporter.audit_exported_artifact(gpg_path)
         with pytest.raises(ValueError, match="Falha ao descriptografar"):
             exporter.audit_exported_artifact(gpg_path, password="WrongPassword")
+
+
+def test_audit_json_no_false_positive_on_substrings_and_catches_real_leak(tmp_path):
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="TREZOR")
+    json_path = exporter.export_watch_only_json(w, tmp_path)
+    # Palavras BIP39 válidas que aparecem como substring em "Cold_Vault_BIP84" ou chaves do schema.
+    schema_substrings = {"old", "net", "out", "cat", "art"}
+    report = exporter.audit_exported_artifact(json_path, known_secret_words=schema_substrings)
+    assert len(report) == 1 and report[0].startswith("✅")
+
+    leaked_path = tmp_path / "leaked.json"
+    leaked_path.write_text(
+        json_path.read_text(encoding="utf-8").replace("Cold_Vault_BIP84", "my old seed"),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="palavras da seed encontradas: \\['old'\\]"):
+        exporter.audit_exported_artifact(leaked_path, known_secret_words=schema_substrings)
 
 
 # --------------------------------------------------------------------------

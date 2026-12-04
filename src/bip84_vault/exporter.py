@@ -7,7 +7,9 @@ Saída padrão: ``exports/`` (ignorado pelo git).
 from __future__ import annotations
 
 import html
+import io
 import json
+import re
 import shutil
 import subprocess
 import tarfile
@@ -42,6 +44,26 @@ def build_watch_only_payload(wallet: WalletInfo, label: str = "Cold_Vault_BIP84"
             for addr in wallet.addresses[:3]
         ],
     }
+
+
+def render_zpub_qr_png_bytes(zpub: str, size: int = 320) -> bytes:
+    """Gera bytes PNG nítidos (NEAREST) do QR Code da ``zpub``."""
+    import qrcode
+    from PIL import Image
+
+    resample = getattr(Image, "Resampling", Image).NEAREST
+    img = qrcode.make(zpub).convert("RGB").resize((size, size), resample)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def export_zpub_qr_png(wallet: WalletInfo, outdir: Path = DEFAULT_EXPORT_DIR) -> Path:
+    """Grava ``watch_only_qr_<fingerprint>.png`` contendo apenas a ``zpub`` pública."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    target = outdir / f"watch_only_qr_{wallet.master_fingerprint}.png"
+    target.write_bytes(render_zpub_qr_png_bytes(wallet.zpub))
+    return target
 
 
 def export_watch_only_json(wallet: WalletInfo, outdir: Path = DEFAULT_EXPORT_DIR) -> Path:
@@ -220,6 +242,10 @@ def export_cold_bundle(
             export_watch_only_json(wallet, staging),
             render_wordlist_a4(staging),
         ]
+        try:
+            artifacts.append(export_zpub_qr_png(wallet, staging))
+        except ImportError:
+            pass
         if not bundle_password:
             target = outdir / f"cold_bundle_{wallet.master_fingerprint}.zip"
             with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -242,17 +268,39 @@ def export_cold_bundle(
         return target
 
 
+_ENCODED_PUBLIC_FIELDS = frozenset(
+    {"xpub", "output_descriptor", "master_fingerprint", "derivation_path", "address", "path"}
+)
+
+
+def _collect_json_tokens(node: object, name: str, parent_key: str = "") -> set[str]:
+    if isinstance(node, dict):
+        bad_keys = FORBIDDEN_PUBLIC_KEYS & {str(k).lower() for k in node}
+        if bad_keys:
+            raise ValueError(f"{name}: chaves proibidas encontradas: {sorted(bad_keys)}")
+        tokens: set[str] = set()
+        for key, val in node.items():
+            tokens |= _collect_json_tokens(val, name, str(key).lower())
+        return tokens
+    if isinstance(node, list):
+        tokens = set()
+        for item in node:
+            tokens |= _collect_json_tokens(item, name, parent_key)
+        return tokens
+    if isinstance(node, str) and not (parent_key in _ENCODED_PUBLIC_FIELDS and " " not in node):
+        return set(re.findall(r"[a-z0-9]+", node.lower()))
+    return set()
+
+
 def _audit_json_text(raw: str, name: str, secret_words: set[str] | None) -> list[str]:
     data = json.loads(raw)
-    bad_keys = FORBIDDEN_PUBLIC_KEYS & set(data)
-    if bad_keys:
-        raise ValueError(f"{name}: chaves proibidas encontradas: {sorted(bad_keys)}")
     lower = raw.lower()
     for term in ("xprv", "zprv", "tprv", "wif"):
         if term in lower:
             raise ValueError(f"{name}: material privado ({term}) encontrado")
+    tokens = _collect_json_tokens(data, name)
     if secret_words:
-        leaked = sorted(w for w in secret_words if w.lower() in lower)
+        leaked = sorted(w for w in secret_words if w.lower() in tokens)
         if leaked:
             raise ValueError(f"{name}: palavras da seed encontradas: {leaked}")
     fp = data.get("master_fingerprint", "?")
@@ -269,31 +317,41 @@ def _audit_html_text(raw: str, name: str) -> list[str]:
     return [f"✅ {name}: Ficha Cold válida (indicador de passphrase sem texto)."]
 
 
-def audit_exported_artifact(
+def _audit_archive_member(name: str, raw_bytes: bytes, secret_words: set[str] | None) -> list[str]:
+    if name.endswith(".json"):
+        return _audit_json_text(raw_bytes.decode("utf-8"), name, secret_words)
+    if name.endswith((".html", ".htm")):
+        return _audit_html_text(raw_bytes.decode("utf-8"), name)
+    if name.endswith(".png"):
+        if not raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"{name}: assinatura PNG inválida.")
+        return [f"✅ {name}: QR Code Watch-Only PNG válido ({len(raw_bytes)} bytes)."]
+    return []
+
+
+def audit_and_extract_bundle(
     path: Path,
     password: str | None = None,
     known_secret_words: set[str] | None = None,
-) -> list[str]:
-    """Audita arquivo individual (`.json`/`.html`) ou pacote (`.zip`/`.tar.gz.gpg`)."""
+) -> tuple[list[str], dict[str, bytes]]:
+    """Audita pacote (`.zip`/`.tar.gz.gpg`) e retorna `(relatorio, {nome: bytes})`."""
     if not path.is_file():
         raise FileNotFoundError(f"Arquivo não encontrado: {path}")
 
     suffix = path.suffix.lower()
-    if suffix == ".json":
-        return _audit_json_text(path.read_text(encoding="utf-8"), path.name, known_secret_words)
-    if suffix in {".html", ".htm"}:
-        return _audit_html_text(path.read_text(encoding="utf-8"), path.name)
-
     report: list[str] = []
+    extracted_files: dict[str, bytes] = {}
+
     if suffix == ".zip":
         with zipfile.ZipFile(path, "r") as zf:
             for member in zf.namelist():
-                raw = zf.read(member).decode("utf-8")
-                if member.endswith(".json"):
-                    report.extend(_audit_json_text(raw, member, known_secret_words))
-                elif member.endswith((".html", ".htm")):
-                    report.extend(_audit_html_text(raw, member))
-        return report
+                safe_name = Path(member).name
+                if not safe_name:
+                    continue
+                data = zf.read(member)
+                extracted_files[safe_name] = data
+                report.extend(_audit_archive_member(safe_name, data, known_secret_words))
+        return report, extracted_files
 
     if suffix == ".gpg":
         if not password:
@@ -310,11 +368,33 @@ def audit_exported_artifact(
                     extracted = tf.extractfile(member)
                     if extracted is None:
                         continue
-                    raw = extracted.read().decode("utf-8")
-                    if member.name.endswith(".json"):
-                        report.extend(_audit_json_text(raw, member.name, known_secret_words))
-                    elif member.name.endswith((".html", ".htm")):
-                        report.extend(_audit_html_text(raw, member.name))
-        return [f"✅ {path.name}: descriptografia AES-256 bem-sucedida.", *report]
+                    safe_name = Path(member.name).name
+                    data = extracted.read()
+                    extracted_files[safe_name] = data
+                    report.extend(_audit_archive_member(safe_name, data, known_secret_words))
+        return [f"✅ {path.name}: descriptografia AES-256 bem-sucedida.", *report], extracted_files
+
+    raise ValueError(f"Formato não suportado para extração: {path.suffix}")
+
+
+def audit_exported_artifact(
+    path: Path,
+    password: str | None = None,
+    known_secret_words: set[str] | None = None,
+) -> list[str]:
+    """Audita arquivo individual (`.json`/`.html`) ou pacote (`.zip`/`.tar.gz.gpg`)."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Arquivo não encontrado: {path}")
+
+    suffix = path.suffix.lower()
+    if suffix == ".json":
+        return _audit_json_text(path.read_text(encoding="utf-8"), path.name, known_secret_words)
+    if suffix in {".html", ".htm"}:
+        return _audit_html_text(path.read_text(encoding="utf-8"), path.name)
+    if suffix in {".zip", ".gpg"}:
+        report, _ = audit_and_extract_bundle(
+            path, password=password, known_secret_words=known_secret_words
+        )
+        return report
 
     raise ValueError(f"Formato não suportado para auditoria: {path.suffix}")

@@ -56,6 +56,7 @@ class VaultApp:
         self.seed_hidden = False
         self.net_state = network_guard.NetworkState(online=True)
         self._qr_photo: Any = None
+        self.loaded_bundle_files: dict[str, bytes] = {}
 
         style = ttk.Style()
         style.theme_use("clam")
@@ -100,6 +101,25 @@ class VaultApp:
             font=MONO_FONT,
         )
         self.sim_chk.pack(side="right", padx=(8, 0))
+
+        tk.Button(
+            self.banner,
+            text="⚙ Pasta Padrão",
+            command=self._on_configure_export_dir,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        ).pack(side="right", padx=(6, 0))
+
+        self.reconnect_btn = tk.Button(
+            self.banner,
+            text="🧹 Limpar RAM & Religar Rede",
+            command=self._on_wipe_and_reconnect,
+            bg=BG_DARK,
+            fg="#ffffff",
+            font=MONO_BOLD,
+        )
+        self.reconnect_btn.pack(side="right", padx=(6, 0))
 
         self.offline_btn = tk.Button(
             self.banner,
@@ -219,13 +239,13 @@ class VaultApp:
         notebook.add(tab_wallet, text="Carteira Gerada (Cold × Watch-Only)")
 
         left = tk.Frame(tab_wallet, bg=BG_PANEL, padx=8, pady=8)
-        left.pack(side="left", fill="both", expand=True, padx=(0, 4))
+        left.pack(side="left", fill="y", expand=False, padx=(0, 6))
 
         tk.Label(
             left, text="TABELA MNEMÔNICA (COLD STORAGE)", bg=BG_PANEL, fg=ACCENT, font=MONO_BOLD
         ).pack(anchor="w")
         self.seed_text = tk.Text(
-            left, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", height=18
+            left, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", width=44, height=14
         )
         self.seed_text.pack(fill="both", expand=True, pady=4)
         self.toggle_seed_btn = tk.Button(
@@ -238,18 +258,40 @@ class VaultApp:
         )
         self.toggle_seed_btn.pack(anchor="w")
 
-        right = tk.Frame(tab_wallet, bg=BG_PANEL, padx=8, pady=8, width=380)
-        right.pack(side="right", fill="both", padx=(4, 0))
+        right = tk.Frame(tab_wallet, bg=BG_PANEL, padx=8, pady=8)
+        right.pack(side="right", fill="both", expand=True, padx=(4, 0))
 
         tk.Label(
             right, text="ARTEFATOS PÚBLICOS (WATCH-ONLY)", bg=BG_PANEL, fg=ACCENT, font=MONO_BOLD
         ).pack(anchor="w")
         self.qr_label = tk.Label(
-            right, bg=BG_DARK, fg=FG_MUTED, text="[QR Code da zpub]", width=28, height=12
+            right, bg=BG_DARK, fg=FG_MUTED, text="[QR Code da zpub]", padx=24, pady=24
         )
-        self.qr_label.pack(pady=6)
+        self.qr_label.pack(pady=(6, 4))
+
+        qr_actions = tk.Frame(right, bg=BG_PANEL)
+        qr_actions.pack(pady=(0, 6))
+        self.copy_zpub_btn = tk.Button(
+            qr_actions,
+            text="📋 Copiar zpub",
+            command=self._on_copy_zpub,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        )
+        self.copy_zpub_btn.pack(side="left", padx=(0, 6))
+        self.export_qr_btn = tk.Button(
+            qr_actions,
+            text="🖼 Baixar QR (PNG)",
+            command=self._on_export_qr_png,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        )
+        self.export_qr_btn.pack(side="left")
+
         self.public_text = tk.Text(
-            right, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", height=12, width=44
+            right, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", height=14, width=58
         )
         self.public_text.pack(fill="both", expand=True)
 
@@ -300,6 +342,40 @@ class VaultApp:
             fg=FG_TEXT,
             font=MONO_FONT,
         ).pack(side="left", padx=6)
+
+        self.bundle_bar = tk.Frame(tab_recover, bg=BG_DARK)
+        tk.Label(
+            self.bundle_bar,
+            text="Arquivos do pacote:",
+            bg=BG_DARK,
+            fg=FG_MUTED,
+            font=MONO_FONT,
+        ).pack(side="left", padx=(0, 6))
+        self.bundle_var = tk.StringVar()
+        self.bundle_combo = ttk.Combobox(
+            self.bundle_bar,
+            textvariable=self.bundle_var,
+            state="readonly",
+            width=30,
+            font=MONO_FONT,
+        )
+        self.bundle_combo.pack(side="left", padx=(0, 6))
+        tk.Button(
+            self.bundle_bar,
+            text="Exportar Selecionado...",
+            command=self._on_export_bundle_member,
+            bg=ACCENT,
+            fg="#000",
+            font=MONO_BOLD,
+        ).pack(side="left", padx=(0, 6))
+        tk.Button(
+            self.bundle_bar,
+            text="Exportar Todos...",
+            command=self._on_export_bundle_all,
+            bg=BG_PANEL,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        ).pack(side="left")
 
         self.recover_output = tk.Text(
             tab_recover, bg=BG_PANEL, fg=FG_TEXT, font=MONO_FONT, state="disabled"
@@ -362,25 +438,6 @@ class VaultApp:
         )
         self.export_bundle_btn.pack(side="left", padx=4)
 
-        tk.Button(
-            bar,
-            text="⚙ Pasta Padrão",
-            command=self._on_configure_export_dir,
-            bg=BG_DARK,
-            fg=FG_MUTED,
-            font=MONO_FONT,
-        ).pack(side="left", padx=4)
-
-        self.reconnect_btn = tk.Button(
-            bar,
-            text="🧹 Limpar RAM & Religar Rede",
-            command=self._on_wipe_and_reconnect,
-            bg=RED_BANNER,
-            fg="#ffffff",
-            font=MONO_BOLD,
-        )
-        self.reconnect_btn.pack(side="right")
-
     # ------------------------------------------------------------------ Helpers
     def _poll_network(self) -> None:
         self.net_state = network_guard.get_state()
@@ -410,6 +467,8 @@ class VaultApp:
 
         has_wallet = self.current_wallet is not None
         self.validate_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
+        self.copy_zpub_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
+        self.export_qr_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
         export_state = tk.NORMAL if (has_wallet and self.backup_validated) else tk.DISABLED
         self.export_cold_btn.configure(state=export_state)
         self.export_json_btn.configure(state=export_state)
@@ -447,7 +506,9 @@ class VaultApp:
     def _render_public_panel(self) -> None:
         if not self.current_wallet:
             self._set_text(self.public_text, "")
-            self.qr_label.configure(image="", text="[QR Code da zpub]")
+            self.qr_label.configure(
+                image="", text="[QR Code da zpub]", width=0, height=0, padx=24, pady=24
+            )
             self._qr_photo = None
             return
         w = self.current_wallet
@@ -460,14 +521,48 @@ class VaultApp:
         )
         self._set_text(self.public_text, info)
         try:
-            import qrcode
-            from PIL import ImageTk
+            import base64
 
-            img = qrcode.make(w.zpub).resize((190, 190))
-            self._qr_photo = ImageTk.PhotoImage(img)
-            self.qr_label.configure(image=self._qr_photo, text="")
+            png_bytes = exporter.render_zpub_qr_png_bytes(w.zpub, size=220)
+            self._qr_photo = self.tk.PhotoImage(data=base64.b64encode(png_bytes))
+            self.qr_label.configure(
+                image=self._qr_photo, text="", width=0, height=0, padx=4, pady=4
+            )
         except Exception:
-            self.qr_label.configure(image="", text="[QR indisponível]")
+            self.qr_label.configure(
+                image="", text="[QR indisponível]", width=0, height=0, padx=24, pady=24
+            )
+
+    def _on_copy_zpub(self) -> None:
+        from tkinter import messagebox
+
+        if not self.current_wallet:
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(self.current_wallet.zpub)
+        self.root.update()
+        messagebox.showinfo("Watch-Only", "zpub copiada para a área de transferência.")
+
+    def _on_export_qr_png(self) -> None:
+        from tkinter import filedialog, messagebox
+
+        if not self.current_wallet:
+            return
+        w = self.current_wallet
+        dest = filedialog.asksaveasfilename(
+            initialdir=str(self.default_export_dir),
+            initialfile=f"watch_only_qr_{w.master_fingerprint}.png",
+            defaultextension=".png",
+            filetypes=[("Imagem PNG", "*.png")],
+            title="Salvar QR Code da zpub (PNG)",
+        )
+        if not dest:
+            return
+        try:
+            Path(dest).write_bytes(exporter.render_zpub_qr_png_bytes(w.zpub))
+            messagebox.showinfo("QR Code PNG", f"Salvo em:\n{dest}")
+        except Exception as exc:
+            messagebox.showerror("Erro ao salvar QR PNG", str(exc))
 
     # ------------------------------------------------------------------ Actions
     def _on_go_offline(self) -> None:
@@ -704,15 +799,80 @@ class VaultApp:
             if pwd is None:
                 return
         secret_words = {w.word for w in self.current_words} if self.current_words else None
+        self.loaded_bundle_files.clear()
         try:
-            lines = exporter.audit_exported_artifact(
-                target,
-                password=pwd,
-                known_secret_words=secret_words,
-            )
+            if target.suffix.lower() in {".gpg", ".zip"}:
+                lines, files_map = exporter.audit_and_extract_bundle(
+                    target,
+                    password=pwd,
+                    known_secret_words=secret_words,
+                )
+                self.loaded_bundle_files = files_map
+                lines.append(
+                    f"\n📦 {len(files_map)} arquivo(s) carregado(s) para exportação individual."
+                )
+            else:
+                lines = exporter.audit_exported_artifact(
+                    target,
+                    password=pwd,
+                    known_secret_words=secret_words,
+                )
             self._set_text(self.recover_output, "\n".join(lines))
         except Exception as exc:
+            self.loaded_bundle_files.clear()
             self._set_text(self.recover_output, f"❌ Falha na auditoria: {exc}")
+        self._refresh_bundle_bar()
+
+    def _refresh_bundle_bar(self) -> None:
+        names = list(self.loaded_bundle_files.keys())
+        self.bundle_combo["values"] = names
+        if names:
+            self.bundle_var.set(names[0])
+            self.bundle_bar.pack(fill="x", pady=(6, 0), before=self.recover_output)
+        else:
+            self.bundle_var.set("")
+            self.bundle_bar.pack_forget()
+
+    def _on_export_bundle_member(self) -> None:
+        from tkinter import filedialog, messagebox
+
+        selected = self.bundle_var.get()
+        if selected not in self.loaded_bundle_files:
+            return
+        dest = filedialog.asksaveasfilename(
+            initialdir=str(self.default_export_dir),
+            initialfile=selected,
+            title=f"Salvar {selected}",
+        )
+        if not dest:
+            return
+        try:
+            Path(dest).write_bytes(self.loaded_bundle_files[selected])
+            messagebox.showinfo("Arquivo Exportado", f"Salvo em:\n{dest}")
+        except Exception as exc:
+            messagebox.showerror("Erro ao salvar arquivo", str(exc))
+
+    def _on_export_bundle_all(self) -> None:
+        from tkinter import filedialog, messagebox
+
+        if not self.loaded_bundle_files:
+            return
+        chosen = filedialog.askdirectory(
+            initialdir=str(self.default_export_dir),
+            title="Escolha a pasta para extrair todos os arquivos do pacote",
+        )
+        if not chosen:
+            return
+        outdir = Path(chosen)
+        try:
+            saved = []
+            for name, data in self.loaded_bundle_files.items():
+                target = outdir / name
+                target.write_bytes(data)
+                saved.append(str(target))
+            messagebox.showinfo("Pacote Extraído", "Arquivos salvos:\n" + "\n".join(saved))
+        except Exception as exc:
+            messagebox.showerror("Erro ao extrair pacote", str(exc))
 
     def _on_recover_audit(self) -> None:
         raw = self.recover_codes_entry.get().replace(",", " ").split()
@@ -749,6 +909,8 @@ class VaultApp:
         self.pass_entry.delete(0, self.tk.END)
         self.pass_confirm_entry.delete(0, self.tk.END)
         self.extra_entropy_entry.delete(0, self.tk.END)
+        self.loaded_bundle_files.clear()
+        self._refresh_bundle_bar()
         self._render_seed_table()
         self._render_public_panel()
         self._refresh_controls()

@@ -172,8 +172,8 @@
 
 ### BL-402 — Lock de dependências por hash
 - **P0** · 0,5d · `release-engineer`
-- `requirements.lock` com `--require-hashes`; revisar a árvore transitiva.
-- **Status:** ☐ todo
+- `requirements.lock` com `--require-hashes` (`pillow==13.0.0`, `qrcode==8.2`, zero transitivas extras).
+- **Status:** ✅ done
 
 ### BL-403 — AppImage
 - **P0** · 1,5d · `release-engineer`
@@ -204,4 +204,49 @@
 ### BL-409 — Spike Rust (`egui` + `bip39` + `zeroize`)
 - **P2 / stretch** · 1d · `crypto-engineer`
 - Protótipo de derivação CA-01 em Rust + nota comparativa (ADR-0003).
+- **Status:** ☐ todo
+
+---
+
+## Sprint 5 — Entropia Híbrida Expandida (Planejamento / Ideação)
+
+### BL-501 — Pop-up / Seção dedicada de Coleta de Entropia Multimodal
+- **P1** · 2d · `crypto-engineer` + `ui-engineer`
+- **Ideação:** Substituir ou complementar o campo simples de texto por um modal/seção dedicada de entropia mista que combina fontes locais e perguntas pessoais memoráveis via `SHA-256` antes do XOR/mistura com `secrets.token_bytes()` (CSPRNG continua obrigatório e dominante):
+  - **Sinais locais do host/momento:** `MAC-Address` (interface selecionada), `SSID conectado` (via `nmcli`/estado capturado antes do Air-Gap) e `TempoAtual` (timestamp de alta resolução + nanossegundos).
+  - **Entradas humanas personalizadas:** Animal de estimação (tipo de animal), País, Estilo de música, Estilo de pintura.
+  - **Random Select:** Botão para sortear/combinar sugestões ou sal adicional via CSPRNG (`secrets.choice`), com preview do hash SHA-256 resultante antes de gerar a seed.
+- **Status:** ☐ todo
+
+### BL-502 — Sanitização de sinais pessoais e testes anti-viés (CA-01)
+- **P1** · 1d · `crypto-engineer` + `qa-acceptance`
+- Garantir que `extra_entropy` nunca reduza a entropia do CSPRNG (sempre `CSPRNG XOR SHA256(CSPRNG || extra_entropy)`) e que inputs pessoais sejam limpos da memória após a geração.
+- **Status:** ☐ todo
+
+---
+
+## Sprint 6 — Melhoria de UX/UI & Remodelação Visual
+
+### BL-601 — Extração de prints atuais e especificação JSON de layout
+- **P1** · 1d · `ui-engineer`
+- **Ideação:** Capturar screenshots de todas as abas/estados da interface atual (Online, Air-Gap, Carteira Gerada, Modal de Sanidade, Recuperação/Auditoria) e extrair um mapa estruturado em JSON descrevendo hierarquia de zonas, espaçamentos, tipografia, paleta, fluxos de clique e pontos de fricção.
+- **Status:** ☐ todo
+
+### BL-602 — Remodelação completa da interface (Ergonomia & Hierarquia Visual)
+- **P1** · 3d · `ui-engineer`
+- Usar o JSON extraído em `BL-601` como baseline para redesenhar o layout com foco em leitura rápida da `zpub`/endereços/QR Code, cards responsivos, indicadores visuais de progresso (1→2→3→4) e refinamento do tema Dark Mode.
+- **Status:** ☐ todo
+
+---
+
+## Sprint 7 — Publicação no Flathub
+
+### BL-701 — Metadados AppStream, screenshots e validação `flatpak-builder-lint`
+- **P1** · 1d · `release-engineer`
+- Criar `org.zerotrustblock.Bip84Vault.metainfo.xml`, incluir screenshots oficiais e validar com `org.flatpak.Builder` / `appstreamcli validate` mantendo zero permissões de rede (`--share=network` ausente).
+- **Status:** ☐ todo
+
+### BL-702 — Submissão e Pull Request no repositório `flathub/flathub`
+- **P1** · 1d · `release-engineer`
+- Preparar `flathub.json`, testar build reprodutível offline com fontes/wheels vendoreadas por SHA-256 e abrir PR oficial no Flathub após `v0.2.0`.
 - **Status:** ☐ todo

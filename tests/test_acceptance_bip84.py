@@ -256,22 +256,116 @@ def test_s1_qa_defensive_branches_and_edge_cases(monkeypatch, tmp_path: Path):
 # --------------------------------------------------------------------------
 # CA-03 — Air-Gap Switch e interlock (BL-201..BL-205)
 # --------------------------------------------------------------------------
-@todo
 def test_ca03_generation_blocked_when_online():
     online = network_guard.NetworkState(online=True, active_interfaces=["wlan0"])
+    offline = network_guard.NetworkState(
+        online=False, nm_networking="disabled", radios_blocked=True
+    )
     assert network_guard.generation_allowed(online) is False
     assert network_guard.generation_allowed(online, simulation_mode=True) is True
+    assert network_guard.generation_allowed(offline) is True
 
 
-@todo
 def test_ca03_interlock_wipes_before_reconnect(monkeypatch):
     calls: list[list[str]] = []
     monkeypatch.setattr(network_guard, "_run_cmd", lambda args: calls.append(args))
     session = SecretSession()
     session.load(TEST_MNEMONIC, "TREZOR")
+    assert session.has_secrets is True
     network_guard.go_online(session)
     assert session.has_secrets is False
+    assert ["rfkill", "unblock", "all"] in calls
     assert ["nmcli", "networking", "on"] in calls
+    assert calls.index(["rfkill", "unblock", "all"]) < calls.index(["nmcli", "networking", "on"])
+
+
+def test_bl201_get_state_reads_sysfs_and_tolerates_missing_nmcli(tmp_path, monkeypatch):
+    import subprocess
+
+    for name, state in [("lo", "unknown"), ("eth0", "down"), ("wlan0", "up")]:
+        d = tmp_path / name
+        d.mkdir()
+        (d / "operstate").write_text(f"{state}\n", encoding="utf-8")
+
+    def fake_run(args: list[str]) -> subprocess.CompletedProcess[str]:
+        if args == ["nmcli", "networking"]:
+            return subprocess.CompletedProcess(args, 127, "", "not found")
+        if args == ["rfkill", "list"]:
+            return subprocess.CompletedProcess(
+                args,
+                0,
+                "0: phy0: Wireless LAN\n\tSoft blocked: yes\n\tHard blocked: no\n",
+                "",
+            )
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(network_guard, "_run_cmd", fake_run)
+    st = network_guard.get_state(sys_net_path=tmp_path)
+    assert st.online is True
+    assert st.active_interfaces == ["wlan0"]
+    assert st.nm_networking == "unknown"
+    assert st.radios_blocked is True
+
+    # Quando wlan0 cai e nmcli não está habilitado, deve reportar offline
+    (tmp_path / "wlan0" / "operstate").write_text("down\n", encoding="utf-8")
+    st_off = network_guard.get_state(sys_net_path=tmp_path)
+    assert st_off.online is False
+    assert st_off.active_interfaces == []
+
+
+def test_bl202_go_offline_pkexec_fallback(monkeypatch):
+    import subprocess
+
+    calls: list[list[str]] = []
+
+    def fake_run(args: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(args)
+        if args[0] in {"nmcli", "rfkill"} and args[1] in {"networking", "block"}:
+            return subprocess.CompletedProcess(args, 1, "", "permission denied")
+        if args == ["nmcli", "networking"]:
+            return subprocess.CompletedProcess(args, 0, "disabled\n", "")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(network_guard, "_run_cmd", fake_run)
+    monkeypatch.setattr(
+        network_guard,
+        "get_state",
+        lambda: network_guard.NetworkState(
+            online=False, nm_networking="disabled", radios_blocked=True
+        ),
+    )
+    st = network_guard.go_offline()
+    assert st.online is False
+    assert ["pkexec", "nmcli", "networking", "off"] in calls
+    assert ["pkexec", "rfkill", "block", "all"] in calls
+
+
+def test_bl203_secret_session_zeroes_buffers_and_interlock_guards():
+    from bip84_vault.memory_sanitizer import clear_clipboard
+
+    session = SecretSession()
+    session.load(TEST_MNEMONIC, "TREZOR")
+    mnemonic_buf = session._mnemonic
+    passphrase_buf = session._passphrase
+    assert any(b != 0 for b in mnemonic_buf)
+    assert any(b != 0 for b in passphrase_buf)
+
+    session.wipe()
+    assert session.has_secrets is False
+    assert len(mnemonic_buf) == 0 and len(passphrase_buf) == 0
+
+    # clear_clipboard deve ser seguro em ambiente headless/sem tkinter
+    clear_clipboard()
+
+    # Interlock deve bloquear se has_secrets continuar True após wipe()
+    class StubbornSession(SecretSession):
+        def wipe(self) -> None:
+            pass
+
+    stubborn = StubbornSession()
+    stubborn.load(TEST_MNEMONIC, "TREZOR")
+    with pytest.raises(network_guard.AirGapInterlockError):
+        network_guard.go_online(stubborn)
 
 
 # --------------------------------------------------------------------------

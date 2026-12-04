@@ -7,7 +7,7 @@ Política de segurança do pacote (ver AGENTS.md):
   exceto na ficha Cold exportada explicitamente pelo usuário.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.1.0"
 
 DERIVATION_PATH = "m/84'/0'/0'"
 NETWORK = "mainnet"

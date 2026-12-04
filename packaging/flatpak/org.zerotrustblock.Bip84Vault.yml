@@ -1,0 +1,23 @@
+app-id: org.zerotrustblock.Bip84Vault
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: bip84-vault
+finish-args:
+  # Segurança: SEM --share=network (100% offline por sandbox Flatpak)
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --filesystem=xdg-download
+modules:
+  - name: bip84-offline-vault
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 packaging/appimage/bip84-vault.desktop /app/share/applications/org.zerotrustblock.Bip84Vault.desktop
+      - install -Dm644 src/bip84_vault/assets/airgap_vault_icon.svg /app/share/icons/hicolor/scalable/apps/org.zerotrustblock.Bip84Vault.svg
+      - cp -a src /app/lib/bip84_vault_src
+      - printf '#!/bin/sh\nexport PYTHONPATH=/app/lib/bip84_vault_src\nexec python3 -m bip84_vault "$@"\n' > /app/bin/bip84-vault
+      - chmod +x /app/bin/bip84-vault
+    sources:
+      - type: dir
+        path: ../..

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bip84-offline-vault"
-version = "0.0.1"
+version = "0.1.0"
 description = "Gerador 100% offline de carteiras Bitcoin BIP84 com índices numéricos 0001-2048 e Air-Gap Switch para Linux."
 readme = "README.md"
 license = { text = "MIT" }
@@ -15,11 +15,11 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: POSIX :: Linux",
     "Topic :: Security :: Cryptography",
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 4 - Beta",
 ]
 # Versões serão fixadas por hash (requirements.lock) no BL-402 / Sprint 4.
+# Motor criptográfico é 100% Python stdlib (sem dependência externa de cripto).
 dependencies = [
-    "embit>=0.8",
     "qrcode>=7.4",
     "Pillow>=10.0",
 ]

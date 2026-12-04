@@ -168,7 +168,7 @@
 ### BL-401 — Auditoria estática completa (AUDIT §1)
 - **P0** · 0,5d · `security-auditor`
 - Imports de rede, `random`, `eval/exec`, `shell=True`; relatório em `docs/audit/S4-static.md`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-402 — Lock de dependências por hash
 - **P0** · 0,5d · `release-engineer`
@@ -178,23 +178,23 @@
 ### BL-403 — AppImage
 - **P0** · 1,5d · `release-engineer`
 - `packaging/appimage/{AppRun,bip84-vault.desktop,build_appimage.sh}` + ícone; SHA-256 publicado.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-404 — Manifesto Flatpak sem `--share=network`
 - **P2** · 1d · `release-engineer`
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-405 — Auditoria cruzada com o oráculo (AUDIT §2)
 - **P0** · 0,5d · `security-auditor` + `qa-acceptance`
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-406 — Simulação de recuperação + importação Watch-Only no Sparrow (AUDIT §4–5)
 - **P0** · 0,5d · `qa-acceptance` (humano executa)
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-407 — Documentação final, CHANGELOG e tag `v0.1.0`
 - **P0** · 0,5d · `release-engineer`
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-408 — Publicação no remoto (GitHub) + FUNDING real
 - **P1** · 0,5d · `release-engineer`

@@ -2,8 +2,8 @@
 
 > Gerador **100% offline** de carteiras Bitcoin **BIP84 (Native SegWit — `bc1q…`)** para Linux, com tradução da seed em **índices numéricos `0001–2048`** para gravação em aço, *Air-Gap Switch* nativo e separação estrita entre artefatos **Cold** e **Watch-Only**.
 
-> [!CAUTION]
-> **Status: pré-alfa (em desenvolvimento).** Não use para guardar fundos reais até a release `v0.1.0` passar 100% do [Roteiro de Auditoria](docs/AUDIT_CHECKLIST.md).
+> [!IMPORTANT]
+> **Release `v0.1.0`:** Auditoria estática, cruzamento com o oráculo Ian Coleman (`de71c22`), teste físico de *Air-Gap* (`BL-207`) e validação Watch-Only/recuperação no Electrum (`BL-406`) concluídos conforme o [Roteiro de Auditoria](docs/AUDIT_CHECKLIST.md). Para fundos reais, execute sempre com o *Air-Gap Switch* ativo (ou máquina Linux dedicada offline).
 
 ---
 

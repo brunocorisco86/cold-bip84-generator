@@ -80,33 +80,33 @@
 - **P0** · 1d · `airgap-engineer` · **CA-03**
 - `/sys/class/net/*/operstate` (exceto `lo`), `nmcli networking`, `rfkill list`; tolerante à ausência de NetworkManager.
 - **DoD:** testes com `tmp_path` simulando `/sys/class/net` + mock de `_run_cmd`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-202 — Desligar rede (`nmcli` + `rfkill`, fallback `pkexec`)
 - **P0** · 1d · `airgap-engineer` · **CA-03**
 - Argumentos fixos, sem `shell=True`; verificar o estado após o comando.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-203 — `SecretSession` + limpeza de clipboard
 - **P0** · 1d · `airgap-engineer` · **CA-03**
 - Segredos em `bytearray`, `wipe()` sobrescreve com zeros; limpar CLIPBOARD/PRIMARY.
 - **DoD:** testes de `wipe()`; ADR-0002 sobre os limites de limpeza de memória em CPython.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-204 — Interlock: religar somente após sanitizar
 - **P0** · 0,5d · `airgap-engineer` · **CA-03**
 - **DoD:** `test_ca03_interlock_wipes_before_reconnect` verde (ordem: wipe → clipboard → `rfkill unblock` → `nmcli on`).
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-205 — Trava de geração + "Modo Teste/Simulação"
 - **P0** · 0,5d · `airgap-engineer` · **CA-03**
 - **DoD:** `test_ca03_generation_blocked_when_online` verde.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-206 — Regra Polkit e documentação de permissões
 - **P1** · 0,5d · `airgap-engineer` + `release-engineer`
 - Exemplo `packaging/polkit/` + seção no README.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-207 — Teste manual em hardware (ASUS X415)
 - **P1** · 0,5d · `airgap-engineer` · **AUDIT §3**

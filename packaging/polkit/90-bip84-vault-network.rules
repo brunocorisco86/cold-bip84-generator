@@ -1,0 +1,13 @@
+// Regra Polkit opcional para permitir que a sessão local ativa alterne o
+// NetworkManager (Air-Gap Switch) sem prompt repetido de senha.
+// Instalação:
+//   sudo install -m 0644 packaging/polkit/90-bip84-vault-network.rules /etc/polkit-1/rules.d/
+polkit.addRule(function(action, subject) {
+    if (
+        action.id === "org.freedesktop.NetworkManager.enable-disable-network" &&
+        subject.local &&
+        subject.active
+    ) {
+        return polkit.Result.YES;
+    }
+});

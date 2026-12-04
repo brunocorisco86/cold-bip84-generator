@@ -50,6 +50,16 @@ pytest -q                                  # critérios de aceite (xfail até se
 
 Regras para colaboradores (humanos e agentes de IA): [AGENTS.md](AGENTS.md).
 
+### Permissões Linux (Air-Gap Switch / Polkit)
+
+O `network_guard` tenta executar `nmcli networking off/on` e `rfkill block/unblock all` diretamente e faz *fallback* automático para `pkexec` caso falte permissão. Para evitar prompts repetidos de senha em sessões locais de desktop:
+
+```bash
+sudo install -m 0644 packaging/polkit/90-bip84-vault-network.rules /etc/polkit-1/rules.d/
+```
+
+Para remover a regra: `sudo rm -f /etc/polkit-1/rules.d/90-bip84-vault-network.rules`.
+
 ---
 
 ## 📚 Documentação

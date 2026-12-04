@@ -5,6 +5,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Unreleased]
 
 ### Added
+- **BL-206 / BL-207 (Sprint 2):** Regra Polkit opcional em `packaging/polkit/90-bip84-vault-network.rules`, seção de permissões no `README.md` e roteiro de evidência física em `docs/audit/S2-hardware-airgap.md`.
+- **BL-201..BL-205 (CA-03):** Módulo `network_guard.py` (`get_state`, `go_offline`, `go_online` com interlock, `generation_allowed`, fallback `pkexec`) e `memory_sanitizer.py` (`SecretSession` com `bytearray` zerado em `wipe()`, `clear_clipboard()` e `ADR-0002`).
 - **Sprint 1 Review (QA & Security Audit):** Cobertura 100% dos branches defensivos de `crypto_engine.py` (`test_s1_qa_defensive_branches_and_edge_cases`) e relatório formal de revisão/auditoria da Sprint 1 em `docs/audit/S1-review.md` (`31 passed, 6 xfailed`).
 - **BL-109 (CA-01/CA-02):** Guarda de qualidade de entropia (`crypto_engine.check_entropy_health()`, `WeakEntropyError`) e garantia de 100% de palavras únicas (sem códigos `0001–2048` duplicados) em `generate_mnemonic()` para carteiras de 12 e 24 palavras, com demonstração ao vivo no CLI `--demo`.
 - **BL-108:** CLI seguro de demonstração (`python -m bip84_vault.crypto_engine --demo`) que imprime a tabela dual e derivação BIP84 do vetor público oficial e bloqueia argumentos externos.

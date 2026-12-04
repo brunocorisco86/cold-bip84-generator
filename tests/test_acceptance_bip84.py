@@ -393,18 +393,21 @@ def test_bl203_secret_session_zeroes_buffers_and_interlock_guards():
 # --------------------------------------------------------------------------
 # CA-04 — Validação obrigatória de transcrição (BL-303)
 # --------------------------------------------------------------------------
-@todo
 def test_ca04_challenge_accepts_word_or_index():
     positions = backup_check.challenge_positions(12)
     assert len(set(positions)) == 3 and all(1 <= p <= 12 for p in positions)
     assert backup_check.verify_answers(TEST_MNEMONIC, {1: "abandon", 2: "0001", 12: "about"})
+    assert backup_check.verify_answers(TEST_MNEMONIC, {1: "1", 12: "0004"})
     assert not backup_check.verify_answers(TEST_MNEMONIC, {12: "0003"})
+    assert not backup_check.verify_answers(TEST_MNEMONIC, {})
+    assert not backup_check.verify_answers(TEST_MNEMONIC, {99: "abandon"})
+    with pytest.raises(ValueError):
+        backup_check.challenge_positions(2, k=3)
 
 
 # --------------------------------------------------------------------------
 # CA-05 — Isolamento Cold × Watch-Only (BL-304, BL-306, BL-307)
 # --------------------------------------------------------------------------
-@todo
 def test_ca05_watch_only_has_no_secrets():
     w = crypto_engine.derive_bip84(TEST_MNEMONIC)
     payload = exporter.build_watch_only_payload(w)
@@ -414,22 +417,47 @@ def test_ca05_watch_only_has_no_secrets():
         assert secret not in blob
 
 
-@todo
 def test_ca05_cold_backup_never_prints_passphrase(tmp_path):
     w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="TREZOR")
     table = crypto_engine.word_indices(TEST_MNEMONIC)
-    html = exporter.export_cold_backup(w, table, True, tmp_path).read_text()
+    html = exporter.export_cold_backup(w, table, True, tmp_path).read_text(encoding="utf-8")
     assert "TREZOR" not in html and "SIM" in html
+    html_no_pass = exporter.export_cold_backup(w, table, False, tmp_path).read_text(
+        encoding="utf-8"
+    )
+    assert "NÃO" in html_no_pass
 
 
 # --------------------------------------------------------------------------
 # CA-06 — Documento imprimível da wordlist (BL-305)
 # --------------------------------------------------------------------------
-@todo
 def test_ca06_wordlist_a4_document(tmp_path):
-    html = exporter.render_wordlist_a4(tmp_path).read_text()
+    html = exporter.render_wordlist_a4(tmp_path).read_text(encoding="utf-8")
     assert crypto_engine.WORDLIST_SHA256 in html
     assert "0001" in html and "abandon" in html and "2048" in html and "zoo" in html
+
+
+def test_bl307_export_artifacts_anti_leak_scan(tmp_path):
+    passphrase = "SecretPassphrase#2026"
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase=passphrase)
+    table = crypto_engine.word_indices(TEST_MNEMONIC)
+
+    json_path = exporter.export_watch_only_json(w, tmp_path)
+    cold_path = exporter.export_cold_backup(w, table, True, tmp_path)
+    wordlist_path = exporter.render_wordlist_a4(tmp_path)
+
+    public_data = json.loads(json_path.read_text(encoding="utf-8"))
+    public_blob = json_path.read_text(encoding="utf-8").lower()
+    assert public_data["master_fingerprint"] == w.master_fingerprint
+    assert public_data["xpub"] == w.zpub
+    assert not exporter.FORBIDDEN_PUBLIC_KEYS & set(public_data)
+    for forbidden in ("abandon", "about", "0001", "0004", "xprv", "zprv", passphrase.lower()):
+        assert forbidden not in public_blob
+
+    cold_html = cold_path.read_text(encoding="utf-8")
+    assert passphrase not in cold_html and "SIM" in cold_html
+    assert w.addresses[0].address in cold_html
+    assert wordlist_path.is_file()
 
 
 # --------------------------------------------------------------------------

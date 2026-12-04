@@ -136,22 +136,22 @@
 - **P0** · 1d · `export-engineer` · **CA-05**
 - Template `templates/cold_backup_sheet.html`, CSS de impressão, passphrase como SIM/NÃO.
 - **DoD:** `test_ca05_cold_backup_never_prints_passphrase` verde.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-305 — Wordlist A4 em 8 colunas
 - **P0** · 0,5d · `export-engineer` · **CA-06**
 - **DoD:** `test_ca06_wordlist_a4_document` verde; impressão real conferida.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-306 — `watch_only_<fp>.json` + QR da `zpub`
 - **P0** · 1d · `export-engineer` · **CA-05**
 - **DoD:** `test_ca05_watch_only_has_no_secrets` verde; importação no Sparrow.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-307 — Teste anti-vazamento por varredura de artefatos
 - **P0** · 0,5d · `qa-acceptance` · **CA-05**
 - Gera todos os artefatos em `tmp_path` e procura palavras da seed / `xprv` / passphrase nos arquivos públicos.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-308 — Aba de Auditoria / Recuperação Inversa na GUI
 - **P1** · 0,5d · `ui-engineer` · **SPEC §4.4**

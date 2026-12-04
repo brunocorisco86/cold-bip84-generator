@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Unreleased]
 
 ### Added
+- **BL-303..BL-307 (CA-04, CA-05, CA-06):** Validação de transcrição em `backup_check.py` (`challenge_positions`, `verify_answers`), exportação Cold/Watch-Only em `exporter.py` (`export_cold_backup`, `render_wordlist_a4`, `build_watch_only_payload`, `export_watch_only_json`) e teste anti-vazamento (`42 passed, 0 xfailed`).
 - **BL-207 (AUDIT §3):** Script `scripts/verify_bl207.sh` e evidência física registrada em `docs/audit/S2-hardware-airgap.md` no host `asus-x415-mint` (`nmcli`, `rfkill`, `wlo1 DOWN` e interlock `SecretSession`).
 - **BL-206 / BL-207 (Sprint 2):** Regra Polkit opcional em `packaging/polkit/90-bip84-vault-network.rules`, seção de permissões no `README.md` e roteiro de evidência física em `docs/audit/S2-hardware-airgap.md`.
 - **BL-201..BL-205 (CA-03):** Módulo `network_guard.py` (`get_state`, `go_offline`, `go_online` com interlock, `generation_allowed`, fallback `pkexec`) e `memory_sanitizer.py` (`SecretSession` com `bytearray` zerado em `wipe()`, `clear_clipboard()` e `ADR-0002`).

@@ -119,18 +119,18 @@
 
 ### BL-301 — Janela principal em 4 zonas (dark mode, monoespaçada)
 - **P0** · 1d · `ui-engineer` · **UI_GUIDELINES §2**
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-302 — Banner de rede em tempo real + botões Air-Gap
 - **P0** · 0,5d · `ui-engineer` · **CA-03**
 - Polling não bloqueante (`after()`), vermelho/verde em tela cheia no topo.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-303 — Tabela dual + modal de sanidade (3 posições)
 - **P0** · 1d · `ui-engineer` · **CA-04**
 - Implementar `backup_check.py`; botões de exportação desabilitados até validar.
 - **DoD:** `test_ca04_challenge_accepts_word_or_index` verde.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-304 — Ficha Cold `cold_backup_<fp>.html`
 - **P0** · 1d · `export-engineer` · **CA-05**
@@ -155,11 +155,11 @@
 
 ### BL-308 — Aba de Auditoria / Recuperação Inversa na GUI
 - **P1** · 0,5d · `ui-engineer` · **SPEC §4.4**
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-309 — Entropia híbrida na GUI (dados/moedas)
 - **P2** · 0,5d · `ui-engineer`
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ---
 

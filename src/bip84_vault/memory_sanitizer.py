@@ -9,6 +9,14 @@ zeros no ``wipe()``; a garantia é de *melhor esforço*.
 
 from __future__ import annotations
 
+from typing import Any
+
+
+def _zero_bytearray(buf: bytearray) -> None:
+    for idx in range(len(buf)):
+        buf[idx] = 0
+    buf.clear()
+
 
 class SecretSession:
     """Contêiner único para seed/passphrase da sessão corrente (BL-203)."""
@@ -22,13 +30,36 @@ class SecretSession:
         return bool(self._mnemonic) or bool(self._passphrase)
 
     def load(self, mnemonic: str, passphrase: str = "") -> None:
-        raise NotImplementedError("BL-203")
+        self.wipe()
+        self._mnemonic = bytearray(mnemonic.encode("utf-8"))
+        self._passphrase = bytearray(passphrase.encode("utf-8"))
 
     def wipe(self) -> None:
         """Sobrescreve buffers com zeros e esvazia a sessão."""
-        raise NotImplementedError("BL-203")
+        _zero_bytearray(self._mnemonic)
+        _zero_bytearray(self._passphrase)
 
 
-def clear_clipboard() -> None:
+def clear_clipboard(root: Any = None) -> None:
     """Limpa CLIPBOARD e PRIMARY (X11/Wayland) via toolkit da UI (BL-203)."""
-    raise NotImplementedError("BL-203")
+    try:
+        import tkinter as tk
+    except ImportError:
+        return
+
+    owns_root = root is None
+    try:
+        target = tk.Tk() if owns_root else root
+        if owns_root:
+            target.withdraw()
+        target.clipboard_clear()
+        target.clipboard_append("")
+        try:
+            target.selection_clear(selection="PRIMARY")
+        except tk.TclError:
+            pass
+        target.update()
+        if owns_root:
+            target.destroy()
+    except tk.TclError:
+        return

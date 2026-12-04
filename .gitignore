@@ -8,6 +8,9 @@ out/
 # Artefatos exportados (gerados em runtime, em qualquer pasta)
 cold_backup_*.html
 cold_backup_*.pdf
+cold_bundle_*.zip
+cold_bundle_*.tar.gz
+*.gpg
 watch_only_*.json
 watch_only_*.png
 bip39_wordlist_0001_2048.html

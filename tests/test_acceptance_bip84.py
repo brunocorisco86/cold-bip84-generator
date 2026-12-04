@@ -460,6 +460,33 @@ def test_bl307_export_artifacts_anti_leak_scan(tmp_path):
     assert wordlist_path.is_file()
 
 
+def test_export_cold_bundle_zip_gpg_and_audit(tmp_path):
+    import shutil
+
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="TREZOR")
+    table = crypto_engine.word_indices(TEST_MNEMONIC)
+    secret_words = {entry.word for entry in table}
+
+    zip_path = exporter.export_cold_bundle(w, table, True, tmp_path)
+    assert zip_path.name == f"cold_bundle_{w.master_fingerprint}.zip"
+    zip_report = exporter.audit_exported_artifact(zip_path, known_secret_words=secret_words)
+    assert len(zip_report) == 3 and all(line.startswith("✅") for line in zip_report)
+
+    if shutil.which("gpg"):
+        gpg_path = exporter.export_cold_bundle(
+            w, table, True, tmp_path, bundle_password="AuditPassword#2026"
+        )
+        assert gpg_path.name == f"cold_bundle_{w.master_fingerprint}.tar.gz.gpg"
+        gpg_report = exporter.audit_exported_artifact(
+            gpg_path, password="AuditPassword#2026", known_secret_words=secret_words
+        )
+        assert any("AES-256" in line for line in gpg_report)
+        with pytest.raises(ValueError, match="Senha obrigatória"):
+            exporter.audit_exported_artifact(gpg_path)
+        with pytest.raises(ValueError, match="Falha ao descriptografar"):
+            exporter.audit_exported_artifact(gpg_path, password="WrongPassword")
+
+
 # --------------------------------------------------------------------------
 # Guardas de política (ativas desde o dia 1 — NÃO são xfail)
 # --------------------------------------------------------------------------

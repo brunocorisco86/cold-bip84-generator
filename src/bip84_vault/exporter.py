@@ -8,6 +8,11 @@ from __future__ import annotations
 
 import html
 import json
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -171,3 +176,145 @@ def render_wordlist_a4(outdir: Path = DEFAULT_EXPORT_DIR) -> Path:
 """
     target.write_text(doc, encoding="utf-8")
     return target
+
+
+def _run_gpg(args: list[str], passphrase: str) -> subprocess.CompletedProcess[str]:
+    gpg_bin = shutil.which("gpg")
+    if not gpg_bin:
+        raise RuntimeError("Binário 'gpg' não encontrado no sistema.")
+    with tempfile.TemporaryDirectory() as gnupg_home:
+        Path(gnupg_home).chmod(0o700)
+        return subprocess.run(  # noqa: S603
+            [
+                gpg_bin,
+                "--homedir",
+                gnupg_home,
+                "--batch",
+                "--yes",
+                "--pinentry-mode",
+                "loopback",
+                "--passphrase-fd",
+                "0",
+                *args,
+            ],
+            input=passphrase,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+
+def export_cold_bundle(
+    wallet: WalletInfo,
+    words: list[WordIndex],
+    passphrase_enabled: bool,
+    outdir: Path = DEFAULT_EXPORT_DIR,
+    bundle_password: str | None = None,
+) -> Path:
+    """Empacota Cold + Wordlist + Watch-Only em ``.zip`` ou ``.tar.gz.gpg`` (AES-256)."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        staging = Path(tmp)
+        artifacts = [
+            export_cold_backup(wallet, words, passphrase_enabled, staging),
+            export_watch_only_json(wallet, staging),
+            render_wordlist_a4(staging),
+        ]
+        if not bundle_password:
+            target = outdir / f"cold_bundle_{wallet.master_fingerprint}.zip"
+            with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                for item in artifacts:
+                    zf.write(item, arcname=item.name)
+            return target
+
+        tar_path = staging / f"cold_bundle_{wallet.master_fingerprint}.tar.gz"
+        with tarfile.open(tar_path, "w:gz") as tf:
+            for item in artifacts:
+                tf.add(item, arcname=item.name)
+
+        target = outdir / f"cold_bundle_{wallet.master_fingerprint}.tar.gz.gpg"
+        res = _run_gpg(
+            ["--symmetric", "--cipher-algo", "AES256", "-o", str(target), str(tar_path)],
+            bundle_password,
+        )
+        if res.returncode != 0:
+            raise RuntimeError(f"Falha ao criptografar pacote: {res.stderr.strip()}")
+        return target
+
+
+def _audit_json_text(raw: str, name: str, secret_words: set[str] | None) -> list[str]:
+    data = json.loads(raw)
+    bad_keys = FORBIDDEN_PUBLIC_KEYS & set(data)
+    if bad_keys:
+        raise ValueError(f"{name}: chaves proibidas encontradas: {sorted(bad_keys)}")
+    lower = raw.lower()
+    for term in ("xprv", "zprv", "tprv", "wif"):
+        if term in lower:
+            raise ValueError(f"{name}: material privado ({term}) encontrado")
+    if secret_words:
+        leaked = sorted(w for w in secret_words if w.lower() in lower)
+        if leaked:
+            raise ValueError(f"{name}: palavras da seed encontradas: {leaked}")
+    fp = data.get("master_fingerprint", "?")
+    return [f"✅ {name}: JSON Watch-Only íntegro (fp={fp}, zero segredos CA-05)."]
+
+
+def _audit_html_text(raw: str, name: str) -> list[str]:
+    if "BIP39 English Wordlist" in raw or "wordlist" in name:
+        if WORDLIST_SHA256 not in raw:
+            raise ValueError(f"{name}: SHA-256 oficial da wordlist ausente.")
+        return [f"✅ {name}: Wordlist A4 com SHA-256 oficial conferido."]
+    if "BIP39 Passphrase Ativada:" not in raw or "Master Fingerprint:" not in raw:
+        raise ValueError(f"{name}: estrutura esperada da ficha Cold ausente.")
+    return [f"✅ {name}: Ficha Cold válida (indicador de passphrase sem texto)."]
+
+
+def audit_exported_artifact(
+    path: Path,
+    password: str | None = None,
+    known_secret_words: set[str] | None = None,
+) -> list[str]:
+    """Audita arquivo individual (`.json`/`.html`) ou pacote (`.zip`/`.tar.gz.gpg`)."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Arquivo não encontrado: {path}")
+
+    suffix = path.suffix.lower()
+    if suffix == ".json":
+        return _audit_json_text(path.read_text(encoding="utf-8"), path.name, known_secret_words)
+    if suffix in {".html", ".htm"}:
+        return _audit_html_text(path.read_text(encoding="utf-8"), path.name)
+
+    report: list[str] = []
+    if suffix == ".zip":
+        with zipfile.ZipFile(path, "r") as zf:
+            for member in zf.namelist():
+                raw = zf.read(member).decode("utf-8")
+                if member.endswith(".json"):
+                    report.extend(_audit_json_text(raw, member, known_secret_words))
+                elif member.endswith((".html", ".htm")):
+                    report.extend(_audit_html_text(raw, member))
+        return report
+
+    if suffix == ".gpg":
+        if not password:
+            raise ValueError("Senha obrigatória para auditar pacote .gpg.")
+        with tempfile.TemporaryDirectory() as tmp:
+            decrypted = Path(tmp) / "bundle.tar.gz"
+            res = _run_gpg(["--decrypt", "-o", str(decrypted), str(path)], password)
+            if res.returncode != 0:
+                raise ValueError(f"Falha ao descriptografar pacote: {res.stderr.strip()}")
+            with tarfile.open(decrypted, "r:gz") as tf:
+                for member in tf.getmembers():
+                    if not member.isfile():
+                        continue
+                    extracted = tf.extractfile(member)
+                    if extracted is None:
+                        continue
+                    raw = extracted.read().decode("utf-8")
+                    if member.name.endswith(".json"):
+                        report.extend(_audit_json_text(raw, member.name, known_secret_words))
+                    elif member.name.endswith((".html", ".htm")):
+                        report.extend(_audit_html_text(raw, member.name))
+        return [f"✅ {path.name}: descriptografia AES-256 bem-sucedida.", *report]
+
+    raise ValueError(f"Formato não suportado para auditoria: {path.suffix}")

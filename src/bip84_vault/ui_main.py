@@ -35,6 +35,17 @@ class VaultApp:
         self.root.title("BIP84 Offline Vault — Cold Storage & Air-Gap Switch")
         self.root.minsize(1024, 720)
         self.root.configure(bg=BG_DARK)
+        self._icon_photo: Any = None
+        icon_path = Path(__file__).resolve().parent / "assets" / "airgap_vault_icon.png"
+        if icon_path.is_file():
+            try:
+                self._icon_photo = tk.PhotoImage(file=str(icon_path))
+                self.root.iconphoto(True, self._icon_photo)
+            except tk.TclError:
+                pass
+
+        downloads = Path.home() / "Downloads"
+        self.default_export_dir = downloads if downloads.is_dir() else Path.home()
 
         self.session = SecretSession()
         self.current_wallet: crypto_engine.WalletInfo | None = None
@@ -281,6 +292,14 @@ class VaultApp:
             fg="#000",
             font=MONO_BOLD,
         ).pack(side="left")
+        tk.Button(
+            rec_row,
+            text="Auditar Arquivo / Pacote",
+            command=self._on_audit_file,
+            bg=BG_PANEL,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        ).pack(side="left", padx=6)
 
         self.recover_output = tk.Text(
             tab_recover, bg=BG_PANEL, fg=FG_TEXT, font=MONO_FONT, state="disabled"
@@ -333,6 +352,25 @@ class VaultApp:
         )
         self.export_wordlist_btn.pack(side="left", padx=4)
 
+        self.export_bundle_btn = tk.Button(
+            bar,
+            text="4. Pacote Completo",
+            command=self._on_export_bundle,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        )
+        self.export_bundle_btn.pack(side="left", padx=4)
+
+        tk.Button(
+            bar,
+            text="⚙ Pasta Padrão",
+            command=self._on_configure_export_dir,
+            bg=BG_DARK,
+            fg=FG_MUTED,
+            font=MONO_FONT,
+        ).pack(side="left", padx=4)
+
         self.reconnect_btn = tk.Button(
             bar,
             text="🧹 Limpar RAM & Religar Rede",
@@ -375,6 +413,7 @@ class VaultApp:
         export_state = tk.NORMAL if (has_wallet and self.backup_validated) else tk.DISABLED
         self.export_cold_btn.configure(state=export_state)
         self.export_json_btn.configure(state=export_state)
+        self.export_bundle_btn.configure(state=export_state)
 
     def _toggle_pass_visibility(self) -> None:
         self.show_pass = not self.show_pass
@@ -556,16 +595,38 @@ class VaultApp:
             modal, text="Confirmar", command=submit, bg=ACCENT, fg="#000", font=MONO_BOLD
         ).pack(pady=(10, 0))
 
+    def _choose_export_dir(self, title: str = "Escolha a pasta de destino") -> Path | None:
+        from tkinter import filedialog
+
+        chosen = filedialog.askdirectory(initialdir=str(self.default_export_dir), title=title)
+        return Path(chosen) if chosen else None
+
+    def _on_configure_export_dir(self) -> None:
+        from tkinter import filedialog, messagebox
+
+        chosen = filedialog.askdirectory(
+            initialdir=str(self.default_export_dir),
+            title="Configurações — Pasta padrão de exportação",
+        )
+        if chosen:
+            self.default_export_dir = Path(chosen)
+            messagebox.showinfo(
+                "Configurações", f"Pasta padrão atualizada:\n{self.default_export_dir}"
+            )
+
     def _on_export_cold(self) -> None:
         from tkinter import messagebox
 
         if not (self.current_wallet and self.backup_validated):
             return
+        outdir = self._choose_export_dir("Salvar Ficha Cold (HTML)")
+        if outdir is None:
+            return
         path = exporter.export_cold_backup(
             self.current_wallet,
             self.current_words,
             self.current_passphrase_enabled,
-            Path("exports"),
+            outdir,
         )
         messagebox.showinfo("Cold Backup", f"Salvo em:\n{path}")
 
@@ -574,14 +635,84 @@ class VaultApp:
 
         if not (self.current_wallet and self.backup_validated):
             return
-        path = exporter.export_watch_only_json(self.current_wallet, Path("exports"))
+        outdir = self._choose_export_dir("Salvar Watch-Only (JSON)")
+        if outdir is None:
+            return
+        path = exporter.export_watch_only_json(self.current_wallet, outdir)
         messagebox.showinfo("Watch-Only JSON", f"Salvo em:\n{path}")
 
     def _on_export_wordlist(self) -> None:
         from tkinter import messagebox
 
-        path = exporter.render_wordlist_a4(Path("exports"))
+        outdir = self._choose_export_dir("Salvar Wordlist A4 (HTML)")
+        if outdir is None:
+            return
+        path = exporter.render_wordlist_a4(outdir)
         messagebox.showinfo("Wordlist A4", f"Salvo em:\n{path}")
+
+    def _on_export_bundle(self) -> None:
+        from tkinter import messagebox, simpledialog
+
+        if not (self.current_wallet and self.backup_validated):
+            return
+        outdir = self._choose_export_dir("Salvar Pacote Completo (Cold + Watch-Only + Wordlist)")
+        if outdir is None:
+            return
+        pwd = simpledialog.askstring(
+            "Criptografar Pacote (Opcional)",
+            "Digite uma senha para criptografar em AES-256 (.tar.gz.gpg)\n"
+            "ou deixe em branco para gerar .zip sem senha:",
+            show="•",
+            parent=self.root,
+        )
+        if pwd is None:
+            return
+        try:
+            path = exporter.export_cold_bundle(
+                self.current_wallet,
+                self.current_words,
+                self.current_passphrase_enabled,
+                outdir,
+                bundle_password=pwd or None,
+            )
+            messagebox.showinfo("Pacote Completo", f"Salvo em:\n{path}")
+        except Exception as exc:
+            messagebox.showerror("Erro ao exportar pacote", str(exc))
+
+    def _on_audit_file(self) -> None:
+        from tkinter import filedialog, simpledialog
+
+        chosen = filedialog.askopenfilename(
+            initialdir=str(self.default_export_dir),
+            title="Auditar Arquivo ou Pacote Exportado",
+            filetypes=[
+                ("Artefatos BIP84", "*.zip *.gpg *.json *.html"),
+                ("Todos os arquivos", "*.*"),
+            ],
+        )
+        if not chosen:
+            return
+        target = Path(chosen)
+        pwd: str | None = None
+        if target.suffix.lower() == ".gpg":
+            pwd = simpledialog.askstring(
+                "Senha do Pacote",
+                f"Digite a senha para descriptografar {target.name}:",
+                show="•",
+                parent=self.root,
+            )
+            if pwd is None:
+                return
+        secret_words = {w.word for w in self.current_words} if self.current_words else None
+        try:
+            lines = exporter.audit_exported_artifact(
+                target,
+                password=pwd,
+                known_secret_words=secret_words,
+            )
+            self._set_text(self.recover_output, "\n".join(lines))
+        except Exception as exc:
+            self._set_text(self.recover_output, f"❌ Falha na auditoria: {exc}")
 
     def _on_recover_audit(self) -> None:
         raw = self.recover_codes_entry.get().replace(",", " ").split()

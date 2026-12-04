@@ -84,12 +84,19 @@ def export_cold_backup(
     words: list[WordIndex],
     passphrase_enabled: bool,
     outdir: Path = DEFAULT_EXPORT_DIR,
+    *,
+    account_zprv: str | None = None,
 ) -> Path:
     """Ficha ``cold_backup_<fingerprint>.html``; imprime só SIM/NÃO da passphrase (BL-304)."""
     outdir.mkdir(parents=True, exist_ok=True)
     target = outdir / f"cold_backup_{wallet.master_fingerprint}.html"
     pass_badge = "SIM" if passphrase_enabled else "NÃO"
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    zprv_line = (
+        f"    <div><strong>Account zprv (Privada):</strong> {html.escape(account_zprv)}</div>\n"
+        if account_zprv
+        else ""
+    )
 
     word_rows = "\n".join(
         f"<tr><td>{entry.position:02d}</td>"
@@ -137,7 +144,7 @@ def export_cold_backup(
     </div>
     <div><strong>BIP39 Passphrase Ativada:</strong> {pass_badge}</div>
     <div><strong>zpub:</strong> {html.escape(wallet.zpub)}</div>
-  </div>
+{zprv_line}  </div>
   <table>
     <thead>
       <tr><th>Pos</th><th>Palavra</th><th>Código (0001-2048)</th><th>Binário 11-bits</th></tr>
@@ -232,13 +239,17 @@ def export_cold_bundle(
     passphrase_enabled: bool,
     outdir: Path = DEFAULT_EXPORT_DIR,
     bundle_password: str | None = None,
+    *,
+    account_zprv: str | None = None,
 ) -> Path:
     """Empacota Cold + Wordlist + Watch-Only em ``.zip`` ou ``.tar.gz.gpg`` (AES-256)."""
     outdir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         staging = Path(tmp)
         artifacts = [
-            export_cold_backup(wallet, words, passphrase_enabled, staging),
+            export_cold_backup(
+                wallet, words, passphrase_enabled, staging, account_zprv=account_zprv
+            ),
             export_watch_only_json(wallet, staging),
             render_wordlist_a4(staging),
         ]

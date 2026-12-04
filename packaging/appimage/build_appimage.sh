@@ -34,6 +34,9 @@ if [[ -z "$APPIMAGETOOL" ]]; then
     exit 0
 fi
 
-ARCH=x86_64 "$APPIMAGETOOL" "$APP_DIR" "$OUT_APPIMAGE"
+TMP_APPIMAGE="${OUT_APPIMAGE}.tmp"
+rm -f "$TMP_APPIMAGE"
+ARCH=x86_64 "$APPIMAGETOOL" "$APP_DIR" "$TMP_APPIMAGE"
+mv -f "$TMP_APPIMAGE" "$OUT_APPIMAGE"
 (cd "$OUT_DIR" && sha256sum "$(basename "$OUT_APPIMAGE")" > "$(basename "$OUT_APPIMAGE").sha256")
 cat "${OUT_APPIMAGE}.sha256"

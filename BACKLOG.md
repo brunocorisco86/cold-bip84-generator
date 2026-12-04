@@ -198,8 +198,8 @@
 
 ### BL-408 — Publicação no remoto (GitHub) + FUNDING real
 - **P1** · 0,5d · `release-engineer`
-- Somente após o checklist "Critério para ir ao remoto" do ROADMAP.
-- **Status:** ☐ todo
+- Publicado em `git@github.com:brunocorisco86/cold-bip84-generator.git` (`main` + tag `v0.1.0`).
+- **Status:** ✅ done
 
 ### BL-409 — Spike Rust (`egui` + `bip39` + `zeroize`)
 - **P2 / stretch** · 1d · `crypto-engineer`

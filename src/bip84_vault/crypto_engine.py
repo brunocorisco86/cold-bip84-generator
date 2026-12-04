@@ -262,6 +262,7 @@ _BECH32_GEN = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
 _HARDENED = 0x80000000
 _XPUB_VERSION = bytes.fromhex("0488b21e")  # BIP32 mainnet xpub
 _ZPUB_VERSION = bytes.fromhex("04b24746")  # SLIP-132 mainnet P2WPKH zpub
+_ZPRV_VERSION = bytes.fromhex("04b2430c")  # SLIP-132 mainnet P2WPKH zprv
 
 
 def _point_add(
@@ -391,12 +392,9 @@ def _serialize_ext_pubkey(
     return _b58check_encode(payload)
 
 
-def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 5) -> WalletInfo:
-    """Deriva fingerprint, zpub, descriptor e endereços ``m/84'/0'/0'/0/i`` (BL-103/BL-104)."""
+def _derive_bip84_account(mnemonic: str, passphrase: str = "") -> tuple[str, bytes, int, bytes]:
     if not validate_mnemonic(mnemonic):
         raise ValueError("Mnemônico BIP39 inválido (palavras ou checksum incorretos).")
-    if n_addresses < 1:
-        raise ValueError("n_addresses deve ser >= 1.")
 
     norm_mnemonic = " ".join(unicodedata.normalize("NFKD", mnemonic).strip().split())
     norm_passphrase = unicodedata.normalize("NFKD", passphrase)
@@ -420,6 +418,24 @@ def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 5) -> W
     for step in account_steps:
         parent_fp = _hash160(_serialize_pubkey(_point_mul(k)))[:4]
         k, c = _ckd_priv(k, c, step)
+
+    return master_fp, parent_fp, k, c
+
+
+def derive_account_zprv(mnemonic: str, passphrase: str = "") -> str:
+    """Deriva a chave estendida privada ``zprv`` da conta ``m/84'/0'/0'`` (uso Cold)."""
+    _, parent_fp, k, c = _derive_bip84_account(mnemonic, passphrase)
+    return _serialize_ext_pubkey(
+        _ZPRV_VERSION, 3, parent_fp, 0 | _HARDENED, c, b"\x00" + k.to_bytes(32, "big")
+    )
+
+
+def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 10) -> WalletInfo:
+    """Deriva fingerprint, zpub, descriptor e endereços ``m/84'/0'/0'/0/i`` (BL-103/BL-104)."""
+    if n_addresses < 1:
+        raise ValueError("n_addresses deve ser >= 1.")
+
+    master_fp, parent_fp, k, c = _derive_bip84_account(mnemonic, passphrase)
 
     account_pub = _serialize_pubkey(_point_mul(k))
     zpub = _serialize_ext_pubkey(_ZPUB_VERSION, 3, parent_fp, 0 | _HARDENED, c, account_pub)

@@ -21,6 +21,13 @@ GREEN_BANNER = "#15803d"
 ACCENT = "#f7931a"
 MONO_FONT = ("DejaVu Sans Mono", 10)
 MONO_BOLD = ("DejaVu Sans Mono", 10, "bold")
+SIMULATION_ASCII_WARNING = (
+    "╔══════════════════════════════════════════════════════╗\n"
+    "║   /!\\  MODO TESTE / SIMULACAO ATIVO (CONECTADO!)     ║\n"
+    "║  VOCE ESTA ONLINE COM RISCO DE EXPOSICAO NA REDE!    ║\n"
+    "║  NAO UTILIZE ESTA zpub/ENDERECOS PARA FUNDOS REAIS!  ║\n"
+    "╚══════════════════════════════════════════════════════╝\n\n"
+)
 
 
 class VaultApp:
@@ -53,7 +60,9 @@ class VaultApp:
         self.current_passphrase_enabled = False
         self.current_passphrase_value = ""
         self.backup_validated = False
+        self.has_exported = False
         self.seed_hidden = False
+        self.zprv_visible = False
         self.net_state = network_guard.NetworkState(online=True)
         self._qr_photo: Any = None
         self.loaded_bundle_files: dict[str, bytes] = {}
@@ -70,6 +79,7 @@ class VaultApp:
         self._build_zone2_config()
         self._build_zone3_results()
         self._build_zone4_actions()
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         self._poll_network()
 
@@ -93,7 +103,7 @@ class VaultApp:
             self.banner,
             text="Modo Teste/Simulação",
             variable=self.sim_var,
-            command=self._refresh_controls,
+            command=self._on_toggle_simulation,
             bg=RED_BANNER,
             fg="#ffffff",
             selectcolor=BG_DARK,
@@ -245,7 +255,7 @@ class VaultApp:
             left, text="TABELA MNEMÔNICA (COLD STORAGE)", bg=BG_PANEL, fg=ACCENT, font=MONO_BOLD
         ).pack(anchor="w")
         self.seed_text = tk.Text(
-            left, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", width=44, height=14
+            left, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", width=54, height=15
         )
         self.seed_text.pack(fill="both", expand=True, pady=4)
         self.toggle_seed_btn = tk.Button(
@@ -262,38 +272,68 @@ class VaultApp:
         right.pack(side="right", fill="both", expand=True, padx=(4, 0))
 
         tk.Label(
-            right, text="ARTEFATOS PÚBLICOS (WATCH-ONLY)", bg=BG_PANEL, fg=ACCENT, font=MONO_BOLD
-        ).pack(anchor="w")
-        self.qr_label = tk.Label(
-            right, bg=BG_DARK, fg=FG_MUTED, text="[QR Code da zpub]", padx=24, pady=24
-        )
-        self.qr_label.pack(pady=(6, 4))
+            right, text="ARTEFATOS (WATCH-ONLY & CHAVE)", bg=BG_PANEL, fg=ACCENT, font=MONO_BOLD
+        ).pack(anchor="w", pady=(0, 4))
 
-        qr_actions = tk.Frame(right, bg=BG_PANEL)
-        qr_actions.pack(pady=(0, 6))
-        self.copy_zpub_btn = tk.Button(
-            qr_actions,
-            text="📋 Copiar zpub",
-            command=self._on_copy_zpub,
+        right_body = tk.Frame(right, bg=BG_PANEL)
+        right_body.pack(fill="both", expand=True)
+
+        info_col = tk.Frame(right_body, bg=BG_PANEL)
+        info_col.pack(side="left", fill="both", expand=True, padx=(0, 8))
+
+        self.public_text = tk.Text(
+            info_col, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", height=16, width=48
+        )
+        self.public_text.pack(fill="both", expand=True)
+
+        priv_bar = tk.Frame(info_col, bg=BG_PANEL)
+        priv_bar.pack(fill="x", pady=(6, 0))
+        self.toggle_zprv_btn = tk.Button(
+            priv_bar,
+            text="👁 Mostrar zprv",
+            command=self._toggle_zprv_visibility,
             bg=BG_DARK,
             fg=FG_TEXT,
             font=MONO_FONT,
         )
-        self.copy_zpub_btn.pack(side="left", padx=(0, 6))
+        self.toggle_zprv_btn.pack(side="left", padx=(0, 8))
+        self.include_zprv_var = tk.BooleanVar(value=False)
+        self.include_zprv_chk = tk.Checkbutton(
+            priv_bar,
+            text="Enviar zprv na Ficha Cold (HTML)",
+            variable=self.include_zprv_var,
+            bg=BG_PANEL,
+            fg=FG_MUTED,
+            selectcolor=BG_DARK,
+            activebackground=BG_PANEL,
+            font=MONO_FONT,
+        )
+        self.include_zprv_chk.pack(side="left")
+
+        qr_col = tk.Frame(right_body, bg=BG_PANEL)
+        qr_col.pack(side="right", fill="y", padx=(4, 0))
+        self.qr_label = tk.Label(
+            qr_col, bg=BG_DARK, fg=FG_MUTED, text="[QR Code da zpub]", padx=24, pady=24
+        )
+        self.qr_label.pack(pady=(0, 6))
         self.export_qr_btn = tk.Button(
-            qr_actions,
+            qr_col,
             text="🖼 Baixar QR (PNG)",
             command=self._on_export_qr_png,
             bg=BG_DARK,
             fg=FG_TEXT,
             font=MONO_FONT,
         )
-        self.export_qr_btn.pack(side="left")
-
-        self.public_text = tk.Text(
-            right, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", height=14, width=58
+        self.export_qr_btn.pack(fill="x", pady=(0, 4))
+        self.copy_zpub_btn = tk.Button(
+            qr_col,
+            text="📋 Copiar zpub",
+            command=self._on_copy_zpub,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
         )
-        self.public_text.pack(fill="both", expand=True)
+        self.copy_zpub_btn.pack(fill="x")
 
         # Aba 2: Auditoria / Recuperação Inversa (BL-308)
         tab_recover = tk.Frame(notebook, bg=BG_DARK, padx=10, pady=10)
@@ -469,6 +509,7 @@ class VaultApp:
         self.validate_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
         self.copy_zpub_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
         self.export_qr_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
+        self.toggle_zprv_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
         export_state = tk.NORMAL if (has_wallet and self.backup_validated) else tk.DISABLED
         self.export_cold_btn.configure(state=export_state)
         self.export_json_btn.configure(state=export_state)
@@ -483,6 +524,21 @@ class VaultApp:
     def _toggle_seed_visibility(self) -> None:
         self.seed_hidden = not self.seed_hidden
         self._render_seed_table()
+
+    def _current_account_zprv(self) -> str | None:
+        if not (self.current_wallet and self.session.has_secrets):
+            return None
+        return crypto_engine.derive_account_zprv(
+            self.session._mnemonic.decode("utf-8"),
+            passphrase=self.current_passphrase_value,
+        )
+
+    def _toggle_zprv_visibility(self) -> None:
+        self.zprv_visible = not self.zprv_visible
+        self.toggle_zprv_btn.configure(
+            text="🙈 Ocultar zprv" if self.zprv_visible else "👁 Mostrar zprv"
+        )
+        self._render_public_panel()
 
     def _set_text(self, widget: Any, content: str) -> None:
         tk = self.tk
@@ -503,6 +559,14 @@ class VaultApp:
             lines.append(f"{w.position:02d}  | {w.word:<14} | {w.code_1b}  | {w.bits}")
         self._set_text(self.seed_text, "\n".join(lines))
 
+    def _on_toggle_simulation(self) -> None:
+        self._refresh_controls()
+        if self.current_wallet is not None:
+            self._render_public_panel()
+
+    def _with_simulation_warning(self, text: str) -> str:
+        return (SIMULATION_ASCII_WARNING + text) if self.sim_var.get() else text
+
     def _render_public_panel(self) -> None:
         if not self.current_wallet:
             self._set_text(self.public_text, "")
@@ -512,11 +576,15 @@ class VaultApp:
             self._qr_photo = None
             return
         w = self.current_wallet
+        zprv_display = "•••••••••••••••••••••••••••••••• (oculta)"
+        if self.zprv_visible:
+            zprv_display = self._current_account_zprv() or zprv_display
         addrs = "\n".join(f"#{a.index}: {a.address}" for a in w.addresses)
-        info = (
+        info = self._with_simulation_warning(
             f"Fingerprint: [{w.master_fingerprint}]\n"
             f"Path:        {w.derivation_path}\n"
-            f"zpub:        {w.zpub}\n\n"
+            f"zpub:        {w.zpub}\n"
+            f"zprv:        {zprv_display}\n\n"
             f"Endereços:\n{addrs}"
         )
         self._set_text(self.public_text, info)
@@ -610,6 +678,7 @@ class VaultApp:
         self.current_passphrase_enabled = pass_enabled
         self.current_passphrase_value = passphrase
         self.backup_validated = False
+        self.has_exported = False
         self.seed_hidden = False
         self._render_seed_table()
         self._render_public_panel()
@@ -717,12 +786,15 @@ class VaultApp:
         outdir = self._choose_export_dir("Salvar Ficha Cold (HTML)")
         if outdir is None:
             return
+        zprv = self._current_account_zprv() if self.include_zprv_var.get() else None
         path = exporter.export_cold_backup(
             self.current_wallet,
             self.current_words,
             self.current_passphrase_enabled,
             outdir,
+            account_zprv=zprv,
         )
+        self.has_exported = True
         messagebox.showinfo("Cold Backup", f"Salvo em:\n{path}")
 
     def _on_export_watch_only(self) -> None:
@@ -763,13 +835,16 @@ class VaultApp:
         if pwd is None:
             return
         try:
+            zprv = self._current_account_zprv() if self.include_zprv_var.get() else None
             path = exporter.export_cold_bundle(
                 self.current_wallet,
                 self.current_words,
                 self.current_passphrase_enabled,
                 outdir,
                 bundle_password=pwd or None,
+                account_zprv=zprv,
             )
+            self.has_exported = True
             messagebox.showinfo("Pacote Completo", f"Salvo em:\n{path}")
         except Exception as exc:
             messagebox.showerror("Erro ao exportar pacote", str(exc))
@@ -882,10 +957,12 @@ class VaultApp:
             addrs = "\n".join(f"  #{a.index} {a.path} -> {a.address}" for a in wallet.addresses)
             self._set_text(
                 self.recover_output,
-                f"Fingerprint: [{wallet.master_fingerprint}]\n"
-                f"zpub: {wallet.zpub}\n"
-                f"Descriptor: {wallet.output_descriptor}\n"
-                f"Endereços:\n{addrs}",
+                self._with_simulation_warning(
+                    f"Fingerprint: [{wallet.master_fingerprint}]\n"
+                    f"zpub: {wallet.zpub}\n"
+                    f"Descriptor: {wallet.output_descriptor}\n"
+                    f"Endereços:\n{addrs}"
+                ),
             )
         except Exception as exc:
             self._set_text(self.recover_output, f"Erro na recuperação: {exc}")
@@ -906,6 +983,10 @@ class VaultApp:
         self.current_passphrase_value = ""
         self.current_passphrase_enabled = False
         self.backup_validated = False
+        self.has_exported = False
+        self.zprv_visible = False
+        self.include_zprv_var.set(False)
+        self.toggle_zprv_btn.configure(text="👁 Mostrar zprv")
         self.pass_entry.delete(0, self.tk.END)
         self.pass_confirm_entry.delete(0, self.tk.END)
         self.extra_entropy_entry.delete(0, self.tk.END)
@@ -914,6 +995,42 @@ class VaultApp:
         self._render_seed_table()
         self._render_public_panel()
         self._refresh_controls()
+
+    def _on_close(self) -> None:
+        from tkinter import messagebox
+
+        if self.current_wallet is not None and not self.has_exported:
+            discard = messagebox.askyesno(
+                "⚠ Chaves sem Backup!",
+                "Você gerou uma carteira, mas ainda NÃO exportou/baixou o backup "
+                "(Ficha Cold HTML ou Pacote Completo).\n\n"
+                "Se fechar agora, a seed será perdida permanentemente da memória.\n"
+                "Antes de sair, salve o backup em um disco externo ou gere o Pacote "
+                "Completo criptografado (.gpg).\n\n"
+                "Tem certeza que deseja continuar e encerrar?",
+                icon="warning",
+                parent=self.root,
+            )
+            if not discard:
+                return
+
+        if self.current_wallet is not None or self.session.has_secrets or not self.net_state.online:
+            reconnect = messagebox.askyesno(
+                "🧹 Limpeza de RAM & Reconexão à Internet",
+                "Ao fechar o programa, a seed e a passphrase serão apagadas da memória RAM "
+                "e a internet será religada em seguida.\n\n"
+                "Antes disso, certifique-se de já ter salvo o backup em disco externo "
+                "ou deixado o pacote criptografado (.gpg).\n\n"
+                "Deseja apagar a memória, religar a internet e sair?",
+                icon="warning",
+                parent=self.root,
+            )
+            if not reconnect:
+                return
+            network_guard.go_online(self.session)
+            clear_clipboard(self.root)
+
+        self.root.destroy()
 
 
 def run_app() -> int:

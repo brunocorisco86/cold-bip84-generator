@@ -69,8 +69,9 @@ def test_ca01_bip84_without_passphrase():
     assert w.master_fingerprint == CA01["fingerprint"]
     assert w.zpub == CA01["zpub"]
     assert w.derivation_path == "m/84'/0'/0'"
-    assert len(w.addresses) == 5
+    assert len(w.addresses) == 10
     assert w.addresses[0].path == "m/84'/0'/0'/0/0"
+    assert w.addresses[9].path == "m/84'/0'/0'/0/9"
     assert w.addresses[0].address == CA01["addr0"]
     assert w.output_descriptor.startswith("wpkh([73c5da0a/84'/0'/0']xpub")
     assert w.output_descriptor.endswith("/0/*)")
@@ -520,6 +521,31 @@ def test_audit_json_no_false_positive_on_substrings_and_catches_real_leak(tmp_pa
     )
     with pytest.raises(ValueError, match="palavras da seed encontradas: \\['old'\\]"):
         exporter.audit_exported_artifact(leaked_path, known_secret_words=schema_substrings)
+
+
+def test_derive_account_zprv_and_optional_cold_html_toggle(tmp_path):
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC, passphrase="")
+    zprv = crypto_engine.derive_account_zprv(TEST_MNEMONIC, passphrase="")
+    assert zprv == (
+        "zprvAdG4iTXWBoARxkkzNpNh8r6Qag3irQB8PzEMkAFeTRXxHpbF9z4QgEvBRmfvqWvGp42t42nvgGpNgYSJA9iefm1yYNZKEm7z6qUWCroSQnE"
+    )
+    table = crypto_engine.word_indices(TEST_MNEMONIC)
+
+    html_without = exporter.export_cold_backup(w, table, False, tmp_path / "no_zprv").read_text(
+        encoding="utf-8"
+    )
+    assert zprv not in html_without
+
+    html_with = exporter.export_cold_backup(
+        w, table, False, tmp_path / "with_zprv", account_zprv=zprv
+    ).read_text(encoding="utf-8")
+    assert zprv in html_with
+
+    # Watch-Only JSON nunca pode conter zprv mesmo quando export_cold_bundle recebe account_zprv
+    zip_path = exporter.export_cold_bundle(w, table, False, tmp_path / "bundle", account_zprv=zprv)
+    report, files = exporter.audit_and_extract_bundle(zip_path)
+    assert all(line.startswith("✅") for line in report)
+    assert zprv not in files[f"watch_only_{w.master_fingerprint}.json"].decode("utf-8")
 
 
 # --------------------------------------------------------------------------

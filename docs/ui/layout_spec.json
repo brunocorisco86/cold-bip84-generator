@@ -1,0 +1,757 @@
+{
+  "schema_version": "1.0",
+  "baseline_release": "v0.1.0+S5",
+  "window_minsize": [
+    1024,
+    720
+  ],
+  "captured_geometry": "1180x780",
+  "palette": {
+    "bg_dark": "#0f1419",
+    "bg_panel": "#161d24",
+    "fg_text": "#e6edf3",
+    "fg_muted": "#8b949e",
+    "red_banner": "#b91c1c",
+    "green_banner": "#15803d",
+    "accent": "#f7931a"
+  },
+  "typography": {
+    "mono_font": [
+      "DejaVu Sans Mono",
+      10
+    ],
+    "mono_bold": [
+      "DejaVu Sans Mono",
+      10,
+      "bold"
+    ]
+  },
+  "zones": [
+    "Zona 1: Banner Air-Gap + Controles de Sessao/Pasta/Simulacao",
+    "Zona 2: Configuracao de Seed, Entropia Multimodal e Passphrase",
+    "Zona 3: Notebook (Aba Carteira Cold x Watch-Only | Aba Recuperacao/Auditoria)",
+    "Zona 4: Barra de Fluxo 1->2->3->4 (Validar Backup & Exportacoes)"
+  ],
+  "ux_friction_points_for_bl602": [
+    "Zona 1 acumula status + 4 controles na mesma linha em telas 1024px.",
+    "Falta indicador visual de progresso das etapas 1->2->3->4 na Zona 4.",
+    "Aba Carteira combina tabela Cold e artefatos sem cards ou separacao visual clara de risco.",
+    "Passphrase e Entropia na Zona 2 podem virar cards compactos com hierarquia de espacamento."
+  ],
+  "screenshots": [
+    "01_wallet_online_sim.png",
+    "02_multimodal_entropy_modal.png",
+    "03_sanity_modal.png",
+    "04_recovery_audit_tab.png"
+  ],
+  "widget_tree": {
+    "class": "Tk",
+    "geom": {
+      "x": 20,
+      "y": 20,
+      "w": 1180,
+      "h": 780
+    },
+    "children": [
+      {
+        "class": "Frame",
+        "geom": {
+          "x": 0,
+          "y": 0,
+          "w": 1180,
+          "h": 47
+        },
+        "children": [
+          {
+            "class": "Label",
+            "geom": {
+              "x": 12,
+              "y": 13,
+              "w": 283,
+              "h": 21
+            },
+            "text": "🔴 STATUS: ONLINE — RISCO (unknown)"
+          },
+          {
+            "class": "Checkbutton",
+            "geom": {
+              "x": 981,
+              "y": 12,
+              "w": 187,
+              "h": 23
+            },
+            "text": "Modo Teste/Simulação"
+          },
+          {
+            "class": "Button",
+            "geom": {
+              "x": 831,
+              "y": 8,
+              "w": 142,
+              "h": 31
+            },
+            "text": "⚙ Pasta Padrão"
+          },
+          {
+            "class": "Button",
+            "geom": {
+              "x": 572,
+              "y": 8,
+              "w": 253,
+              "h": 31
+            },
+            "text": "🧹 Limpar RAM & Religar Rede"
+          },
+          {
+            "class": "Button",
+            "geom": {
+              "x": 312,
+              "y": 8,
+              "w": 254,
+              "h": 31
+            },
+            "text": "Desligar Rede (Modo Offline)"
+          }
+        ]
+      },
+      {
+        "class": "Frame",
+        "geom": {
+          "x": 10,
+          "y": 55,
+          "w": 1160,
+          "h": 88
+        },
+        "children": [
+          {
+            "class": "Frame",
+            "geom": {
+              "x": 12,
+              "y": 10,
+              "w": 1136,
+              "h": 31
+            },
+            "children": [
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 0,
+                  "y": 5,
+                  "w": 68,
+                  "h": 21
+                },
+                "text": "Tamanho:"
+              },
+              {
+                "class": "Radiobutton",
+                "geom": {
+                  "x": 74,
+                  "y": 4,
+                  "w": 119,
+                  "h": 23
+                },
+                "text": "12 Palavras"
+              },
+              {
+                "class": "Radiobutton",
+                "geom": {
+                  "x": 205,
+                  "y": 4,
+                  "w": 119,
+                  "h": 23
+                },
+                "text": "24 Palavras"
+              },
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 342,
+                  "y": 5,
+                  "w": 260,
+                  "h": 21
+                },
+                "text": "| Entropia extra (dados/moedas):"
+              },
+              {
+                "class": "Entry",
+                "geom": {
+                  "x": 606,
+                  "y": 4,
+                  "w": 367,
+                  "h": 23
+                }
+              },
+              {
+                "class": "Button",
+                "geom": {
+                  "x": 979,
+                  "y": 0,
+                  "w": 157,
+                  "h": 31
+                },
+                "text": "🎲 Multimodal..."
+              }
+            ]
+          },
+          {
+            "class": "Frame",
+            "geom": {
+              "x": 12,
+              "y": 47,
+              "w": 1136,
+              "h": 31
+            },
+            "children": [
+              {
+                "class": "Checkbutton",
+                "geom": {
+                  "x": 0,
+                  "y": 4,
+                  "w": 211,
+                  "h": 23
+                },
+                "text": "Ativar BIP39 Passphrase"
+              },
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 219,
+                  "y": 5,
+                  "w": 92,
+                  "h": 21
+                },
+                "text": "Passphrase:"
+              },
+              {
+                "class": "Entry",
+                "geom": {
+                  "x": 313,
+                  "y": 4,
+                  "w": 150,
+                  "h": 23
+                }
+              },
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 471,
+                  "y": 5,
+                  "w": 84,
+                  "h": 21
+                },
+                "text": "Confirmar:"
+              },
+              {
+                "class": "Entry",
+                "geom": {
+                  "x": 557,
+                  "y": 4,
+                  "w": 150,
+                  "h": 23
+                }
+              },
+              {
+                "class": "Button",
+                "geom": {
+                  "x": 711,
+                  "y": 0,
+                  "w": 44,
+                  "h": 31
+                },
+                "text": "👁"
+              },
+              {
+                "class": "Button",
+                "geom": {
+                  "x": 890,
+                  "y": 0,
+                  "w": 246,
+                  "h": 31
+                },
+                "text": "⚡ GERAR NOVA CARTEIRA BIP84"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "TNotebook",
+        "geom": {
+          "x": 10,
+          "y": 151,
+          "w": 1160,
+          "h": 566
+        },
+        "children": [
+          {
+            "class": "Frame",
+            "geom": {
+              "x": 2,
+              "y": 33,
+              "w": 1156,
+              "h": 531
+            },
+            "children": [
+              {
+                "class": "Frame",
+                "geom": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 460,
+                  "h": 531
+                },
+                "children": [
+                  {
+                    "class": "Label",
+                    "geom": {
+                      "x": 11,
+                      "y": 11,
+                      "w": 252,
+                      "h": 21
+                    },
+                    "text": "TABELA MNEMÔNICA (COLD STORAGE)"
+                  },
+                  {
+                    "class": "Text",
+                    "geom": {
+                      "x": 11,
+                      "y": 36,
+                      "w": 438,
+                      "h": 449
+                    }
+                  },
+                  {
+                    "class": "Button",
+                    "geom": {
+                      "x": 11,
+                      "y": 489,
+                      "w": 244,
+                      "h": 31
+                    },
+                    "text": "👁 Ocultar / Revelar Tabela"
+                  }
+                ]
+              },
+              {
+                "class": "Frame",
+                "geom": {
+                  "x": 470,
+                  "y": 0,
+                  "w": 686,
+                  "h": 531
+                },
+                "children": [
+                  {
+                    "class": "Label",
+                    "geom": {
+                      "x": 11,
+                      "y": 11,
+                      "w": 244,
+                      "h": 21
+                    },
+                    "text": "ARTEFATOS (WATCH-ONLY & CHAVE)"
+                  },
+                  {
+                    "class": "Frame",
+                    "geom": {
+                      "x": 11,
+                      "y": 36,
+                      "w": 664,
+                      "h": 484
+                    },
+                    "children": [
+                      {
+                        "class": "Frame",
+                        "geom": {
+                          "x": 0,
+                          "y": 0,
+                          "w": 439,
+                          "h": 484
+                        },
+                        "children": [
+                          {
+                            "class": "Text",
+                            "geom": {
+                              "x": 0,
+                              "y": 0,
+                              "w": 439,
+                              "h": 447
+                            }
+                          },
+                          {
+                            "class": "Frame",
+                            "geom": {
+                              "x": 0,
+                              "y": 453,
+                              "w": 439,
+                              "h": 31
+                            },
+                            "children": [
+                              {
+                                "class": "Button",
+                                "geom": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "w": 148,
+                                  "h": 31
+                                },
+                                "text": "👁 Mostrar zprv"
+                              },
+                              {
+                                "class": "Checkbutton",
+                                "geom": {
+                                  "x": 156,
+                                  "y": 4,
+                                  "w": 283,
+                                  "h": 23
+                                },
+                                "text": "Enviar zprv na Ficha Cold (HTML)"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "class": "Frame",
+                        "geom": {
+                          "x": 451,
+                          "y": 0,
+                          "w": 213,
+                          "h": 484
+                        },
+                        "children": [
+                          {
+                            "class": "Label",
+                            "geom": {
+                              "x": 0,
+                              "y": 0,
+                              "w": 213,
+                              "h": 222
+                            }
+                          },
+                          {
+                            "class": "Button",
+                            "geom": {
+                              "x": 0,
+                              "y": 228,
+                              "w": 213,
+                              "h": 31
+                            },
+                            "text": "🖼 Baixar QR (PNG)"
+                          },
+                          {
+                            "class": "Button",
+                            "geom": {
+                              "x": 0,
+                              "y": 263,
+                              "w": 213,
+                              "h": 31
+                            },
+                            "text": "📋 Copiar zpub"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "class": "Frame",
+            "geom": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "children": [
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "text": "Códigos 0001–2048 (separados por espaço):"
+              },
+              {
+                "class": "Entry",
+                "geom": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                }
+              },
+              {
+                "class": "Frame",
+                "geom": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "children": [
+                  {
+                    "class": "Label",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    },
+                    "text": "Passphrase (opcional):"
+                  },
+                  {
+                    "class": "Entry",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    }
+                  },
+                  {
+                    "class": "Button",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    },
+                    "text": "Reconstruir & Auditar"
+                  },
+                  {
+                    "class": "Button",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    },
+                    "text": "Auditar Arquivo / Pacote"
+                  }
+                ]
+              },
+              {
+                "class": "Frame",
+                "geom": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "children": [
+                  {
+                    "class": "Label",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    },
+                    "text": "Arquivos do pacote:"
+                  },
+                  {
+                    "class": "TCombobox",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    },
+                    "text": "PY_VAR4"
+                  },
+                  {
+                    "class": "Button",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    },
+                    "text": "Exportar Selecionado..."
+                  },
+                  {
+                    "class": "Button",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    },
+                    "text": "Exportar Todos..."
+                  }
+                ]
+              },
+              {
+                "class": "Text",
+                "geom": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Frame",
+        "geom": {
+          "x": 10,
+          "y": 725,
+          "w": 1160,
+          "h": 45
+        },
+        "children": [
+          {
+            "class": "Frame",
+            "geom": {
+              "x": 12,
+              "y": 8,
+              "w": 1136,
+              "h": 21
+            },
+            "children": [
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 196,
+                  "h": 21
+                },
+                "text": "✓ 1. Air-Gap / Simulação"
+              },
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 210,
+                  "y": 0,
+                  "w": 124,
+                  "h": 21
+                },
+                "text": "✓ 2. Gerar Seed"
+              },
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 348,
+                  "y": 0,
+                  "w": 156,
+                  "h": 21
+                },
+                "text": "▶ 3. Validar Backup"
+              },
+              {
+                "class": "Label",
+                "geom": {
+                  "x": 518,
+                  "y": 0,
+                  "w": 172,
+                  "h": 21
+                },
+                "text": "4. Exportar Artefatos"
+              }
+            ]
+          },
+          {
+            "class": "Frame",
+            "geom": {
+              "x": 12,
+              "y": 35,
+              "w": 1136,
+              "h": 2
+            },
+            "children": [
+              {
+                "class": "Button",
+                "geom": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 278,
+                  "h": 2
+                },
+                "text": "1. Validar Backup (Obrigatório)"
+              },
+              {
+                "class": "Button",
+                "geom": {
+                  "x": 288,
+                  "y": 0,
+                  "w": 214,
+                  "h": 2
+                },
+                "text": "2. Exportar Cold (HTML)"
+              },
+              {
+                "class": "Button",
+                "geom": {
+                  "x": 510,
+                  "y": 0,
+                  "w": 262,
+                  "h": 2
+                },
+                "text": "3. Exportar Watch-Only (JSON)"
+              },
+              {
+                "class": "Button",
+                "geom": {
+                  "x": 780,
+                  "y": 0,
+                  "w": 118,
+                  "h": 2
+                },
+                "text": "Wordlist A4"
+              },
+              {
+                "class": "Button",
+                "geom": {
+                  "x": 906,
+                  "y": 0,
+                  "w": 174,
+                  "h": 2
+                },
+                "text": "4. Pacote Completo"
+              },
+              {
+                "class": "Frame",
+                "geom": {
+                  "x": 1084,
+                  "y": 0,
+                  "w": 52,
+                  "h": 2
+                },
+                "children": [
+                  {
+                    "class": "Label",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 44,
+                      "h": 2
+                    },
+                    "text": "● Pronto"
+                  },
+                  {
+                    "class": "TProgressbar",
+                    "geom": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 1,
+                      "h": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

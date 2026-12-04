@@ -157,6 +157,15 @@ def check_entropy_health(entropy: bytes) -> None:
         raise WeakEntropyError("Entropia rejeitada por repetição simétrica de blocos.")
 
 
+def build_multimodal_entropy(signals: dict[str, str]) -> tuple[bytes, str]:
+    """Combina sinais locais e respostas pessoais em um resumo SHA-256 de 32 bytes (BL-501)."""
+    ordered = "|".join(f"{k}={signals.get(k, '').strip()}" for k in sorted(signals))
+    if not ordered.replace("|", "").replace("=", ""):
+        raise ValueError("Forneça ao menos um sinal para compor a entropia multimodal.")
+    digest = hashlib.sha256(ordered.encode("utf-8")).digest()
+    return digest, digest.hex()
+
+
 def generate_mnemonic(
     words: int = 12,
     extra_entropy: bytes | None = None,
@@ -188,7 +197,9 @@ def generate_mnemonic(
             mixed = hashlib.sha256(
                 os_entropy + bytes(extra_entropy) + attempt.to_bytes(2, "big")
             ).digest()
-            final_entropy = mixed[:entropy_bytes]
+            final_entropy = bytes(
+                a ^ b for a, b in zip(os_entropy, mixed[:entropy_bytes], strict=True)
+            )
         else:
             final_entropy = os_entropy
 

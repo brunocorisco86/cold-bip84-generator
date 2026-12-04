@@ -6,6 +6,8 @@ Responsável: agente ``ui-engineer`` · Sprint 3 · Referência: docs/UI_GUIDELI
 from __future__ import annotations
 
 import sys
+import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +30,113 @@ SIMULATION_ASCII_WARNING = (
     "║  NAO UTILIZE ESTA zpub/ENDERECOS PARA FUNDOS REAIS!  ║\n"
     "╚══════════════════════════════════════════════════════╝\n\n"
 )
+
+MULTIMODAL_OPTIONS: dict[str, tuple[str, ...]] = {
+    "animal": (
+        "Cachorro",
+        "Gato",
+        "Coruja",
+        "Lobo",
+        "Raposa",
+        "Falcão",
+        "Águia",
+        "Leão",
+        "Tigre",
+        "Urso",
+        "Golfinho",
+        "Baleia",
+        "Polvo",
+        "Tartaruga",
+        "Cavalo",
+        "Cervo",
+        "Pantera",
+        "Lince",
+        "Pinguim",
+        "Tucano",
+        "Arara",
+        "Camaleão",
+        "Elefante",
+        "Rinoceronte",
+    ),
+    "pais": (
+        "Brasil",
+        "Portugal",
+        "Argentina",
+        "Uruguai",
+        "Chile",
+        "México",
+        "Canadá",
+        "Estados Unidos",
+        "Japão",
+        "Coreia do Sul",
+        "Suíça",
+        "Noruega",
+        "Suécia",
+        "Finlândia",
+        "Islândia",
+        "Alemanha",
+        "França",
+        "Itália",
+        "Espanha",
+        "Irlanda",
+        "Reino Unido",
+        "Austrália",
+        "Nova Zelândia",
+        "Índia",
+    ),
+    "musica": (
+        "Rock",
+        "Jazz",
+        "Blues",
+        "MPB",
+        "Samba",
+        "Bossa Nova",
+        "Clássica",
+        "Eletrônica",
+        "Lo-Fi",
+        "Synthwave",
+        "Metal",
+        "Punk",
+        "Reggae",
+        "Soul",
+        "Funk",
+        "Hip-Hop",
+        "Folk",
+        "Country",
+        "Indie",
+        "Sertanejo",
+        "Forró",
+        "Choro",
+        "Ópera",
+        "Ambient",
+    ),
+    "pintura": (
+        "Impressionismo",
+        "Expressionismo",
+        "Barroco",
+        "Rococó",
+        "Renascimento",
+        "Cubismo",
+        "Surrealismo",
+        "Realismo",
+        "Romantismo",
+        "Neoclassicismo",
+        "Art Nouveau",
+        "Art Déco",
+        "Pop Art",
+        "Minimalismo",
+        "Abstracionismo",
+        "Futurismo",
+        "Dadaísmo",
+        "Fauvismo",
+        "Pontilhismo",
+        "Simbolismo",
+        "Construtivismo",
+        "Gótico",
+        "Ukiyo-e",
+        "Street Art",
+    ),
+}
 
 
 class VaultApp:
@@ -66,13 +175,36 @@ class VaultApp:
         self.net_state = network_guard.NetworkState(online=True)
         self._qr_photo: Any = None
         self.loaded_bundle_files: dict[str, bytes] = {}
+        self.multimodal_entropy_bytes = bytearray()
+        self._cached_host_signals: dict[str, str] = {
+            "mac_address": "desconhecido",
+            "ssid": "offline/nenhum",
+        }
+        self._poll_in_flight = False
+        self._closing = False
+        threading.Thread(target=self._prefetch_host_signals, daemon=True).start()
 
         style = ttk.Style()
         style.theme_use("clam")
         style.configure("TNotebook", background=BG_DARK, borderwidth=0)
-        style.configure("TNotebook.Tab", background=BG_PANEL, foreground=FG_TEXT, padding=[10, 4])
+        style.configure("TNotebook.Tab", background=BG_PANEL, foreground=FG_TEXT, padding=[12, 5])
         style.map(
             "TNotebook.Tab", background=[("selected", ACCENT)], foreground=[("selected", "#000")]
+        )
+        style.configure(
+            "TProgressbar",
+            troughcolor=BG_DARK,
+            background=ACCENT,
+            bordercolor=BG_DARK,
+            lightcolor=ACCENT,
+            darkcolor=ACCENT,
+        )
+        style.configure(
+            "TCombobox",
+            fieldbackground=BG_DARK,
+            background=BG_PANEL,
+            foreground=FG_TEXT,
+            arrowcolor=ACCENT,
         )
 
         self._build_zone1_banner()
@@ -167,10 +299,28 @@ class VaultApp:
         tk.Label(
             row1, text="| Entropia extra (dados/moedas):", bg=BG_PANEL, fg=FG_MUTED, font=MONO_FONT
         ).pack(side="left", padx=(12, 4))
-        self.extra_entropy_entry = tk.Entry(
-            row1, bg=BG_DARK, fg=FG_TEXT, insertbackground=FG_TEXT, font=MONO_FONT, width=28
-        )
+        entry_style: dict[str, Any] = {
+            "bg": BG_DARK,
+            "fg": FG_TEXT,
+            "insertbackground": FG_TEXT,
+            "disabledbackground": "#11161c",
+            "disabledforeground": FG_MUTED,
+            "relief": "flat",
+            "highlightthickness": 1,
+            "highlightbackground": "#2b3643",
+            "highlightcolor": ACCENT,
+            "font": MONO_FONT,
+        }
+        self.extra_entropy_entry = tk.Entry(row1, width=22, **entry_style)
         self.extra_entropy_entry.pack(side="left", fill="x", expand=True)
+        tk.Button(
+            row1,
+            text="🎲 Multimodal...",
+            command=self._on_open_entropy_modal,
+            bg=BG_DARK,
+            fg=ACCENT,
+            font=MONO_BOLD,
+        ).pack(side="left", padx=(6, 0))
 
         row2 = tk.Frame(frame, bg=BG_PANEL)
         row2.pack(fill="x", pady=(6, 0))
@@ -190,29 +340,13 @@ class VaultApp:
         tk.Label(row2, text="Passphrase:", bg=BG_PANEL, fg=FG_MUTED, font=MONO_FONT).pack(
             side="left", padx=(8, 2)
         )
-        self.pass_entry = tk.Entry(
-            row2,
-            show="•",
-            bg=BG_DARK,
-            fg=FG_TEXT,
-            insertbackground=FG_TEXT,
-            font=MONO_FONT,
-            width=18,
-        )
+        self.pass_entry = tk.Entry(row2, show="•", width=18, **entry_style)
         self.pass_entry.pack(side="left")
 
         tk.Label(row2, text="Confirmar:", bg=BG_PANEL, fg=FG_MUTED, font=MONO_FONT).pack(
             side="left", padx=(8, 2)
         )
-        self.pass_confirm_entry = tk.Entry(
-            row2,
-            show="•",
-            bg=BG_DARK,
-            fg=FG_TEXT,
-            insertbackground=FG_TEXT,
-            font=MONO_FONT,
-            width=18,
-        )
+        self.pass_confirm_entry = tk.Entry(row2, show="•", width=18, **entry_style)
         self.pass_confirm_entry.pack(side="left")
 
         self.show_pass = False
@@ -248,7 +382,14 @@ class VaultApp:
         tab_wallet = tk.Frame(notebook, bg=BG_DARK)
         notebook.add(tab_wallet, text="Carteira Gerada (Cold × Watch-Only)")
 
-        left = tk.Frame(tab_wallet, bg=BG_PANEL, padx=8, pady=8)
+        left = tk.Frame(
+            tab_wallet,
+            bg=BG_PANEL,
+            padx=10,
+            pady=10,
+            highlightthickness=1,
+            highlightbackground="#26303d",
+        )
         left.pack(side="left", fill="y", expand=False, padx=(0, 6))
 
         tk.Label(
@@ -268,7 +409,14 @@ class VaultApp:
         )
         self.toggle_seed_btn.pack(anchor="w")
 
-        right = tk.Frame(tab_wallet, bg=BG_PANEL, padx=8, pady=8)
+        right = tk.Frame(
+            tab_wallet,
+            bg=BG_PANEL,
+            padx=10,
+            pady=10,
+            highlightthickness=1,
+            highlightbackground="#26303d",
+        )
         right.pack(side="right", fill="both", expand=True, padx=(4, 0))
 
         tk.Label(
@@ -284,6 +432,7 @@ class VaultApp:
         self.public_text = tk.Text(
             info_col, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", height=16, width=48
         )
+        self.public_text.tag_configure("warn", foreground="#f87171", font=MONO_BOLD)
         self.public_text.pack(fill="both", expand=True)
 
         priv_bar = tk.Frame(info_col, bg=BG_PANEL)
@@ -420,13 +569,32 @@ class VaultApp:
         self.recover_output = tk.Text(
             tab_recover, bg=BG_PANEL, fg=FG_TEXT, font=MONO_FONT, state="disabled"
         )
+        self.recover_output.tag_configure("warn", foreground="#f87171", font=MONO_BOLD)
         self.recover_output.pack(fill="both", expand=True, pady=(6, 0))
 
     # ------------------------------------------------------------------ Zona 4
     def _build_zone4_actions(self) -> None:
         tk = self.tk
-        bar = tk.Frame(self.root, bg=BG_PANEL, padx=12, pady=10)
-        bar.pack(fill="x", padx=10, pady=(4, 10))
+        from tkinter import ttk
+
+        outer = tk.Frame(self.root, bg=BG_PANEL, padx=12, pady=8)
+        outer.pack(fill="x", padx=10, pady=(4, 10))
+
+        step_bar = tk.Frame(outer, bg=BG_PANEL)
+        step_bar.pack(fill="x", pady=(0, 6))
+        self.step_labels: list[Any] = []
+        for title in (
+            "1. Air-Gap / Simulação",
+            "2. Gerar Seed",
+            "3. Validar Backup",
+            "4. Exportar Artefatos",
+        ):
+            lbl = tk.Label(step_bar, text=title, bg=BG_PANEL, fg=FG_MUTED, font=MONO_FONT)
+            lbl.pack(side="left", padx=(0, 14))
+            self.step_labels.append(lbl)
+
+        bar = tk.Frame(outer, bg=BG_PANEL)
+        bar.pack(fill="x")
 
         self.validate_btn = tk.Button(
             bar,
@@ -478,11 +646,91 @@ class VaultApp:
         )
         self.export_bundle_btn.pack(side="left", padx=4)
 
+        status_box = tk.Frame(bar, bg=BG_PANEL)
+        status_box.pack(side="right")
+        self.status_var = tk.StringVar(value="● Pronto")
+        self.status_label = tk.Label(
+            status_box,
+            textvariable=self.status_var,
+            bg=BG_PANEL,
+            fg=FG_MUTED,
+            font=MONO_FONT,
+        )
+        self.status_label.pack(side="left", padx=(0, 8))
+        self.progress = ttk.Progressbar(status_box, mode="indeterminate", length=110)
+        self.progress.pack(side="left")
+
     # ------------------------------------------------------------------ Helpers
+    def _prefetch_host_signals(self) -> None:
+        signals = network_guard.collect_local_entropy_signals()
+        if not self._closing:
+            self._cached_host_signals = signals
+
+    def _set_busy(self, busy: bool, label: str = "● Pronto") -> None:
+        if self._closing:
+            return
+        self.status_var.set(f"⏳ {label}" if busy else label)
+        self.status_label.configure(fg=ACCENT if busy else FG_MUTED)
+        self.root.configure(cursor="watch" if busy else "")
+        if busy:
+            self.progress.start(12)
+        else:
+            self.progress.stop()
+
+    def _run_async(
+        self,
+        label: str,
+        work: Callable[[], Any],
+        on_done: Callable[[Any], None],
+        on_error: Callable[[Exception], None] | None = None,
+    ) -> None:
+        self._set_busy(True, label)
+
+        def runner() -> None:
+            try:
+                result = work()
+            except Exception as exc:
+
+                def fail(err: Exception = exc) -> None:
+                    self._set_busy(False)
+                    if on_error is not None:
+                        on_error(err)
+
+                if not self._closing:
+                    self.root.after(0, fail)
+                return
+
+            def finish() -> None:
+                self._set_busy(False)
+                on_done(result)
+
+            if not self._closing:
+                self.root.after(0, finish)
+
+        threading.Thread(target=runner, daemon=True).start()
+
     def _poll_network(self) -> None:
-        self.net_state = network_guard.get_state()
-        self._refresh_controls()
-        self.root.after(2000, self._poll_network)
+        if self._closing:
+            return
+        if not self._poll_in_flight:
+            self._poll_in_flight = True
+
+            def check() -> None:
+                state = network_guard.get_state()
+
+                def apply() -> None:
+                    self._poll_in_flight = False
+                    if not self._closing:
+                        self.net_state = state
+                        self._refresh_controls()
+
+                if not self._closing:
+                    self.root.after(0, apply)
+                else:
+                    self._poll_in_flight = False
+
+            threading.Thread(target=check, daemon=True).start()
+        self.root.after(3000, self._poll_network)
 
     def _refresh_controls(self) -> None:
         tk = self.tk
@@ -515,6 +763,28 @@ class VaultApp:
         self.export_json_btn.configure(state=export_state)
         self.export_bundle_btn.configure(state=export_state)
 
+        steps_done = [
+            allowed,
+            has_wallet,
+            self.backup_validated,
+            self.has_exported,
+        ]
+        titles = (
+            "1. Air-Gap / Simulação",
+            "2. Gerar Seed",
+            "3. Validar Backup",
+            "4. Exportar Artefatos",
+        )
+        active_set = False
+        for lbl, title, done in zip(self.step_labels, titles, steps_done, strict=True):
+            if done:
+                lbl.configure(text=f"✓ {title}", fg="#22c55e", font=MONO_BOLD)
+            elif not active_set:
+                lbl.configure(text=f"▶ {title}", fg=ACCENT, font=MONO_BOLD)
+                active_set = True
+            else:
+                lbl.configure(text=title, fg=FG_MUTED, font=MONO_FONT)
+
     def _toggle_pass_visibility(self) -> None:
         self.show_pass = not self.show_pass
         mask = "" if self.show_pass else "•"
@@ -545,6 +815,9 @@ class VaultApp:
         widget.configure(state=tk.NORMAL)
         widget.delete("1.0", tk.END)
         widget.insert("1.0", content)
+        if content.startswith(SIMULATION_ASCII_WARNING):
+            end_line = SIMULATION_ASCII_WARNING.count("\n") + 1
+            widget.tag_add("warn", "1.0", f"{end_line}.0")
         widget.configure(state=tk.DISABLED)
 
     def _render_seed_table(self) -> None:
@@ -642,8 +915,12 @@ class VaultApp:
             "para isolar a geração da seed.\nContinuar?",
         ):
             return
-        self.net_state = network_guard.go_offline()
-        self._refresh_controls()
+
+        def done(state: network_guard.NetworkState) -> None:
+            self.net_state = state
+            self._refresh_controls()
+
+        self._run_async("Desligando rede (Air-Gap)...", network_guard.go_offline, done)
 
     def _on_generate(self) -> None:
         from tkinter import messagebox
@@ -661,28 +938,43 @@ class VaultApp:
                 return
 
         extra_raw = self.extra_entropy_entry.get().strip()
-        extra_bytes = extra_raw.encode("utf-8") if extra_raw else None
-        try:
-            mnemonic = crypto_engine.generate_mnemonic(
-                self.word_count_var.get(), extra_entropy=extra_bytes
+        if self.multimodal_entropy_bytes:
+            extra_bytes: bytes | None = bytes(self.multimodal_entropy_bytes) + extra_raw.encode(
+                "utf-8"
             )
+        else:
+            extra_bytes = extra_raw.encode("utf-8") if extra_raw else None
+        word_count = self.word_count_var.get()
+
+        def work() -> tuple[str, crypto_engine.WalletInfo, list[crypto_engine.WordIndex]]:
+            mnemonic = crypto_engine.generate_mnemonic(word_count, extra_entropy=extra_bytes)
             wallet = crypto_engine.derive_bip84(mnemonic, passphrase=passphrase)
             words = crypto_engine.word_indices(mnemonic)
-        except Exception as exc:
-            messagebox.showerror("Erro na geração", str(exc))
-            return
+            return mnemonic, wallet, words
 
-        self.session.load(mnemonic, passphrase)
-        self.current_wallet = wallet
-        self.current_words = words
-        self.current_passphrase_enabled = pass_enabled
-        self.current_passphrase_value = passphrase
-        self.backup_validated = False
-        self.has_exported = False
-        self.seed_hidden = False
-        self._render_seed_table()
-        self._render_public_panel()
-        self._refresh_controls()
+        def done(
+            res: tuple[str, crypto_engine.WalletInfo, list[crypto_engine.WordIndex]],
+        ) -> None:
+            mnemonic, wallet, words = res
+            self.session.load(mnemonic, passphrase)
+            self.current_wallet = wallet
+            self.current_words = words
+            self.current_passphrase_enabled = pass_enabled
+            self.current_passphrase_value = passphrase
+            self.backup_validated = False
+            self.has_exported = False
+            self.seed_hidden = False
+            self._wipe_multimodal_entropy()
+            self._render_seed_table()
+            self._render_public_panel()
+            self._refresh_controls()
+
+        self._run_async(
+            "Gerando carteira BIP84...",
+            work,
+            done,
+            lambda exc: messagebox.showerror("Erro na geração", str(exc)),
+        )
 
     def _on_open_sanity_modal(self) -> None:
         from tkinter import messagebox
@@ -834,20 +1126,31 @@ class VaultApp:
         )
         if pwd is None:
             return
-        try:
-            zprv = self._current_account_zprv() if self.include_zprv_var.get() else None
-            path = exporter.export_cold_bundle(
-                self.current_wallet,
-                self.current_words,
-                self.current_passphrase_enabled,
+        zprv = self._current_account_zprv() if self.include_zprv_var.get() else None
+        wallet = self.current_wallet
+        words = list(self.current_words)
+        pass_enabled = self.current_passphrase_enabled
+
+        def work() -> Path:
+            return exporter.export_cold_bundle(
+                wallet,
+                words,
+                pass_enabled,
                 outdir,
                 bundle_password=pwd or None,
                 account_zprv=zprv,
             )
+
+        def done(path: Path) -> None:
             self.has_exported = True
             messagebox.showinfo("Pacote Completo", f"Salvo em:\n{path}")
-        except Exception as exc:
-            messagebox.showerror("Erro ao exportar pacote", str(exc))
+
+        self._run_async(
+            "Empacotando arquivos...",
+            work,
+            done,
+            lambda exc: messagebox.showerror("Erro ao exportar pacote", str(exc)),
+        )
 
     def _on_audit_file(self) -> None:
         from tkinter import filedialog, simpledialog
@@ -875,28 +1178,40 @@ class VaultApp:
                 return
         secret_words = {w.word for w in self.current_words} if self.current_words else None
         self.loaded_bundle_files.clear()
-        try:
+        self._refresh_bundle_bar()
+
+        def work() -> tuple[list[str], dict[str, bytes]]:
             if target.suffix.lower() in {".gpg", ".zip"}:
                 lines, files_map = exporter.audit_and_extract_bundle(
                     target,
                     password=pwd,
                     known_secret_words=secret_words,
                 )
-                self.loaded_bundle_files = files_map
                 lines.append(
                     f"\n📦 {len(files_map)} arquivo(s) carregado(s) para exportação individual."
                 )
-            else:
-                lines = exporter.audit_exported_artifact(
+                return lines, files_map
+            return (
+                exporter.audit_exported_artifact(
                     target,
                     password=pwd,
                     known_secret_words=secret_words,
-                )
+                ),
+                {},
+            )
+
+        def done(res: tuple[list[str], dict[str, bytes]]) -> None:
+            lines, files_map = res
+            self.loaded_bundle_files = files_map
             self._set_text(self.recover_output, "\n".join(lines))
-        except Exception as exc:
+            self._refresh_bundle_bar()
+
+        def fail(exc: Exception) -> None:
             self.loaded_bundle_files.clear()
             self._set_text(self.recover_output, f"❌ Falha na auditoria: {exc}")
-        self._refresh_bundle_bar()
+            self._refresh_bundle_bar()
+
+        self._run_async("Descriptografando e auditando...", work, done, fail)
 
     def _refresh_bundle_bar(self) -> None:
         names = list(self.loaded_bundle_files.keys())
@@ -991,10 +1306,17 @@ class VaultApp:
         self.pass_confirm_entry.delete(0, self.tk.END)
         self.extra_entropy_entry.delete(0, self.tk.END)
         self.loaded_bundle_files.clear()
+        self._wipe_multimodal_entropy()
         self._refresh_bundle_bar()
         self._render_seed_table()
         self._render_public_panel()
         self._refresh_controls()
+
+    def _wipe_multimodal_entropy(self) -> None:
+        for idx in range(len(self.multimodal_entropy_bytes)):
+            self.multimodal_entropy_bytes[idx] = 0
+        self.multimodal_entropy_bytes.clear()
+        self.extra_entropy_entry.delete(0, self.tk.END)
 
     def _on_close(self) -> None:
         from tkinter import messagebox
@@ -1030,7 +1352,150 @@ class VaultApp:
             network_guard.go_online(self.session)
             clear_clipboard(self.root)
 
+        self._closing = True
         self.root.destroy()
+
+    def _on_open_entropy_modal(self) -> None:
+        import secrets
+        import time
+        from datetime import datetime
+        from tkinter import messagebox, ttk
+
+        tk = self.tk
+        live = network_guard.collect_local_entropy_signals()
+        if live["ssid"] != "offline/nenhum":
+            self._cached_host_signals["ssid"] = live["ssid"]
+        if live["mac_address"] != "desconhecido":
+            self._cached_host_signals["mac_address"] = live["mac_address"]
+
+        modal = tk.Toplevel(self.root)
+        modal.title("Entropia Híbrida Multimodal (BL-501)")
+        modal.configure(bg=BG_PANEL, padx=16, pady=14)
+        modal.transient(self.root)
+        modal.grab_set()
+
+        tk.Label(
+            modal,
+            text="Combine sinais locais e escolhas pessoais (misturados via SHA-256 ao CSPRNG):",
+            bg=BG_PANEL,
+            fg=FG_TEXT,
+            font=MONO_BOLD,
+        ).pack(anchor="w", pady=(0, 8))
+
+        def now_str() -> str:
+            return f"{datetime.now().isoformat(timespec='microseconds')}|{time.time_ns()}"
+
+        fields: dict[str, Any] = {}
+        specs = [
+            ("mac_address", "MAC-Address:", self._cached_host_signals.get("mac_address", "")),
+            ("ssid", "SSID conectado:", self._cached_host_signals.get("ssid", "")),
+            ("tempo_atual", "TempoAtual (ns):", now_str()),
+            ("animal", "Animal de estimação (tipo):", ""),
+            ("pais", "País:", ""),
+            ("musica", "Estilo de música:", ""),
+            ("pintura", "Estilo de pintura:", ""),
+            ("random_salt", "Sal aleatório (CSPRNG):", secrets.token_hex(8)),
+        ]
+        for key, label, initial in specs:
+            row = tk.Frame(modal, bg=BG_PANEL)
+            row.pack(fill="x", pady=3)
+            tk.Label(
+                row, text=label, width=28, anchor="w", bg=BG_PANEL, fg=FG_MUTED, font=MONO_FONT
+            ).pack(side="left")
+            if key in MULTIMODAL_OPTIONS:
+                widget: Any = ttk.Combobox(
+                    row,
+                    values=list(MULTIMODAL_OPTIONS[key]),
+                    state="normal",
+                    font=MONO_FONT,
+                    width=40,
+                )
+            else:
+                widget = tk.Entry(
+                    row, bg=BG_DARK, fg=FG_TEXT, insertbackground=FG_TEXT, font=MONO_FONT, width=42
+                )
+            widget.insert(0, initial)
+            widget.pack(side="left", fill="x", expand=True)
+            if key == "ssid":
+                tk.Button(
+                    row,
+                    text="📡 Último SSID",
+                    command=lambda: (
+                        fields["ssid"].delete(0, tk.END),
+                        fields["ssid"].insert(
+                            0, network_guard.collect_local_entropy_signals()["ssid"]
+                        ),
+                        refresh_preview(),
+                    ),
+                    bg=BG_DARK,
+                    fg=FG_TEXT,
+                    font=MONO_FONT,
+                ).pack(side="left", padx=(6, 0))
+            fields[key] = widget
+
+        preview_var = tk.StringVar(value="")
+        tk.Label(modal, textvariable=preview_var, bg=BG_PANEL, fg=ACCENT, font=MONO_FONT).pack(
+            anchor="w", pady=(8, 6)
+        )
+
+        def refresh_preview() -> bytes:
+            signals = {k: e.get() for k, e in fields.items()}
+            digest, hex_digest = crypto_engine.build_multimodal_entropy(signals)
+            preview_var.set(f"SHA-256 Preview: {hex_digest[:32]}...")
+            return digest
+
+        def on_random_select() -> None:
+            for k, pool in MULTIMODAL_OPTIONS.items():
+                fields[k].set(secrets.choice(pool))
+            fields["tempo_atual"].delete(0, tk.END)
+            fields["tempo_atual"].insert(0, now_str())
+            fields["random_salt"].delete(0, tk.END)
+            fields["random_salt"].insert(0, secrets.token_hex(8))
+            refresh_preview()
+
+        def on_apply() -> None:
+            try:
+                digest = refresh_preview()
+            except ValueError as exc:
+                messagebox.showerror("Entropia inválida", str(exc), parent=modal)
+                return
+            self.multimodal_entropy_bytes = bytearray(digest)
+            self.extra_entropy_entry.delete(0, tk.END)
+            self.extra_entropy_entry.insert(0, f"multimodal:{digest.hex()[:16]}")
+            modal.destroy()
+
+        btn_row = tk.Frame(modal, bg=BG_PANEL)
+        btn_row.pack(fill="x", pady=(6, 0))
+        tk.Button(
+            btn_row,
+            text="🎲 Random Select",
+            command=on_random_select,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        ).pack(side="left", padx=(0, 6))
+        tk.Button(
+            btn_row,
+            text="⏱ Atualizar Tempo",
+            command=lambda: (
+                fields["tempo_atual"].delete(0, tk.END),
+                fields["tempo_atual"].insert(0, now_str()),
+                refresh_preview(),
+            ),
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        ).pack(side="left", padx=(0, 6))
+        tk.Button(
+            btn_row,
+            text="✅ Aplicar Entropia",
+            command=on_apply,
+            bg=ACCENT,
+            fg="#000",
+            font=MONO_BOLD,
+        ).pack(side="right")
+
+        refresh_preview()
 
 
 def run_app() -> int:

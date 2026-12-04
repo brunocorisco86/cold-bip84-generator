@@ -216,12 +216,12 @@
   - **Sinais locais do host/momento:** `MAC-Address` (interface selecionada), `SSID conectado` (via `nmcli`/estado capturado antes do Air-Gap) e `TempoAtual` (timestamp de alta resolução + nanossegundos).
   - **Entradas humanas personalizadas:** Animal de estimação (tipo de animal), País, Estilo de música, Estilo de pintura.
   - **Random Select:** Botão para sortear/combinar sugestões ou sal adicional via CSPRNG (`secrets.choice`), com preview do hash SHA-256 resultante antes de gerar a seed.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-502 — Sanitização de sinais pessoais e testes anti-viés (CA-01)
 - **P1** · 1d · `crypto-engineer` + `qa-acceptance`
 - Garantir que `extra_entropy` nunca reduza a entropia do CSPRNG (sempre `CSPRNG XOR SHA256(CSPRNG || extra_entropy)`) e que inputs pessoais sejam limpos da memória após a geração.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ---
 
@@ -230,12 +230,12 @@
 ### BL-601 — Extração de prints atuais e especificação JSON de layout
 - **P1** · 1d · `ui-engineer`
 - **Ideação:** Capturar screenshots de todas as abas/estados da interface atual (Online, Air-Gap, Carteira Gerada, Modal de Sanidade, Recuperação/Auditoria) e extrair um mapa estruturado em JSON descrevendo hierarquia de zonas, espaçamentos, tipografia, paleta, fluxos de clique e pontos de fricção.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-602 — Remodelação completa da interface (Ergonomia & Hierarquia Visual)
 - **P1** · 3d · `ui-engineer`
 - Usar o JSON extraído em `BL-601` como baseline para redesenhar o layout com foco em leitura rápida da `zpub`/endereços/QR Code, cards responsivos, indicadores visuais de progresso (1→2→3→4) e refinamento do tema Dark Mode.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ---
 

@@ -548,6 +548,72 @@ def test_derive_account_zprv_and_optional_cold_html_toggle(tmp_path):
     assert zprv not in files[f"watch_only_{w.master_fingerprint}.json"].decode("utf-8")
 
 
+def test_bl501_multimodal_entropy_signals_and_mnemonic(tmp_path, monkeypatch):
+    net = tmp_path / "net"
+    (net / "wlo1").mkdir(parents=True)
+    (net / "wlo1" / "address").write_text("aa:bb:cc:dd:ee:ff\n", encoding="utf-8")
+    (net / "lo").mkdir(parents=True)
+    (net / "lo" / "address").write_text("00:00:00:00:00:00\n", encoding="utf-8")
+
+    monkeypatch.setattr(
+        network_guard,
+        "_run_cmd",
+        lambda _args: type("R", (), {"returncode": 0, "stdout": "yes:MeuWiFi\nno:Outro\n"})(),
+    )
+    host_signals = network_guard.collect_local_entropy_signals(net)
+    assert host_signals["mac_address"] == "wlo1=aa:bb:cc:dd:ee:ff"
+    assert host_signals["ssid"] == "MeuWiFi"
+
+    digest, hex_digest = crypto_engine.build_multimodal_entropy(
+        {
+            **host_signals,
+            "tempo_atual": "2026-12-04T00:20:00|123456789",
+            "animal": "Coruja",
+            "pais": "Brasil",
+            "musica": "Jazz",
+            "pintura": "Impressionismo",
+        }
+    )
+    assert len(digest) == 32 and len(hex_digest) == 64
+    mnemonic = crypto_engine.generate_mnemonic(12, extra_entropy=digest)
+    assert crypto_engine.validate_mnemonic(mnemonic)
+
+
+def test_bl502_entropy_anti_bias_and_csprng_dominance():
+    fixed_extra = b"brasil-jazz-coruja-impressionismo"
+    generated = {crypto_engine.generate_mnemonic(12, extra_entropy=fixed_extra) for _ in range(5)}
+    assert len(generated) == 5
+    for m in generated:
+        assert crypto_engine.validate_mnemonic(m)
+        assert len(set(m.split())) == 12
+
+    with pytest.raises(crypto_engine.WeakEntropyError):
+        crypto_engine.generate_mnemonic(12, extra_entropy=b"aaaaaaaa")
+
+
+def test_bl501_ssid_history_fallback_and_24_dropdown_options(tmp_path, monkeypatch):
+    from bip84_vault.ui_main import MULTIMODAL_OPTIONS
+
+    for category in ("animal", "pais", "musica", "pintura"):
+        assert len(MULTIMODAL_OPTIONS[category]) >= 24
+
+    def fake_nmcli(args):
+        if "wifi" in args:
+            return type("R", (), {"returncode": 0, "stdout": "no:Vizinho\n"})()
+        return type(
+            "R",
+            (),
+            {
+                "returncode": 0,
+                "stdout": "100:802-11-wireless:RedeAntiga\n250:802-11-wireless:MinhaRedeCasa\n999:802-3-ethernet:Cabo\n",
+            },
+        )()
+
+    monkeypatch.setattr(network_guard, "_run_cmd", fake_nmcli)
+    signals = network_guard.collect_local_entropy_signals(tmp_path)
+    assert signals["ssid"] == "MinhaRedeCasa"
+
+
 # --------------------------------------------------------------------------
 # Guardas de política (ativas desde o dia 1 — NÃO são xfail)
 # --------------------------------------------------------------------------

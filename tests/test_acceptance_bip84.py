@@ -472,13 +472,21 @@ def test_export_cold_bundle_zip_gpg_and_audit(tmp_path):
     expected_files = {
         f"cold_backup_{w.master_fingerprint}.html",
         f"watch_only_{w.master_fingerprint}.json",
+        f"seed_constellation_{w.master_fingerprint}.png",
+        f"metal_punch_guide_{w.master_fingerprint}.html",
+        f"recovery_playbook_{w.master_fingerprint}.html",
+        f"descriptor_{w.master_fingerprint}.txt",
         "bip39_wordlist_0001_2048.html",
+        "bip84_spec_summary.txt",
+        "bitcoin.pdf",
+        "CHECKSUMS.sha256",
     }
     if importlib.util.find_spec("qrcode") is not None:
         qr_path = exporter.export_zpub_qr_png(w, tmp_path)
         assert qr_path.name == f"watch_only_qr_{w.master_fingerprint}.png"
         assert qr_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
         expected_files.add(qr_path.name)
+        expected_files.add(f"seed_qr_{w.master_fingerprint}.png")
 
     zip_path = exporter.export_cold_bundle(w, table, True, tmp_path)
     assert zip_path.name == f"cold_bundle_{w.master_fingerprint}.zip"
@@ -558,11 +566,18 @@ def test_bl501_multimodal_entropy_signals_and_mnemonic(tmp_path, monkeypatch):
     monkeypatch.setattr(
         network_guard,
         "_run_cmd",
-        lambda _args: type("R", (), {"returncode": 0, "stdout": "yes:MeuWiFi\nno:Outro\n"})(),
+        lambda _args: (_ for _ in ()).throw(AssertionError("Não deve chamar nmcli")),
     )
     host_signals = network_guard.collect_local_entropy_signals(net)
     assert host_signals["mac_address"] == "wlo1=aa:bb:cc:dd:ee:ff"
-    assert host_signals["ssid"] == "MeuWiFi"
+    assert "ssid" not in host_signals
+    assert set(host_signals.keys()) == {
+        "mac_address",
+        "firmware",
+        "processor",
+        "memory",
+        "cpu_temp",
+    }
 
     digest, hex_digest = crypto_engine.build_multimodal_entropy(
         {
@@ -591,27 +606,44 @@ def test_bl502_entropy_anti_bias_and_csprng_dominance():
         crypto_engine.generate_mnemonic(12, extra_entropy=b"aaaaaaaa")
 
 
-def test_bl501_ssid_history_fallback_and_24_dropdown_options(tmp_path, monkeypatch):
+def test_bl1101_hardware_telemetry_and_31_multimodal_categories(tmp_path):
+    from bip84_vault.multimodal_catalog import MULTIMODAL_THEMES
     from bip84_vault.ui_main import MULTIMODAL_OPTIONS
 
-    for category in ("animal", "pais", "musica", "pintura"):
-        assert len(MULTIMODAL_OPTIONS[category]) >= 24
+    assert len(MULTIMODAL_OPTIONS) == 31
+    for category, pool in MULTIMODAL_OPTIONS.items():
+        assert len(pool) >= 24, f"{category} tem menos de 24 opções"
 
-    def fake_nmcli(args):
-        if "wifi" in args:
-            return type("R", (), {"returncode": 0, "stdout": "no:Vizinho\n"})()
-        return type(
-            "R",
-            (),
-            {
-                "returncode": 0,
-                "stdout": "100:802-11-wireless:RedeAntiga\n250:802-11-wireless:MinhaRedeCasa\n999:802-3-ethernet:Cabo\n",
-            },
-        )()
+    themed_keys = [k for _, items in MULTIMODAL_THEMES for k, _ in items]
+    assert set(themed_keys) == set(MULTIMODAL_OPTIONS.keys())
 
-    monkeypatch.setattr(network_guard, "_run_cmd", fake_nmcli)
-    signals = network_guard.collect_local_entropy_signals(tmp_path)
-    assert signals["ssid"] == "MinhaRedeCasa"
+    dmi = tmp_path / "dmi"
+    dmi.mkdir()
+    (dmi / "product_name").write_text("ASUS X415\n", encoding="utf-8")
+    (dmi / "bios_version").write_text("X415EA.310\n", encoding="utf-8")
+
+    proc = tmp_path / "proc"
+    proc.mkdir()
+    (proc / "cpuinfo").write_text("model name\t: Intel i5-1135G7\n", encoding="utf-8")
+    (proc / "meminfo").write_text(
+        "MemTotal:       16384000 kB\nMemAvailable:    8192000 kB\n", encoding="utf-8"
+    )
+
+    thermal = tmp_path / "thermal"
+    (thermal / "thermal_zone0").mkdir(parents=True)
+    (thermal / "thermal_zone0" / "type").write_text("x86_pkg_temp\n", encoding="utf-8")
+    (thermal / "thermal_zone0" / "temp").write_text("48500\n", encoding="utf-8")
+
+    signals = network_guard.collect_local_entropy_signals(
+        sys_net_path=tmp_path,
+        dmi_path=dmi,
+        proc_path=proc,
+        thermal_path=thermal,
+    )
+    assert "ASUS X415" in signals["firmware"]
+    assert "Intel i5-1135G7" in signals["processor"]
+    assert "16000 MB total / 8000 MB livre" == signals["memory"]
+    assert "x86_pkg_temp=48.5C" == signals["cpu_temp"]
 
 
 # --------------------------------------------------------------------------

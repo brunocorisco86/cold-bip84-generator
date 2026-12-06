@@ -16,6 +16,9 @@
 | Air-Gap Switch | Monitora a rede, desliga via `nmcli`/`rfkill`, interlock antes de religar | CA-03 |
 | Teste de sanidade | Exportação travada até confirmar 3 posições aleatórias | CA-04 |
 | Cold vs. Watch-Only | Ficha HTML offline × `watch_only.json` + QR da `zpub` (sem segredos) | CA-05 |
+| Auditoria Matemática (6 Métricas) | Rényi $H_2$, Runs/Autocorr., Dispersão BIP39, Bordas `secp256k1`, NAF e Dispersão KS (100 endereços) + Gráfico Radar & Banner de Saúde | Sprint 8–9 |
+| Entropia Multimodal Air-Gapped | Telemetria local (`/sys`, `/proc`: MAC, firmware, CPU, RAM, temp. CPU) + 31 categorias em 6 temas com presets | Sprint 11 |
+| Pacote de Backup Completo | Ficha Cold, Watch-Only JSON/QR, Wordlist A4, Relatório ELI5, Mapa Dispersão BIP39 (`64×32`), Manual de Punção em Metal, Playbook de Recuperação, `descriptor_<fp>.txt`, `seed_qr_<fp>.png`, `bip84_spec_summary.txt`, `bitcoin.pdf` e `CHECKSUMS.sha256` | Sprint 9–12 |
 
 Oráculo de validação: [**iancoleman/bip39**](https://github.com/iancoleman/bip39), versionado como submódulo em [`vendor/iancoleman-bip39`](vendor/iancoleman-bip39).
 
@@ -80,9 +83,8 @@ Dedicado a **Ian Coleman** — veja [docs/CREDITS.md](docs/CREDITS.md).
 
 ## ☕ Apoie este Projeto (Donate)
 
-Este software é 100% gratuito, livre de rastreadores e de código aberto. Se ele ajudou você a proteger seus bitcoins com segurança e privacidade, considere apoiar a manutenção do projeto:
+Este software é 100% gratuito, livre de rastreadores e de código aberto. Se ele ajudou você a proteger seus bitcoins com segurança e privacidade, considere apoiar a manutenção do projeto (também acessível pelo botão **💛 Doar** na interface):
 
-* ⚡ **Lightning Network:** `seuuser@getalby.com`
-* ₿ **Bitcoin (Silent Payment - BIP352):** `sp1q...`
-* ₿ **Bitcoin (On-Chain BIP84):** `bc1q...` *(ou link do seu BTCPay Server)*
-* 💜 **Nostr (`npub`):** `npub1...`
+* ₿ **Bitcoin (On-Chain BIP84):** `bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0`
+* ⚡ **Lightning Network (Wallet of Satoshi):** `joyousend53@walletofsatoshi.com`
+* 🌊 **Liquid Network (L-BTC):** `lq1qq07l4j0cp22zkfak0c3mhws0k52w8mm4csqk6j00rjutpveav20h9x0vlhmzvsynrr6ya3dg9fcg3y8kwkhnggguplp2wg4sw`

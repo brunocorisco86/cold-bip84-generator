@@ -36,7 +36,8 @@ A janela principal deve ter tamanho mínimo de **`1024x720`** (responsiva) divid
 |  | 01  | abandon  | 0001        | 000... |  | Path: m/84'/0'/0'                |  |
 |  | 02  | ability  | 0002        | 000... |  |                                  |  |
 |  | ... | ...      | ...         | ...    |  |      [ QR CODE DA ZPUB ]         |  |
-|  |                                       |  |                                  |  |
+|  |     (Tabela em formato Markdown GFM)    |  | [ GRÁFICO RADAR (6 MÉTRICAS) ]   |  |
+|  |                                       |  | [ BANNER NOTA DE SAÚDE (0–100) ] |  |
 |  | [ 👁 Ocultar / Revelar Tabela ]       |  | Endereço #0: bc1qcr8te4kr609...  |  |
 |  +---------------------------------------+  +----------------------------------+  |
 +-----------------------------------------------------------------------------------+

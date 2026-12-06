@@ -4,6 +4,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Unreleased]
 
+### Added
+- **Sprints 8–10 (Auditoria Matemática, Gráfico Radar & Relatório ELI5):** Módulo `wallet_metrics.py` com 6 métricas (Rényi $H_2$/Monobit, Runs/Autocorrelação, Dispersão BIP39, Margem de Bordas `secp256k1`, Densidade NAF/Hamming e Dispersão KS nos 100 primeiros endereços), gráfico radar hexagonal em `ui_radar.py`, banner de saúde com recomendações, tabela mnemônica em Markdown GFM, chaves públicas comprimidas (`Address.pubkey`), botões de copiar texto/tabela, pop-up ELI5 e relatório `entropy_report_<fp>.html`.
+- **Sprint 11 (Entropia Multimodal Air-Gapped):** Remoção de `ssid`/`nmcli` para abertura instantânea via leitura direta de `/sys` e `/proc` (`mac_address`, `firmware`, `processor`, `memory`, `cpu_temp`) e catálogo expandido (`multimodal_catalog.py`) com 31 categorias em 6 abas temáticas + presets.
+- **Sprint 12 & Pacote Completo Air-Gapped:** Rasterizador PNG stdlib (`_png_canvas.py`), mapa visual de dispersão BIP39 `64×32` (`seed_constellation_<fp>.png`), `bitcoin.pdf` embarcado (`SHA-256` validado), manual de punção em metal (`metal_punch_guide_<fp>.html`), playbook de recuperação (`recovery_playbook_<fp>.html`), `descriptor_<fp>.txt`, `seed_qr_<fp>.png`, `bip84_spec_summary.txt`, `CHECKSUMS.sha256` e modal de doações (**💛 Doar**) com Bitcoin On-Chain, Lightning e Liquid.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

@@ -13,12 +13,16 @@ from typing import Any
 
 from . import backup_check, crypto_engine, exporter, network_guard
 from .memory_sanitizer import SecretSession, clear_clipboard
+from .multimodal_catalog import MULTIMODAL_OPTIONS, MULTIMODAL_THEMES
+from .ui_radar import RadarChartCanvas
+from .wallet_metrics import ELI5_METRIC_DOCS, WalletMetrics
 
 BG_DARK = "#0f1419"
 BG_PANEL = "#161d24"
 FG_TEXT = "#e6edf3"
 FG_MUTED = "#8b949e"
 RED_BANNER = "#b91c1c"
+AMBER_BANNER = "#b45309"
 GREEN_BANNER = "#15803d"
 ACCENT = "#f7931a"
 MONO_FONT = ("DejaVu Sans Mono", 10)
@@ -31,112 +35,23 @@ SIMULATION_ASCII_WARNING = (
     "╚══════════════════════════════════════════════════════╝\n\n"
 )
 
-MULTIMODAL_OPTIONS: dict[str, tuple[str, ...]] = {
-    "animal": (
-        "Cachorro",
-        "Gato",
-        "Coruja",
-        "Lobo",
-        "Raposa",
-        "Falcão",
-        "Águia",
-        "Leão",
-        "Tigre",
-        "Urso",
-        "Golfinho",
-        "Baleia",
-        "Polvo",
-        "Tartaruga",
-        "Cavalo",
-        "Cervo",
-        "Pantera",
-        "Lince",
-        "Pinguim",
-        "Tucano",
-        "Arara",
-        "Camaleão",
-        "Elefante",
-        "Rinoceronte",
+DONATION_CHANNELS: tuple[tuple[str, str, str], ...] = (
+    (
+        "Bitcoin On-Chain",
+        "bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0",
+        "bitcoin:bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0",
     ),
-    "pais": (
-        "Brasil",
-        "Portugal",
-        "Argentina",
-        "Uruguai",
-        "Chile",
-        "México",
-        "Canadá",
-        "Estados Unidos",
-        "Japão",
-        "Coreia do Sul",
-        "Suíça",
-        "Noruega",
-        "Suécia",
-        "Finlândia",
-        "Islândia",
-        "Alemanha",
-        "França",
-        "Itália",
-        "Espanha",
-        "Irlanda",
-        "Reino Unido",
-        "Austrália",
-        "Nova Zelândia",
-        "Índia",
+    (
+        "Lightning (WoS)",
+        "joyousend53@walletofsatoshi.com",
+        "lightning:joyousend53@walletofsatoshi.com",
     ),
-    "musica": (
-        "Rock",
-        "Jazz",
-        "Blues",
-        "MPB",
-        "Samba",
-        "Bossa Nova",
-        "Clássica",
-        "Eletrônica",
-        "Lo-Fi",
-        "Synthwave",
-        "Metal",
-        "Punk",
-        "Reggae",
-        "Soul",
-        "Funk",
-        "Hip-Hop",
-        "Folk",
-        "Country",
-        "Indie",
-        "Sertanejo",
-        "Forró",
-        "Choro",
-        "Ópera",
-        "Ambient",
+    (
+        "Liquid Network",
+        "lq1qq07l4j0cp22zkfak0c3mhws0k52w8mm4csqk6j00rjutpveav20h9x0vlhmzvsynrr6ya3dg9fcg3y8kwkhnggguplp2wg4sw",
+        "liquidnetwork:lq1qq07l4j0cp22zkfak0c3mhws0k52w8mm4csqk6j00rjutpveav20h9x0vlhmzvsynrr6ya3dg9fcg3y8kwkhnggguplp2wg4sw",
     ),
-    "pintura": (
-        "Impressionismo",
-        "Expressionismo",
-        "Barroco",
-        "Rococó",
-        "Renascimento",
-        "Cubismo",
-        "Surrealismo",
-        "Realismo",
-        "Romantismo",
-        "Neoclassicismo",
-        "Art Nouveau",
-        "Art Déco",
-        "Pop Art",
-        "Minimalismo",
-        "Abstracionismo",
-        "Futurismo",
-        "Dadaísmo",
-        "Fauvismo",
-        "Pontilhismo",
-        "Simbolismo",
-        "Construtivismo",
-        "Gótico",
-        "Ukiyo-e",
-        "Street Art",
-    ),
-}
+)
 
 
 class VaultApp:
@@ -165,6 +80,7 @@ class VaultApp:
 
         self.session = SecretSession()
         self.current_wallet: crypto_engine.WalletInfo | None = None
+        self.current_metrics: WalletMetrics | None = None
         self.current_words: list[crypto_engine.WordIndex] = []
         self.current_passphrase_enabled = False
         self.current_passphrase_value = ""
@@ -178,7 +94,10 @@ class VaultApp:
         self.multimodal_entropy_bytes = bytearray()
         self._cached_host_signals: dict[str, str] = {
             "mac_address": "desconhecido",
-            "ssid": "offline/nenhum",
+            "firmware": "desconhecido",
+            "processor": "desconhecido",
+            "memory": "desconhecido",
+            "cpu_temp": "indisponível",
         }
         self._poll_in_flight = False
         self._closing = False
@@ -243,6 +162,15 @@ class VaultApp:
             font=MONO_FONT,
         )
         self.sim_chk.pack(side="right", padx=(8, 0))
+
+        tk.Button(
+            self.banner,
+            text="💛 Doar",
+            command=self._on_open_donations_popup,
+            bg=BG_DARK,
+            fg=ACCENT,
+            font=MONO_BOLD,
+        ).pack(side="right", padx=(6, 0))
 
         tk.Button(
             self.banner,
@@ -399,15 +327,26 @@ class VaultApp:
             left, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, state="disabled", width=54, height=15
         )
         self.seed_text.pack(fill="both", expand=True, pady=4)
+        seed_btn_bar = tk.Frame(left, bg=BG_PANEL)
+        seed_btn_bar.pack(fill="x")
         self.toggle_seed_btn = tk.Button(
-            left,
+            seed_btn_bar,
             text="👁 Ocultar / Revelar Tabela",
             command=self._toggle_seed_visibility,
             bg=BG_DARK,
             fg=FG_TEXT,
             font=MONO_FONT,
         )
-        self.toggle_seed_btn.pack(anchor="w")
+        self.toggle_seed_btn.pack(side="left", padx=(0, 6))
+        self.copy_seed_btn = tk.Button(
+            seed_btn_bar,
+            text="📋 Copiar Tabela",
+            command=self._on_copy_seed_table,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        )
+        self.copy_seed_btn.pack(side="left")
 
         right = tk.Frame(
             tab_wallet,
@@ -422,6 +361,20 @@ class VaultApp:
         tk.Label(
             right, text="ARTEFATOS (WATCH-ONLY & CHAVE)", bg=BG_PANEL, fg=ACCENT, font=MONO_BOLD
         ).pack(anchor="w", pady=(0, 4))
+
+        self.health_banner = tk.Frame(right, bg=BG_DARK, padx=8, pady=4)
+        self.health_banner.pack(fill="x", pady=(0, 6))
+        self.health_banner_label = tk.Label(
+            self.health_banner,
+            text="SAÚDE DA CARTEIRA: aguardando geração...",
+            bg=BG_DARK,
+            fg=FG_MUTED,
+            font=MONO_BOLD,
+            anchor="w",
+            justify="left",
+            wraplength=520,
+        )
+        self.health_banner_label.pack(fill="x")
 
         right_body = tk.Frame(right, bg=BG_PANEL)
         right_body.pack(fill="both", expand=True)
@@ -458,6 +411,15 @@ class VaultApp:
             font=MONO_FONT,
         )
         self.include_zprv_chk.pack(side="left")
+        self.copy_public_btn = tk.Button(
+            priv_bar,
+            text="📋 Copiar Texto",
+            command=self._on_copy_public_text,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        )
+        self.copy_public_btn.pack(side="right")
 
         qr_col = tk.Frame(right_body, bg=BG_PANEL)
         qr_col.pack(side="right", fill="y", padx=(4, 0))
@@ -483,6 +445,42 @@ class VaultApp:
             font=MONO_FONT,
         )
         self.copy_zpub_btn.pack(fill="x")
+
+        tk.Label(
+            qr_col,
+            text="Auditoria Matemática (6 Eixos)",
+            bg=BG_PANEL,
+            fg=FG_MUTED,
+            font=("DejaVu Sans Mono", 8, "bold"),
+        ).pack(pady=(8, 2))
+        self.radar_chart = RadarChartCanvas(
+            tk,
+            qr_col,
+            width=220,
+            height=190,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            muted=FG_MUTED,
+        )
+        self.radar_chart.pack()
+        self.explain_metrics_btn = tk.Button(
+            qr_col,
+            text="❓ Explicar Métricas (ELI5)",
+            command=self._on_open_metrics_popup,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        )
+        self.explain_metrics_btn.pack(fill="x", pady=(4, 0))
+        self.constellation_btn = tk.Button(
+            qr_col,
+            text="🗺 Mapa Dispersão BIP39",
+            command=self._on_open_constellation_popup,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        )
+        self.constellation_btn.pack(fill="x", pady=(4, 0))
 
         # Aba 2: Auditoria / Recuperação Inversa (BL-308)
         tab_recover = tk.Frame(notebook, bg=BG_DARK, padx=10, pady=10)
@@ -646,6 +644,16 @@ class VaultApp:
         )
         self.export_bundle_btn.pack(side="left", padx=4)
 
+        self.export_report_btn = tk.Button(
+            bar,
+            text="📊 Relatório Entropia",
+            command=self._on_export_entropy_report,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        )
+        self.export_report_btn.pack(side="left", padx=4)
+
         status_box = tk.Frame(bar, bg=BG_PANEL)
         status_box.pack(side="right")
         self.status_var = tk.StringVar(value="● Pronto")
@@ -755,13 +763,17 @@ class VaultApp:
 
         has_wallet = self.current_wallet is not None
         self.validate_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
+        self.copy_seed_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
+        self.copy_public_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
         self.copy_zpub_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
+        self.constellation_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
         self.export_qr_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
         self.toggle_zprv_btn.configure(state=tk.NORMAL if has_wallet else tk.DISABLED)
         export_state = tk.NORMAL if (has_wallet and self.backup_validated) else tk.DISABLED
         self.export_cold_btn.configure(state=export_state)
         self.export_json_btn.configure(state=export_state)
         self.export_bundle_btn.configure(state=export_state)
+        self.export_report_btn.configure(state=export_state)
 
         steps_done = [
             allowed,
@@ -827,9 +839,12 @@ class VaultApp:
         if self.seed_hidden:
             self._set_text(self.seed_text, "[Tabela oculta — clique em Revelar para visualizar]")
             return
-        lines = ["Pos | Palavra        | Cód.  | Binário 11-bits", "-" * 52]
+        lines = [
+            "| Pos | Palavra        | Cód. | Binário 11-bits |",
+            "| --- | -------------- | ---- | --------------- |",
+        ]
         for w in self.current_words:
-            lines.append(f"{w.position:02d}  | {w.word:<14} | {w.code_1b}  | {w.bits}")
+            lines.append(f"| {w.position:02d}  | {w.word:<14} | {w.code_1b} | {w.bits:<15} |")
         self._set_text(self.seed_text, "\n".join(lines))
 
     def _on_toggle_simulation(self) -> None:
@@ -840,7 +855,35 @@ class VaultApp:
     def _with_simulation_warning(self, text: str) -> str:
         return (SIMULATION_ASCII_WARNING + text) if self.sim_var.get() else text
 
+    def _update_health_banner(self) -> None:
+        m = self.current_metrics
+        self.radar_chart.set_metrics(m)
+        if m is None:
+            self.health_banner.configure(bg=BG_DARK)
+            self.health_banner_label.configure(
+                bg=BG_DARK,
+                fg=FG_MUTED,
+                text="SAÚDE DA CARTEIRA: aguardando geração...",
+            )
+            return
+
+        if m.status == "SAUDÁVEL":
+            bg, fg, icon = GREEN_BANNER, "#ffffff", "🟢"
+        elif m.status == "ATENÇÃO":
+            bg, fg, icon = AMBER_BANNER, "#ffffff", "🟡"
+        else:
+            bg, fg, icon = RED_BANNER, "#ffffff", "🔴"
+
+        rec_text = " ".join(m.recommendations)
+        self.health_banner.configure(bg=bg)
+        self.health_banner_label.configure(
+            bg=bg,
+            fg=fg,
+            text=f"{icon} NOTA DE SAÚDE: {m.overall_score:.1f}/100 ({m.status}) — {rec_text}",
+        )
+
     def _render_public_panel(self) -> None:
+        self._update_health_banner()
         if not self.current_wallet:
             self._set_text(self.public_text, "")
             self.qr_label.configure(
@@ -852,19 +895,36 @@ class VaultApp:
         zprv_display = "•••••••••••••••••••••••••••••••• (oculta)"
         if self.zprv_visible:
             zprv_display = self._current_account_zprv() or zprv_display
-        addrs = "\n".join(f"#{a.index}: {a.address}" for a in w.addresses)
+        addrs = "\n".join(f"#{a.index}: {a.address}\n     pubkey: {a.pubkey}" for a in w.addresses)
+        metrics_block = ""
+        if self.current_metrics is not None:
+            m = self.current_metrics
+            axes_lines = "\n".join(f"  - {desc}: {sc:.1f}/100" for _, desc, sc in m.detailed_axes)
+            addr_line = ""
+            if m.address_summary is not None:
+                s = m.address_summary
+                addr_line = (
+                    f"\n  Endereços ({s.evaluated_count} avaliados): "
+                    f"média {s.mean_naf_score:.1f}/100 | "
+                    f"{s.healthy_ratio_pct:.1f}% saudáveis"
+                )
+            metrics_block = (
+                f"\n\nNotas de Entropia & Curva ({m.overall_score:.1f}/100 · {m.status}):\n"
+                f"{axes_lines}{addr_line}"
+            )
         info = self._with_simulation_warning(
             f"Fingerprint: [{w.master_fingerprint}]\n"
             f"Path:        {w.derivation_path}\n"
             f"zpub:        {w.zpub}\n"
-            f"zprv:        {zprv_display}\n\n"
-            f"Endereços:\n{addrs}"
+            f"zprv:        {zprv_display}"
+            f"{metrics_block}\n\n"
+            f"Endereços & Chaves Públicas:\n{addrs}"
         )
         self._set_text(self.public_text, info)
         try:
             import base64
 
-            png_bytes = exporter.render_zpub_qr_png_bytes(w.zpub, size=220)
+            png_bytes = exporter.render_zpub_qr_png_bytes(w.zpub, size=180)
             self._qr_photo = self.tk.PhotoImage(data=base64.b64encode(png_bytes))
             self.qr_label.configure(
                 image=self._qr_photo, text="", width=0, height=0, padx=4, pady=4
@@ -874,15 +934,247 @@ class VaultApp:
                 image="", text="[QR indisponível]", width=0, height=0, padx=24, pady=24
             )
 
-    def _on_copy_zpub(self) -> None:
+    def _copy_to_clipboard(self, content: str, title: str, msg: str) -> None:
         from tkinter import messagebox
 
+        self.root.clipboard_clear()
+        self.root.clipboard_append(content)
+        self.root.update()
+        messagebox.showinfo(title, msg)
+
+    def _on_copy_zpub(self) -> None:
         if not self.current_wallet:
             return
-        self.root.clipboard_clear()
-        self.root.clipboard_append(self.current_wallet.zpub)
-        self.root.update()
-        messagebox.showinfo("Watch-Only", "zpub copiada para a área de transferência.")
+        self._copy_to_clipboard(
+            self.current_wallet.zpub, "Watch-Only", "zpub copiada para a área de transferência."
+        )
+
+    def _on_copy_seed_table(self) -> None:
+        from tkinter import messagebox
+
+        if not self.current_words:
+            return
+        if self.seed_hidden:
+            messagebox.showwarning(
+                "Tabela Oculta",
+                "Revele a tabela mnemônica antes de copiar para evitar cópia acidental.",
+            )
+            return
+        self._copy_to_clipboard(
+            self.seed_text.get("1.0", "end-1c"),
+            "Tabela Mnemônica",
+            "Tabela Markdown copiada para a área de transferência.",
+        )
+
+    def _on_copy_public_text(self) -> None:
+        if not self.current_wallet:
+            return
+        self._copy_to_clipboard(
+            self.public_text.get("1.0", "end-1c"),
+            "Artefatos",
+            "Texto dos artefatos copiado para a área de transferência.",
+        )
+
+    def _on_open_metrics_popup(self) -> None:
+        tk = self.tk
+        win = tk.Toplevel(self.root)
+        win.title("Explicação das Métricas (ELI5)")
+        win.configure(bg=BG_DARK)
+        win.geometry("680x560")
+        win.transient(self.root)
+        win.grab_set()
+
+        header = (
+            f"Nota Global: {self.current_metrics.overall_score:.1f}/100 "
+            f"({self.current_metrics.status})"
+            if self.current_metrics is not None
+            else "Nenhuma carteira gerada ainda — explicação de referência"
+        )
+        tk.Label(
+            win,
+            text=header,
+            bg=BG_PANEL,
+            fg=ACCENT,
+            font=MONO_BOLD,
+            padx=12,
+            pady=8,
+            anchor="w",
+        ).pack(fill="x", padx=10, pady=(10, 4))
+
+        tk.Label(
+            win,
+            text=(
+                "Faixas: 85–100 Saudável (não regenere por estética) | "
+                "70–84 Atenção | < 70 Anomalia"
+            ),
+            bg=BG_DARK,
+            fg=FG_MUTED,
+            font=("DejaVu Sans Mono", 9),
+            anchor="w",
+        ).pack(fill="x", padx=12, pady=(0, 6))
+
+        body = tk.Text(win, bg=BG_PANEL, fg=FG_TEXT, font=MONO_FONT, wrap="word", padx=10, pady=10)
+        body.pack(fill="both", expand=True, padx=10, pady=(0, 8))
+
+        scores_by_short = (
+            dict(self.current_metrics.axes) if self.current_metrics is not None else {}
+        )
+        lines: list[str] = []
+        for short, (title, eli5) in ELI5_METRIC_DOCS.items():
+            sc_str = f"{scores_by_short[short]:.1f}/100" if short in scores_by_short else "--/100"
+            lines.append(f"[{sc_str}] {title}\n  ELI5: {eli5}\n")
+        body.insert("1.0", "\n".join(lines))
+        body.configure(state="disabled")
+
+        tk.Button(
+            win,
+            text="Fechar",
+            command=win.destroy,
+            bg=ACCENT,
+            fg="#000000",
+            font=MONO_BOLD,
+            padx=16,
+            pady=4,
+        ).pack(pady=(0, 10))
+
+    def _on_open_constellation_popup(self) -> None:
+        import base64
+        from tkinter import filedialog, messagebox
+
+        if not (self.current_wallet and self.current_words):
+            return
+        tk = self.tk
+        wallet = self.current_wallet
+        words = list(self.current_words)
+        metrics = self.current_metrics
+
+        try:
+            png_bytes = exporter.render_seed_constellation_png_bytes(wallet, words, metrics=metrics)
+            photo = tk.PhotoImage(data=base64.b64encode(png_bytes))
+        except Exception as exc:
+            messagebox.showerror("Erro ao gerar mapa", str(exc))
+            return
+
+        win = tk.Toplevel(self.root)
+        win.title(f"Mapa de Dispersão BIP39 — [{wallet.master_fingerprint}]")
+        win.configure(bg=BG_DARK)
+        win.transient(self.root)
+        win.grab_set()
+        win._constellation_photo = photo  # mantém referência em memória
+
+        img_label = tk.Label(win, image=photo, bg=BG_DARK)
+        img_label.pack(padx=10, pady=(10, 6))
+
+        btn_bar = tk.Frame(win, bg=BG_DARK)
+        btn_bar.pack(fill="x", padx=10, pady=(0, 10))
+
+        def on_download() -> None:
+            dest = filedialog.asksaveasfilename(
+                initialdir=str(self.default_export_dir),
+                initialfile=f"seed_constellation_{wallet.master_fingerprint}.png",
+                defaultextension=".png",
+                filetypes=[("PNG", "*.png")],
+                title="Salvar Mapa de Dispersão BIP39 (Artefato COLD)",
+                parent=win,
+            )
+            if dest:
+                Path(dest).write_bytes(png_bytes)
+                messagebox.showinfo("Mapa Salvo", f"Salvo em:\n{dest}", parent=win)
+
+        tk.Button(
+            btn_bar,
+            text="💾 Baixar PNG",
+            command=on_download,
+            bg=ACCENT,
+            fg="#000000",
+            font=MONO_BOLD,
+            padx=14,
+            pady=4,
+        ).pack(side="left")
+        tk.Button(
+            btn_bar,
+            text="Fechar",
+            command=win.destroy,
+            bg=BG_PANEL,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+            padx=14,
+            pady=4,
+        ).pack(side="right")
+
+    def _on_open_donations_popup(self) -> None:
+        import base64
+        from tkinter import ttk
+
+        tk = self.tk
+        win = tk.Toplevel(self.root)
+        win.title("Apoiar o Projeto — Doações")
+        win.configure(bg=BG_DARK)
+        win.geometry("540x430")
+        win.transient(self.root)
+        win.grab_set()
+        win._donation_photos = []
+
+        tk.Label(
+            win,
+            text="💛 Apoie o desenvolvimento do BIP84 Offline Vault",
+            bg=BG_PANEL,
+            fg=ACCENT,
+            font=MONO_BOLD,
+            padx=12,
+            pady=10,
+            anchor="w",
+        ).pack(fill="x", padx=10, pady=(10, 6))
+
+        nb = ttk.Notebook(win)
+        nb.pack(fill="both", expand=True, padx=10, pady=(0, 8))
+
+        for label, addr, qr_uri in DONATION_CHANNELS:
+            tab = tk.Frame(nb, bg=BG_PANEL, padx=12, pady=12)
+            nb.add(tab, text=label)
+
+            try:
+                png_bytes = exporter.render_zpub_qr_png_bytes(qr_uri, size=180)
+                photo = tk.PhotoImage(data=base64.b64encode(png_bytes))
+                win._donation_photos.append(photo)
+                tk.Label(tab, image=photo, bg=BG_DARK, padx=4, pady=4).pack(pady=(0, 8))
+            except Exception:
+                tk.Label(
+                    tab,
+                    text="[QR Code disponível com qrcode/Pillow]",
+                    bg=BG_DARK,
+                    fg=FG_MUTED,
+                    font=MONO_FONT,
+                    padx=12,
+                    pady=12,
+                ).pack(pady=(0, 8))
+
+            addr_box = tk.Text(tab, bg=BG_DARK, fg=FG_TEXT, font=MONO_FONT, height=3, wrap="char")
+            addr_box.insert("1.0", addr)
+            addr_box.configure(state="disabled")
+            addr_box.pack(fill="x", pady=(0, 8))
+
+            tk.Button(
+                tab,
+                text=f"📋 Copiar {label}",
+                command=lambda a=addr, lbl=label: self._copy_to_clipboard(
+                    a, "Doação", f"Endereço {lbl} copiado para a área de transferência."
+                ),
+                bg=ACCENT,
+                fg="#000000",
+                font=MONO_BOLD,
+            ).pack()
+
+        tk.Button(
+            win,
+            text="Fechar",
+            command=win.destroy,
+            bg=BG_PANEL,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+            padx=16,
+            pady=4,
+        ).pack(pady=(0, 10))
 
     def _on_export_qr_png(self) -> None:
         from tkinter import filedialog, messagebox
@@ -946,18 +1238,23 @@ class VaultApp:
             extra_bytes = extra_raw.encode("utf-8") if extra_raw else None
         word_count = self.word_count_var.get()
 
-        def work() -> tuple[str, crypto_engine.WalletInfo, list[crypto_engine.WordIndex]]:
+        def work() -> tuple[
+            str, crypto_engine.WalletInfo, WalletMetrics, list[crypto_engine.WordIndex]
+        ]:
             mnemonic = crypto_engine.generate_mnemonic(word_count, extra_entropy=extra_bytes)
-            wallet = crypto_engine.derive_bip84(mnemonic, passphrase=passphrase)
+            wallet, metrics = crypto_engine.derive_bip84_with_metrics(
+                mnemonic, passphrase=passphrase
+            )
             words = crypto_engine.word_indices(mnemonic)
-            return mnemonic, wallet, words
+            return mnemonic, wallet, metrics, words
 
         def done(
-            res: tuple[str, crypto_engine.WalletInfo, list[crypto_engine.WordIndex]],
+            res: tuple[str, crypto_engine.WalletInfo, WalletMetrics, list[crypto_engine.WordIndex]],
         ) -> None:
-            mnemonic, wallet, words = res
+            mnemonic, wallet, metrics, words = res
             self.session.load(mnemonic, passphrase)
             self.current_wallet = wallet
+            self.current_metrics = metrics
             self.current_words = words
             self.current_passphrase_enabled = pass_enabled
             self.current_passphrase_value = passphrase
@@ -968,6 +1265,12 @@ class VaultApp:
             self._render_seed_table()
             self._render_public_panel()
             self._refresh_controls()
+            if metrics.status == "ANOMALIA":
+                messagebox.showwarning(
+                    "Alerta de Saúde da Carteira",
+                    f"Nota: {metrics.overall_score:.1f}/100 ({metrics.status})\n\n"
+                    + "\n".join(f"- {r}" for r in metrics.recommendations),
+                )
 
         self._run_async(
             "Gerando carteira BIP84...",
@@ -1109,6 +1412,20 @@ class VaultApp:
         path = exporter.render_wordlist_a4(outdir)
         messagebox.showinfo("Wordlist A4", f"Salvo em:\n{path}")
 
+    def _on_export_entropy_report(self) -> None:
+        from tkinter import messagebox
+
+        if not (self.current_wallet and self.current_metrics and self.backup_validated):
+            return
+        outdir = self._choose_export_dir("Salvar Relatório de Entropia (HTML)")
+        if outdir is None:
+            return
+        wallet = self.current_wallet
+        metrics = self.current_metrics
+        path = exporter.export_entropy_report(wallet, metrics, outdir)
+        self.has_exported = True
+        messagebox.showinfo("Relatório de Entropia", f"Salvo em:\n{path}")
+
     def _on_export_bundle(self) -> None:
         from tkinter import messagebox, simpledialog
 
@@ -1128,6 +1445,7 @@ class VaultApp:
             return
         zprv = self._current_account_zprv() if self.include_zprv_var.get() else None
         wallet = self.current_wallet
+        metrics = self.current_metrics
         words = list(self.current_words)
         pass_enabled = self.current_passphrase_enabled
 
@@ -1139,6 +1457,7 @@ class VaultApp:
                 outdir,
                 bundle_password=pwd or None,
                 account_zprv=zprv,
+                metrics=metrics,
             )
 
         def done(path: Path) -> None:
@@ -1266,21 +1585,46 @@ class VaultApp:
 
     def _on_recover_audit(self) -> None:
         raw = self.recover_codes_entry.get().replace(",", " ").split()
-        try:
+        passphrase = self.recover_pass_entry.get()
+
+        def work() -> tuple[crypto_engine.WalletInfo, WalletMetrics]:
             mnemonic = crypto_engine.mnemonic_from_indices(raw)
-            wallet = crypto_engine.derive_bip84(mnemonic, passphrase=self.recover_pass_entry.get())
+            return crypto_engine.derive_bip84_with_metrics(mnemonic, passphrase=passphrase)
+
+        def done(res: tuple[crypto_engine.WalletInfo, WalletMetrics]) -> None:
+            wallet, metrics = res
             addrs = "\n".join(f"  #{a.index} {a.path} -> {a.address}" for a in wallet.addresses)
+            axes_str = " | ".join(f"{lbl}: {sc:.1f}" for lbl, sc in metrics.axes)
+            recs_str = "\n".join(f"  - {r}" for r in metrics.recommendations)
+            addr_stats = ""
+            if metrics.address_summary is not None:
+                s = metrics.address_summary
+                addr_stats = (
+                    f"Endereços avaliados ({s.evaluated_count}): "
+                    f"média {s.mean_naf_score:.1f}/100, "
+                    f"mín/máx {s.min_naf_score:.1f}/{s.max_naf_score:.1f}, "
+                    f"{s.healthy_ratio_pct:.1f}% saudáveis\n"
+                )
             self._set_text(
                 self.recover_output,
                 self._with_simulation_warning(
+                    f"Saúde: {metrics.overall_score:.1f}/100 ({metrics.status})\n"
+                    f"Métricas: {axes_str}\n"
+                    f"{addr_stats}"
+                    f"Recomendações:\n{recs_str}\n\n"
                     f"Fingerprint: [{wallet.master_fingerprint}]\n"
                     f"zpub: {wallet.zpub}\n"
                     f"Descriptor: {wallet.output_descriptor}\n"
                     f"Endereços:\n{addrs}"
                 ),
             )
-        except Exception as exc:
-            self._set_text(self.recover_output, f"Erro na recuperação: {exc}")
+
+        self._run_async(
+            "Reconstruindo e auditando (100 endereços)...",
+            work,
+            done,
+            lambda exc: self._set_text(self.recover_output, f"Erro na recuperação: {exc}"),
+        )
 
     def _on_wipe_and_reconnect(self) -> None:
         from tkinter import messagebox
@@ -1294,6 +1638,7 @@ class VaultApp:
         self.net_state = network_guard.go_online(self.session)
         clear_clipboard(self.root)
         self.current_wallet = None
+        self.current_metrics = None
         self.current_words = []
         self.current_passphrase_value = ""
         self.current_passphrase_enabled = False
@@ -1363,20 +1708,20 @@ class VaultApp:
 
         tk = self.tk
         live = network_guard.collect_local_entropy_signals()
-        if live["ssid"] != "offline/nenhum":
-            self._cached_host_signals["ssid"] = live["ssid"]
-        if live["mac_address"] != "desconhecido":
-            self._cached_host_signals["mac_address"] = live["mac_address"]
+        self._cached_host_signals.update(live)
 
         modal = tk.Toplevel(self.root)
-        modal.title("Entropia Híbrida Multimodal (BL-501)")
-        modal.configure(bg=BG_PANEL, padx=16, pady=14)
+        modal.title("Entropia Híbrida Multimodal Air-Gapped (BL-1102)")
+        modal.configure(bg=BG_PANEL, padx=16, pady=12)
         modal.transient(self.root)
         modal.grab_set()
 
         tk.Label(
             modal,
-            text="Combine sinais locais e escolhas pessoais (misturados via SHA-256 ao CSPRNG):",
+            text=(
+                "Combine telemetria de hardware air-gapped e 31 categorias em 6 temas "
+                "(misturados via SHA-256 ao CSPRNG):"
+            ),
             bg=BG_PANEL,
             fg=FG_TEXT,
             font=MONO_BOLD,
@@ -1385,53 +1730,67 @@ class VaultApp:
         def now_str() -> str:
             return f"{datetime.now().isoformat(timespec='microseconds')}|{time.time_ns()}"
 
+        cols = tk.Frame(modal, bg=BG_PANEL)
+        cols.pack(fill="both", expand=True)
+        left_col = tk.Frame(cols, bg=BG_PANEL)
+        left_col.pack(side="left", fill="both", expand=False, padx=(0, 12))
+        right_col = tk.Frame(cols, bg=BG_PANEL)
+        right_col.pack(side="right", fill="both", expand=True)
+
+        tk.Label(
+            left_col, text="TELEMETRIA DE HARDWARE & TEMPO", bg=BG_PANEL, fg=ACCENT, font=MONO_BOLD
+        ).pack(anchor="w", pady=(0, 4))
+        tk.Label(
+            right_col, text="TEMAS & CATEGORIAS (31)", bg=BG_PANEL, fg=ACCENT, font=MONO_BOLD
+        ).pack(anchor="w", pady=(0, 4))
+
         fields: dict[str, Any] = {}
-        specs = [
+        hw_specs = [
             ("mac_address", "MAC-Address:", self._cached_host_signals.get("mac_address", "")),
-            ("ssid", "SSID conectado:", self._cached_host_signals.get("ssid", "")),
+            ("firmware", "Firmware / BIOS:", self._cached_host_signals.get("firmware", "")),
+            ("processor", "Processador:", self._cached_host_signals.get("processor", "")),
+            ("memory", "Memória RAM:", self._cached_host_signals.get("memory", "")),
+            ("cpu_temp", "Temp. CPU:", self._cached_host_signals.get("cpu_temp", "")),
             ("tempo_atual", "TempoAtual (ns):", now_str()),
-            ("animal", "Animal de estimação (tipo):", ""),
-            ("pais", "País:", ""),
-            ("musica", "Estilo de música:", ""),
-            ("pintura", "Estilo de pintura:", ""),
             ("random_salt", "Sal aleatório (CSPRNG):", secrets.token_hex(8)),
         ]
-        for key, label, initial in specs:
-            row = tk.Frame(modal, bg=BG_PANEL)
-            row.pack(fill="x", pady=3)
-            tk.Label(
-                row, text=label, width=28, anchor="w", bg=BG_PANEL, fg=FG_MUTED, font=MONO_FONT
-            ).pack(side="left")
-            if key in MULTIMODAL_OPTIONS:
-                widget: Any = ttk.Combobox(
-                    row,
-                    values=list(MULTIMODAL_OPTIONS[key]),
-                    state="normal",
-                    font=MONO_FONT,
-                    width=40,
-                )
-            else:
-                widget = tk.Entry(
-                    row, bg=BG_DARK, fg=FG_TEXT, insertbackground=FG_TEXT, font=MONO_FONT, width=42
-                )
-            widget.insert(0, initial)
-            widget.pack(side="left", fill="x", expand=True)
-            if key == "ssid":
-                tk.Button(
-                    row,
-                    text="📡 Último SSID",
-                    command=lambda: (
-                        fields["ssid"].delete(0, tk.END),
-                        fields["ssid"].insert(
-                            0, network_guard.collect_local_entropy_signals()["ssid"]
-                        ),
-                        refresh_preview(),
-                    ),
-                    bg=BG_DARK,
-                    fg=FG_TEXT,
-                    font=MONO_FONT,
-                ).pack(side="left", padx=(6, 0))
-            fields[key] = widget
+
+        def add_field_rows(parent: Any, specs_list: list[tuple[str, str, str]]) -> None:
+            for key, label, initial in specs_list:
+                row = tk.Frame(parent, bg=BG_PANEL)
+                row.pack(fill="x", pady=3)
+                tk.Label(
+                    row, text=label, width=22, anchor="w", bg=BG_PANEL, fg=FG_MUTED, font=MONO_FONT
+                ).pack(side="left")
+                if key in MULTIMODAL_OPTIONS:
+                    widget: Any = ttk.Combobox(
+                        row,
+                        values=list(MULTIMODAL_OPTIONS[key]),
+                        state="normal",
+                        font=MONO_FONT,
+                        width=28,
+                    )
+                else:
+                    widget = tk.Entry(
+                        row,
+                        bg=BG_DARK,
+                        fg=FG_TEXT,
+                        insertbackground=FG_TEXT,
+                        font=MONO_FONT,
+                        width=30,
+                    )
+                widget.insert(0, initial)
+                widget.pack(side="left", fill="x", expand=True)
+                fields[key] = widget
+
+        add_field_rows(left_col, hw_specs)
+
+        theme_nb = ttk.Notebook(right_col)
+        theme_nb.pack(fill="both", expand=True)
+        for theme_name, cat_items in MULTIMODAL_THEMES:
+            tab = tk.Frame(theme_nb, bg=BG_PANEL, padx=8, pady=8)
+            theme_nb.add(tab, text=theme_name)
+            add_field_rows(tab, [(k, lbl, "") for k, lbl in cat_items])
 
         preview_var = tk.StringVar(value="")
         tk.Label(modal, textvariable=preview_var, bg=BG_PANEL, fg=ACCENT, font=MONO_FONT).pack(
@@ -1444,14 +1803,23 @@ class VaultApp:
             preview_var.set(f"SHA-256 Preview: {hex_digest[:32]}...")
             return digest
 
-        def on_random_select() -> None:
-            for k, pool in MULTIMODAL_OPTIONS.items():
-                fields[k].set(secrets.choice(pool))
+        def refresh_hardware() -> None:
+            fresh = network_guard.collect_local_entropy_signals()
+            self._cached_host_signals.update(fresh)
+            for hw_key in ("mac_address", "firmware", "processor", "memory", "cpu_temp"):
+                fields[hw_key].delete(0, tk.END)
+                fields[hw_key].insert(0, fresh[hw_key])
             fields["tempo_atual"].delete(0, tk.END)
             fields["tempo_atual"].insert(0, now_str())
+            refresh_preview()
+
+        def apply_preset(keys: tuple[str, ...] | None) -> None:
+            target_keys = keys if keys is not None else tuple(MULTIMODAL_OPTIONS.keys())
+            for k in target_keys:
+                fields[k].set(secrets.choice(MULTIMODAL_OPTIONS[k]))
             fields["random_salt"].delete(0, tk.END)
             fields["random_salt"].insert(0, secrets.token_hex(8))
-            refresh_preview()
+            refresh_hardware()
 
         def on_apply() -> None:
             try:
@@ -1468,20 +1836,45 @@ class VaultApp:
         btn_row.pack(fill="x", pady=(6, 0))
         tk.Button(
             btn_row,
-            text="🎲 Random Select",
-            command=on_random_select,
+            text="🎲 Random Select (31)",
+            command=lambda: apply_preset(None),
             bg=BG_DARK,
             fg=FG_TEXT,
             font=MONO_FONT,
         ).pack(side="left", padx=(0, 6))
         tk.Button(
             btn_row,
-            text="⏱ Atualizar Tempo",
-            command=lambda: (
-                fields["tempo_atual"].delete(0, tk.END),
-                fields["tempo_atual"].insert(0, now_str()),
-                refresh_preview(),
+            text="🧬 Bio & Ciência",
+            command=lambda: apply_preset(
+                ("organelas", "histologia", "aminoacidos", "medicamentos", "materia", "estacoes")
             ),
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        ).pack(side="left", padx=(0, 6))
+        tk.Button(
+            btn_row,
+            text="🏛 História & Ficção",
+            command=lambda: apply_preset(
+                (
+                    "historia",
+                    "papas",
+                    "presidentes_eua",
+                    "dinastias_china",
+                    "faraos",
+                    "biblia",
+                    "lotr",
+                    "duna",
+                )
+            ),
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_FONT,
+        ).pack(side="left", padx=(0, 6))
+        tk.Button(
+            btn_row,
+            text="🔄 Atualizar Hardware",
+            command=refresh_hardware,
             bg=BG_DARK,
             fg=FG_TEXT,
             font=MONO_FONT,

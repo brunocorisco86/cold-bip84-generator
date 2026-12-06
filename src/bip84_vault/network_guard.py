@@ -7,6 +7,8 @@ Usa somente leitura de ``/sys/class/net`` e chamadas a ``nmcli``/``rfkill``
 
 from __future__ import annotations
 
+import os
+import platform
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -47,42 +49,84 @@ class NetworkState:
     radios_blocked: bool = False
 
 
-def collect_local_entropy_signals(sys_net_path: Path = Path("/sys/class/net")) -> dict[str, str]:
-    """Coleta MAC-Address físico e SSID conectado (sem abrir sockets)."""
+def _read_text_safe(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="ignore").strip()
+    except OSError:
+        return ""
+
+
+def _read_firmware_info(dmi_path: Path) -> str:
+    parts = [
+        _read_text_safe(dmi_path / name) for name in ("product_name", "bios_version", "bios_date")
+    ]
+    clean = [p for p in parts if p]
+    return " | ".join(clean) if clean else f"kernel-{platform.release()}"
+
+
+def _read_processor_info(proc_path: Path) -> str:
+    cpuinfo = _read_text_safe(proc_path / "cpuinfo")
+    model = ""
+    for line in cpuinfo.splitlines():
+        if line.startswith(("model name", "Hardware")):
+            model = line.split(":", 1)[1].strip()
+            break
+    cores = os.cpu_count() or 1
+    return f"{model or platform.machine()} ({cores} cores)"
+
+
+def _read_memory_info(proc_path: Path) -> str:
+    meminfo = _read_text_safe(proc_path / "meminfo")
+    vals: dict[str, int] = {}
+    for line in meminfo.splitlines():
+        if line.startswith(("MemTotal:", "MemAvailable:")):
+            key, rest = line.split(":", 1)
+            num_str = rest.strip().split()[0]
+            if num_str.isdigit():
+                vals[key] = int(num_str) // 1024
+    if "MemTotal" in vals:
+        avail = vals.get("MemAvailable", 0)
+        return f"{vals['MemTotal']} MB total / {avail} MB livre"
+    return "desconhecido"
+
+
+def _read_cpu_temp(thermal_path: Path) -> str:
+    temps: list[str] = []
+    if thermal_path.is_dir():
+        for zone in sorted(thermal_path.glob("thermal_zone*"), key=lambda p: p.name):
+            raw = _read_text_safe(zone / "temp")
+            if raw.lstrip("-").isdigit():
+                c_val = int(raw) / 1000.0
+                if 0.0 < c_val < 130.0:
+                    z_type = _read_text_safe(zone / "type") or zone.name
+                    temps.append(f"{z_type}={c_val:.1f}C")
+                    if len(temps) >= 2:
+                        break
+    return ", ".join(temps) or "indisponível"
+
+
+def collect_local_entropy_signals(
+    sys_net_path: Path = Path("/sys/class/net"),
+    dmi_path: Path = Path("/sys/class/dmi/id"),
+    proc_path: Path = Path("/proc"),
+    thermal_path: Path = Path("/sys/class/thermal"),
+) -> dict[str, str]:
+    """Coleta telemetria local de hardware air-gapped (< 2 ms, zero subprocessos)."""
     macs: list[str] = []
     if sys_net_path.is_dir():
         for iface in sorted(sys_net_path.iterdir(), key=lambda p: p.name):
             if iface.name == "lo" or iface.name.startswith(_VIRTUAL_IFACE_PREFIXES):
                 continue
-            addr_file = iface / "address"
-            if addr_file.is_file():
-                mac = addr_file.read_text(encoding="utf-8", errors="ignore").strip()
-                if mac and mac != "00:00:00:00:00:00":
-                    macs.append(f"{iface.name}={mac}")
-
-    ssid = ""
-    res = _run_cmd(["nmcli", "-t", "-f", "ACTIVE,SSID", "dev", "wifi"])
-    if res is not None and res.returncode == 0:
-        for line in res.stdout.splitlines():
-            if line.startswith("yes:"):
-                ssid = line.split(":", 1)[1].strip()
-                break
-
-    if not ssid:
-        hist = _run_cmd(["nmcli", "-t", "-f", "TIMESTAMP,TYPE,NAME", "connection", "show"])
-        if hist is not None and hist.returncode == 0:
-            best_ts = -1
-            for line in hist.stdout.splitlines():
-                parts = line.split(":", 2)
-                if len(parts) == 3 and "wireless" in parts[1]:
-                    ts = int(parts[0]) if parts[0].isdigit() else 0
-                    if ts >= best_ts and parts[2].strip():
-                        best_ts = ts
-                        ssid = parts[2].strip()
+            mac = _read_text_safe(iface / "address")
+            if mac and mac != "00:00:00:00:00:00":
+                macs.append(f"{iface.name}={mac}")
 
     return {
         "mac_address": ", ".join(macs) or "desconhecido",
-        "ssid": ssid or "offline/nenhum",
+        "firmware": _read_firmware_info(dmi_path),
+        "processor": _read_processor_info(proc_path),
+        "memory": _read_memory_info(proc_path),
+        "cpu_temp": _read_cpu_temp(thermal_path),
     }
 
 

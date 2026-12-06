@@ -96,4 +96,8 @@ Itens: BL-401 … BL-409 (BL-409 = spike Rust opcional).
 - [ ] Tag `v0.1.0` assinada
 
 ## 🔭 Pós-MVP (backlog futuro)
-BIP86 Taproot (`bc1p`) · Entropia por dados D6 com UI dedicada · SeedQR/CompactSeedQR · Multisig (descriptors `wsh(sortedmulti)`) · Tradução EN · Build reproduzível bit-a-bit.
+- **Sprint 5 (✅):** Entropia Híbrida Expandida (`BL-501`, `BL-502`).
+- **Sprint 6 (✅):** Melhoria de UX/UI & Remodelação Visual (`BL-601`, `BL-602`).
+- **Sprint 7 (☐):** Publicação no Flathub (`BL-701`, `BL-702`).
+- **Sprint 8 (✅):** Auditoria Matemática (6 Métricas Criptológicas & `secp256k1`), Gráfico Radar abaixo do QR Code da `zpub`, Banner de Saúde & Recomendações e Tabela Mnemônica Markdown (`BL-801` … `BL-807`).
+- **Horizonte futuro:** BIP86 Taproot (`bc1p`) · SeedQR/CompactSeedQR · Multisig (`wsh(sortedmulti)`) · Tradução EN · Build reproduzível bit-a-bit.

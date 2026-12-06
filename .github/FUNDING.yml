@@ -1,8 +1,5 @@
 # .github/FUNDING.yml — habilita o botão "Sponsor" no GitHub.
-# Preencher somente antes de publicar o repositório remoto.
-# NUNCA use um endereço bc1q estático aqui (ver docs/FUNDING_AND_DONATIONS.md).
-#
-# github: [seu-usuario-github]
-# custom:
-#   - "bitcoin:sp1q..."              # Silent Payment (BIP352) ou link BTCPay Server
-#   - "lightning:seuuser@getalby.com"
+github: [brunocorisco86]
+custom:
+  - "bitcoin:bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0"
+  - "lightning:joyousend53@walletofsatoshi.com"

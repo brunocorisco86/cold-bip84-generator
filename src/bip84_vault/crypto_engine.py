@@ -15,6 +15,8 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bip84_vault.wallet_metrics import WalletMetrics, evaluate_wallet_metrics
+
 #: SHA-256 oficial da wordlist inglesa BIP39 (2048 palavras separadas por "\n").
 WORDLIST_SHA256 = "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda"
 WORDLIST_SIZE = 2048
@@ -57,6 +59,7 @@ class Address:
     index: int
     path: str
     address: str
+    pubkey: str = ""
 
 
 @dataclass(frozen=True)
@@ -111,19 +114,19 @@ def entropy_to_mnemonic(entropy: bytes) -> str:
     return " ".join(selected)
 
 
-def validate_mnemonic(mnemonic: str) -> bool:
-    """Valida se o mnemônico possui 12 ou 24 palavras oficiais e checksum BIP39 íntegro."""
+def _decode_mnemonic_entropy_and_indices(mnemonic: str) -> tuple[bytes, list[int]]:
+    """Decodifica um mnemônico BIP39 validando wordlist e checksum."""
     norm = unicodedata.normalize("NFKD", mnemonic).strip()
     tokens = norm.split()
     if len(tokens) not in VALID_WORD_COUNTS:
-        return False
+        raise ValueError(f"Contagem de palavras inválida: {len(tokens)}")
 
     words = load_wordlist()
     word_to_idx = {w: idx for idx, w in enumerate(words)}
     try:
         indices = [word_to_idx[w] for w in tokens]
-    except KeyError:
-        return False
+    except KeyError as exc:
+        raise ValueError(f"Palavra fora da wordlist BIP39: {exc}") from exc
 
     bitstream = "".join(f"{idx:011b}" for idx in indices)
     checksum_len = len(tokens) // 3
@@ -132,7 +135,24 @@ def validate_mnemonic(mnemonic: str) -> bool:
 
     entropy = int(ent_bits, 2).to_bytes(len(ent_bits) // 8, "big")
     expected_cs = f"{hashlib.sha256(entropy).digest()[0]:08b}"[:checksum_len]
-    return cs_bits == expected_cs
+    if cs_bits != expected_cs:
+        raise ValueError("Checksum BIP39 inválido.")
+    return entropy, indices
+
+
+def mnemonic_to_entropy(mnemonic: str) -> bytes:
+    """Extrai o buffer de entropia bruta (16 ou 32 bytes) de um mnemônico BIP39 válido."""
+    entropy, _ = _decode_mnemonic_entropy_and_indices(mnemonic)
+    return entropy
+
+
+def validate_mnemonic(mnemonic: str) -> bool:
+    """Valida se o mnemônico possui 12 ou 24 palavras oficiais e checksum BIP39 íntegro."""
+    try:
+        _decode_mnemonic_entropy_and_indices(mnemonic)
+        return True
+    except ValueError:
+        return False
 
 
 def check_entropy_health(entropy: bytes) -> None:
@@ -441,33 +461,44 @@ def derive_account_zprv(mnemonic: str, passphrase: str = "") -> str:
     )
 
 
-def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 10) -> WalletInfo:
-    """Deriva fingerprint, zpub, descriptor e endereços ``m/84'/0'/0'/0/i`` (BL-103/BL-104)."""
+def _derive_bip84_with_internals(
+    mnemonic: str,
+    passphrase: str = "",
+    n_addresses: int = 10,
+    n_metric_addresses: int | None = None,
+) -> tuple[WalletInfo, int, int, bytes, list[int]]:
     if n_addresses < 1:
         raise ValueError("n_addresses deve ser >= 1.")
 
+    total_derived = max(n_addresses, n_metric_addresses or n_addresses)
     master_fp, parent_fp, k, c = _derive_bip84_account(mnemonic, passphrase)
 
-    account_pub = _serialize_pubkey(_point_mul(k))
+    account_pt = _point_mul(k)
+    account_pub = _serialize_pubkey(account_pt)
     zpub = _serialize_ext_pubkey(_ZPUB_VERSION, 3, parent_fp, 0 | _HARDENED, c, account_pub)
     xpub = _serialize_ext_pubkey(_XPUB_VERSION, 3, parent_fp, 0 | _HARDENED, c, account_pub)
 
     # Branch externo (recebimento): m/84'/0'/0'/0/i
     k_ext, c_ext = _ckd_priv(k, c, 0)
     addresses: list[Address] = []
-    for idx in range(n_addresses):
+    derived_x_coords: list[int] = []
+    for idx in range(total_derived):
         k_addr, _ = _ckd_priv(k_ext, c_ext, idx)
-        pub_addr = _serialize_pubkey(_point_mul(k_addr))
-        addresses.append(
-            Address(
-                index=idx,
-                path=f"m/84'/0'/0'/0/{idx}",
-                address=_encode_p2wpkh_address(pub_addr),
+        addr_pt = _point_mul(k_addr)
+        derived_x_coords.append(addr_pt[0])
+        if idx < n_addresses:
+            pub_addr = _serialize_pubkey(addr_pt)
+            addresses.append(
+                Address(
+                    index=idx,
+                    path=f"m/84'/0'/0'/0/{idx}",
+                    address=_encode_p2wpkh_address(pub_addr),
+                    pubkey=pub_addr.hex(),
+                )
             )
-        )
 
     descriptor = f"wpkh([{master_fp}/84'/0'/0']{xpub}/0/*)"
-    return WalletInfo(
+    wallet = WalletInfo(
         master_fingerprint=master_fp,
         derivation_path="m/84'/0'/0'",
         zpub=zpub,
@@ -475,6 +506,42 @@ def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 10) -> 
         output_descriptor=descriptor,
         addresses=addresses,
     )
+    return wallet, k, account_pt[0], c, derived_x_coords
+
+
+def derive_bip84(mnemonic: str, passphrase: str = "", n_addresses: int = 10) -> WalletInfo:
+    """Deriva fingerprint, zpub, descriptor e endereços ``m/84'/0'/0'/0/i`` (BL-103/BL-104)."""
+    wallet, _, _, _, _ = _derive_bip84_with_internals(mnemonic, passphrase, n_addresses)
+    return wallet
+
+
+def derive_bip84_with_metrics(
+    mnemonic: str,
+    passphrase: str = "",
+    n_addresses: int = 10,
+    n_metric_addresses: int = 100,
+) -> tuple[WalletInfo, WalletMetrics]:
+    """Deriva ``WalletInfo`` e calcula as 6 métricas matemáticas (100 endereços por padrão)."""
+    entropy, indices_0b = _decode_mnemonic_entropy_and_indices(mnemonic)
+    wallet, k, account_x, chain_code, derived_x_coords = _derive_bip84_with_internals(
+        mnemonic,
+        passphrase,
+        n_addresses,
+        n_metric_addresses=n_metric_addresses,
+    )
+    sample_addrs = [(a.index, a.path, a.address) for a in wallet.addresses]
+    metrics = evaluate_wallet_metrics(
+        entropy=entropy,
+        indices_0b=indices_0b,
+        account_scalar_k=k,
+        account_pubkey_x=account_x,
+        chain_code=chain_code,
+        derived_pubkey_x_coords=derived_x_coords,
+        secp256k1_n=_SECP256K1_N,
+        secp256k1_p=_SECP256K1_P,
+        sample_addresses=sample_addrs,
+    )
+    return wallet, metrics
 
 
 _DEMO_MNEMONIC = "abandon " * 11 + "about"

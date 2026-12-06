@@ -250,3 +250,108 @@
 - **P1** · 1d · `release-engineer`
 - Preparar `flathub.json`, testar build reprodutível offline com fontes/wheels vendoreadas por SHA-256 e abrir PR oficial no Flathub após `v0.2.0`.
 - **Status:** ☐ todo
+
+---
+
+## Sprint 8 — Auditoria Matemática & Gráfico Radar (`v0.3.0`)
+
+### BL-801 — Motor de métricas de Entropia & BIP39 (`wallet_metrics.py`: $M_1$–$M_3$)
+- **P1** · 1d · `cryptologist` + `crypto-engineer`
+- Implementar `M1` (Entropia de Colisão Rényi $H_2$ em nibbles + Monobit), `M2` (Runs NIST + Autocorrelação multilag) e `M3` (Dispersão circular de índices `0001–2048` calibrada por Dirichlet + anti-progressão aritmética) 100% em Python stdlib (`math`).
+- **Status:** ✅ done
+
+### BL-802 — Métricas de Curva Elíptica `secp256k1` ($M_4$–$M_6$: Bordas, NAF, KS)
+- **P1** · 1d · `ecc-mathematician` + `crypto-engineer`
+- Implementar `M4` (Margem algébrica de bordas degeneradas do escalar $k$ em RAM efêmera), `M5` (Densidade NAF & Hamming de $x(P_{\text{acct}})$ com platô $\pm 3\sigma$) e `M6` (Dispersão KS no grupo $E(\mathbb{F}_p)$ + `chain_code`).
+- **Status:** ✅ done
+
+### BL-803 — `mnemonic_to_entropy()` e integração segura em `crypto_engine.py`
+- **P1** · 0,5d · `crypto-engineer` + `security-auditor`
+- Adicionar `mnemonic_to_entropy(mnemonic)` validando checksum BIP39 e `derive_bip84_with_metrics(...)` garantindo zero exposição de $k$, $E$ ou contadores brutos em `WalletInfo`/`WalletMetrics`.
+- **Status:** ✅ done
+
+### BL-804 — Componente `RadarChartCanvas` (`tk.Canvas`) abaixo do QR da `zpub`
+- **P1** · 1d · `ui-engineer`
+- Criar `src/bip84_vault/ui_radar.py` com hexágono concêntrico Dark Mode e acoplar na coluna `qr_col` de `ui_main.py` abaixo do QR Code da `zpub`.
+- **Status:** ✅ done
+
+### BL-805 — Suíte de testes estatísticos, vetores extremos e anti-vazamento
+- **P0** · 1d · `qa-acceptance`
+- Criar `tests/test_wallet_metrics.py` cobrindo `abandon...about`, `0xAA*16`, sequências, bordas de `secp256k1`, 100 amostras CSPRNG e garantia de zero vazamento em `WalletMetrics`.
+- **Status:** ✅ done
+
+### BL-806 — Atualização de `UI_GUIDELINES.md`, `ROADMAP.md` e auditoria estática
+- **P1** · 0,5d · `security-auditor`
+- Documentar a nova coluna/radar em `UI_GUIDELINES.md`, atualizar `ROADMAP.md` e validar `ruff` + AST de segurança.
+- **Status:** ✅ done
+
+### BL-807 — Banner de Nota/Alerta de Saúde + Recomendações e Tabela Mnemônica em Markdown
+- **P1** · 0,5d · `ui-engineer`
+- Exibir nota de saúde (`0–100`), banner de alerta de alto contraste (verde/âmbar/vermelho, com `showwarning` em `< 70`) + recomendações por eixo, e formatar `_render_seed_table()` como tabela Markdown GFM.
+- **Status:** ✅ done
+
+---
+
+## Sprint 9 — Relatório ELI5 de Entropia, 100 Endereços & Progress Bar
+
+### BL-901 — Avaliação de métricas nos 100 primeiros endereços (`AddressScoreSummary`)
+- **P1** · 0,5d · `crypto-engineer` + `ecc-mathematician`
+- Ampliar `derive_bip84_with_metrics` para avaliar os 100 primeiros endereços (`m/84'/0'/0'/0/0..99`) com resumo estatístico (média, mín, máx, % saudável) e scores individuais dos 10 primeiros endereços públicos.
+- **Status:** ✅ done
+
+### BL-902 — Relatório HTML ELI5 (`entropy_report_<fp>.html`) e inclusão no pacote
+- **P1** · 1d · `export-engineer` + `ui-engineer`
+- Criar `export_entropy_report()` explicando em linguagem ELI5 a geração das chaves, cada uma das 6 métricas, a nota da carteira e o score dos endereços; incluir em `export_cold_bundle()` e adicionar botão na Zona 4.
+- **Status:** ✅ done
+
+### BL-903 — Progress bar assíncrona na Recuperação Inversa e testes anti-vazamento
+- **P1** · 0,5d · `ui-engineer` + `qa-acceptance`
+- Migrar `_on_recover_audit` para `_run_async` garantindo animação contínua da `Progressbar`, e cobrir `AddressScoreSummary` + `entropy_report_<fp>.html` em `tests/`.
+- **Status:** ✅ done
+
+---
+
+## Sprint 10 — Chaves Públicas, Botões de Copiar & Pop-up ELI5
+
+### BL-1001 — Chave pública comprimida (`Address.pubkey`) nos Artefatos e Relatório
+- **P1** · 0,5d · `crypto-engineer` + `export-engineer`
+- Adicionar `pubkey: str = ""` em `Address` (`crypto_engine.py`) e exibir a chave pública comprimida (`02/03...`) nos Artefatos da UI e na tabela de endereços de `entropy_report_<fp>.html`.
+- **Status:** ✅ done
+
+### BL-1002 — Notas das métricas nos Artefatos e botões de copiar texto
+- **P1** · 0,5d · `ui-engineer`
+- Exibir notas individuais (`M1`–`M6`) no texto de Artefatos e adicionar botões `📋 Copiar Texto` (Artefatos) e `📋 Copiar Tabela` (Tabela Mnemônica).
+- **Status:** ✅ done
+
+### BL-1003 — Apresentação e pop-up ELI5 abaixo do Gráfico Radar
+- **P1** · 0,5d · `ui-engineer` + `qa-acceptance`
+- Adicionar título sobre o gráfico radar e botão `❓ Explicar Métricas (ELI5)` abaixo dele abrindo modal Dark Mode com a explicação de cada métrica e scores atuais.
+- **Status:** ✅ done
+
+---
+
+## Sprint 12 — Mapa Visual de Dispersão BIP39 ("Ligue os Pontos")
+
+### BL-1201 — Gerador PNG do diagrama quadrado 64×32 e inclusão no pacote (`exporter.py`)
+- **P1** · 0,5d · `export-engineer`
+- Implementar `render_seed_constellation_png_bytes()` e `export_seed_constellation_png()` (`seed_constellation_<fp>.png`) com grade 64×32 = 2048, rabisco colorido (Início → Fim), legenda e aviso Cold; incluir em `export_cold_bundle()`.
+- **Status:** ✅ done
+
+### BL-1202 — Botão e pop-up com download PNG abaixo de Explicar Métricas (`ui_main.py`)
+- **P1** · 0,5d · `ui-engineer` + `qa-acceptance`
+- Adicionar botão `🗺 Mapa Dispersão BIP39` abaixo de `❓ Explicar Métricas (ELI5)`, abrindo modal Dark Mode com a imagem e botão `💾 Baixar PNG`.
+- **Status:** ✅ done
+
+---
+
+## Sprint 11 — Entropia Multimodal Air-Gapped Instantânea & Presets
+
+### BL-1101 — Telemetria local de hardware sem subprocessos (`network_guard.py`)
+- **P1** · 0,5d · `airgap-engineer`
+- Remover coleta de `ssid` via `nmcli` e ler diretamente `/sys` e `/proc` (`mac_address`, `firmware`, `processor`, `memory`, `cpu_temp`) em < 2 ms para abertura instantânea do modal.
+- **Status:** ✅ done
+
+### BL-1102 — 6 novas categorias temáticas, barra de Presets e layout 2 colunas (`ui_main.py`)
+- **P1** · 1d · `ui-engineer` + `qa-acceptance`
+- Expandir `MULTIMODAL_OPTIONS` com `biblia`, `lotr`, `materia`, `estacoes`, `cardeais` e `cores` (≥ 24 opções cada), adicionar barra de Presets e reorganizar o modal multimodal em 2 colunas.
+- **Status:** ✅ done

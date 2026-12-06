@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bip84-offline-vault"
-version = "0.1.0"
+version = "0.2.0"
 description = "Gerador 100% offline de carteiras Bitcoin BIP84 com índices numéricos 0001-2048 e Air-Gap Switch para Linux."
 readme = "README.md"
 license = { text = "MIT" }

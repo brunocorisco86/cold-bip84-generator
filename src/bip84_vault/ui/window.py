@@ -54,7 +54,7 @@ class VaultWindow(Adw.ApplicationWindow):
         brand_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         brand_icon = Gtk.Image.new_from_icon_name("org.zerotrustblock.Bip84Vault")
         brand_icon.set_pixel_size(24)
-        brand_lbl = Gtk.Label(label="SeedShield")
+        brand_lbl = Gtk.Label(label="SeedAegis")
         brand_lbl.add_css_class("heading")
         brand_box.append(brand_icon)
         brand_box.append(brand_lbl)

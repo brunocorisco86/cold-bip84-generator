@@ -1,4 +1,4 @@
-# 🎨 Diretrizes de Interface Gráfica (UI/UX Guidelines) — SeedShield (`bip84-offline-vault`)
+# 🎨 Diretrizes de Interface Gráfica (UI/UX Guidelines) — SeedAegis (`bip84-offline-vault`)
 
 Este documento define a arquitetura visual, o fluxo de interação e os padrões ergonômicos da interface gráfica (GUI), implementada nativamente em **GTK4 (`4.14+`) + libadwaita (`1.5+`)** ([ADR-0003](adr/0003-ui-framework-gtk4-libadwaita.md)) com fallback `--legacy-tk` durante a transição.
 

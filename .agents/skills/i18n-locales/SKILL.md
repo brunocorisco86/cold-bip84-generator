@@ -1,6 +1,6 @@
 ---
 name: i18n-locales
-description: "Use esta skill para adicionar novos idiomas (locales), atualizar traduções ou auditar a internacionalização (UI GTK4, artefatos HTML, relatório ELI5 e testes) no SeedShield / bip84-offline-vault."
+description: "Use esta skill para adicionar novos idiomas (locales), atualizar traduções ou auditar a internacionalização (UI GTK4, artefatos HTML, relatório ELI5 e testes) no SeedAegis / bip84-offline-vault."
 ---
 
 # Skill: Internacionalização e Adição de Locales (`i18n-locales`)

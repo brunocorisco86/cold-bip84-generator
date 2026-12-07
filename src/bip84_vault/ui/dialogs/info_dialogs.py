@@ -14,19 +14,19 @@ DONATION_CHANNELS: tuple[tuple[str, str, str, str], ...] = (
         "Bitcoin On-Chain",
         "bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0",
         "bitcoin:bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0",
-        "seedshield-bitcoin-onchain",
+        "seedaegis-bitcoin-onchain",
     ),
     (
         "Lightning (WoS)",
         "joyousend53@walletofsatoshi.com",
         "lightning:joyousend53@walletofsatoshi.com",
-        "seedshield-lightning",
+        "seedaegis-lightning",
     ),
     (
         "Liquid Network",
         "lq1qq07l4j0cp22zkfak0c3mhws0k52w8mm4csqk6j00rjutpveav20h9x0vlhmzvsynrr6ya3dg9fcg3y8kwkhnggguplp2wg4sw",
         "liquidnetwork:lq1qq07l4j0cp22zkfak0c3mhws0k52w8mm4csqk6j00rjutpveav20h9x0vlhmzvsynrr6ya3dg9fcg3y8kwkhnggguplp2wg4sw",
-        "seedshield-liquid",
+        "seedaegis-liquid",
     ),
 )
 
@@ -175,8 +175,8 @@ def show_donations_dialog(
     parent: Gtk.Window,
     on_copy: Callable[[str, str], None],
 ) -> None:
-    """Abre modal de doações com logo SeedShield, propósito, Don't Trust Verify e canais."""
-    dlg = Adw.Dialog(title="💛 Apoie o SeedShield")
+    """Abre modal de doações com logo SeedAegis, propósito, Don't Trust Verify e canais."""
+    dlg = Adw.Dialog(title="💛 Apoie o SeedAegis")
     dlg.set_content_width(600)
     dlg.set_content_height(660)
 
@@ -206,7 +206,7 @@ def show_donations_dialog(
     hero_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     hero_text.set_hexpand(True)
     title_lbl = Gtk.Label(
-        label="SeedShield — Soberania Financeira 100% Offline",
+        label="SeedAegis — Soberania Financeira 100% Offline",
         xalign=0.0,
         wrap=True,
     )
@@ -218,7 +218,7 @@ def show_donations_dialog(
             "Este software nasceu para tornar a geração de seeds Bitcoin simples, "
             "segura (Air-Gap real e pacotes criptografados com senha), auditável e conferível — "
             "100% gratuito, código aberto e sem nenhum rastreador.\n\n"
-            "Se o SeedShield te trouxe paz de espírito para proteger seu patrimônio e o futuro "
+            "Se o SeedAegis te trouxe paz de espírito para proteger seu patrimônio e o futuro "
             "da sua família, qualquer satoshi doado ajuda a manter este trabalho independente, "
             "evoluindo e livre para toda a comunidade."
         ),

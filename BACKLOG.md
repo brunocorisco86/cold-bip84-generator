@@ -1,4 +1,4 @@
-# 📋 BACKLOG — SeedShield (`bip84-offline-vault`)
+# 📋 BACKLOG — SeedAegis (`bip84-offline-vault`)
 
 > Legenda de status: `☐ todo` · `🔄 doing` · `✅ done` · `⛔ blocked`
 > Prioridade: **P0** (bloqueia release) · **P1** (necessário no mês) · **P2** (stretch)

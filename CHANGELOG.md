@@ -1,11 +1,11 @@
-# Changelog — SeedShield (`bip84-offline-vault`)
+# Changelog — SeedAegis (`bip84-offline-vault`)
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
 ### Added
-- **Sprint 13 (Nova UI GTK4 + libadwaita, branch `feat/ui-gtk4-libadwaita`):** Migração modular da interface para **GTK 4.14 + libadwaita 1.5** ([ADR-0003](docs/adr/0003-ui-framework-gtk4-libadwaita.md)), máquina de estados headless (`ui/state.py`), Gráfico Radar vetorial em Cairo (`ui/widgets/radar_canvas.py`), Stepper Poka-Yoke `1→4`, confirmação destrutiva digitando `BITCOIN` no wipe/fechamento, bloco de Seed Numbers separados por espaço com cópia em 1 clique no Cold HTML e UI, manifesto Flatpak migrado para `org.gnome.Platform//47` sem `--share=network`, e identidade visual **SeedShield** (`images/logos/logo-candidate-07.png` + JSON + README).
+- **Sprint 13 (Nova UI GTK4 + libadwaita, branch `feat/ui-gtk4-libadwaita`):** Migração modular da interface para **GTK 4.14 + libadwaita 1.5** ([ADR-0003](docs/adr/0003-ui-framework-gtk4-libadwaita.md)), máquina de estados headless (`ui/state.py`), Gráfico Radar vetorial em Cairo (`ui/widgets/radar_canvas.py`), Stepper Poka-Yoke `1→4`, confirmação destrutiva digitando `BITCOIN` no wipe/fechamento, bloco de Seed Numbers separados por espaço com cópia em 1 clique no Cold HTML e UI, manifesto Flatpak migrado para `org.gnome.Platform//47` sem `--share=network`, e identidade visual **SeedAegis** (`images/logos/logo-candidate-07.png` + JSON + README).
 - **Sprint 14 (Configurações ⚙ & Internacionalização `en`, `pt_BR`, `es`, `zh_CN`, `ru`):** Motor `i18n.py` com persistência XDG (`settings.json`), `Adw.PreferencesDialog`, catálogos 100% paritários em 5 idiomas (incluindo Chinês Simplificado e Russo/Cirílico), artefatos HTML e relatório ELI5 multi-idioma com fallback CJK, skill `.agents/skills/i18n-locales/SKILL.md` e suíte `tests/test_i18n.py` (`99 passed`).
 
 ## [0.2.0] - 2026-12-06

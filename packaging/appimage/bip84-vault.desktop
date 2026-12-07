@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=SeedShield
+Name=SeedAegis
 GenericName=Bitcoin BIP84 Offline Vault
 Comment=100% Offline Bitcoin BIP84 Cold Wallet & Air-Gap Switch
 Exec=AppRun

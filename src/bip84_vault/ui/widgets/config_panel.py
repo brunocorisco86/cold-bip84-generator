@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from bip84_vault.i18n import t
 from bip84_vault.ui._gtk import Adw, Gtk
 from bip84_vault.ui.state import VaultState
 
@@ -25,12 +26,12 @@ class ConfigPanel(Gtk.Box):
         row1 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self.append(row1)
 
-        size_lbl = Gtk.Label(label="Tamanho:")
+        size_lbl = Gtk.Label(label=t("config.size"))
         size_lbl.add_css_class("mono-bold")
         row1.append(size_lbl)
 
-        self._btn12 = Gtk.ToggleButton(label="12 palavras")
-        self._btn24 = Gtk.ToggleButton(label="24 palavras")
+        self._btn12 = Gtk.ToggleButton(label=t("config.words_12"))
+        self._btn24 = Gtk.ToggleButton(label=t("config.words_24"))
         self._btn24.set_group(self._btn12)
         self._btn12.set_active(True)
         linked = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
@@ -39,26 +40,26 @@ class ConfigPanel(Gtk.Box):
         linked.append(self._btn24)
         row1.append(linked)
 
-        ent_lbl = Gtk.Label(label="Entropia extra:")
+        ent_lbl = Gtk.Label(label=t("config.extra_entropy"))
         ent_lbl.set_margin_start(8)
         row1.append(ent_lbl)
 
         self._extra_entry = Gtk.Entry()
-        self._extra_entry.set_placeholder_text("Opcional: dados/moedas ou código multimodal")
+        self._extra_entry.set_placeholder_text(t("config.extra_placeholder"))
         self._extra_entry.set_hexpand(True)
         self._extra_entry.add_css_class("mono-sm")
         row1.append(self._extra_entry)
 
-        self._multimodal_btn = Gtk.Button(label="🎲 Entropia Multimodal")
+        self._multimodal_btn = Gtk.Button(label=t("config.multimodal_btn"))
         self._multimodal_btn.connect("clicked", lambda _b: on_open_multimodal())
         row1.append(self._multimodal_btn)
 
         help_btn = Gtk.Button(label="❓")
-        help_btn.set_tooltip_text("Como funciona o Código Multimodal e a mistura anti-viés")
+        help_btn.set_tooltip_text(t("config.multimodal_help_tooltip"))
         help_btn.connect("clicked", lambda _b: on_open_multimodal_help())
         row1.append(help_btn)
 
-        self._gen_btn = Gtk.Button(label="⚡ Gerar Nova Carteira BIP84")
+        self._gen_btn = Gtk.Button(label=t("config.generate_btn"))
         self._gen_btn.add_css_class("suggested-action")
         self._gen_btn.connect("clicked", lambda _b: on_generate())
         row1.append(self._gen_btn)
@@ -67,7 +68,7 @@ class ConfigPanel(Gtk.Box):
         row2 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self.append(row2)
 
-        self._pass_check = Gtk.CheckButton(label="Ativar BIP39 Passphrase (25ª palavra)")
+        self._pass_check = Gtk.CheckButton(label=t("config.passphrase_check"))
         self._pass_check.connect("toggled", self._on_pass_toggled)
         row2.append(self._pass_check)
 
@@ -76,13 +77,13 @@ class ConfigPanel(Gtk.Box):
         self._pass_box.set_visible(False)
         row2.append(self._pass_box)
 
-        self._pass_entry = Gtk.PasswordEntry(placeholder_text="Passphrase (NFKD)")
+        self._pass_entry = Gtk.PasswordEntry(placeholder_text=t("config.passphrase_placeholder"))
         self._pass_entry.set_show_peek_icon(True)
         self._pass_entry.set_hexpand(True)
         self._pass_entry.connect("changed", self._on_pass_changed)
         self._pass_box.append(self._pass_entry)
 
-        self._confirm_entry = Gtk.PasswordEntry(placeholder_text="Confirmar passphrase")
+        self._confirm_entry = Gtk.PasswordEntry(placeholder_text=t("config.passphrase_confirm"))
         self._confirm_entry.set_show_peek_icon(True)
         self._confirm_entry.set_hexpand(True)
         self._confirm_entry.connect("changed", self._on_pass_changed)
@@ -107,10 +108,10 @@ class ConfigPanel(Gtk.Box):
             self._pass_match_lbl.set_label("")
             return
         if p1 == p2:
-            self._pass_match_lbl.set_label("✓ OK")
+            self._pass_match_lbl.set_label(t("config.passphrase_ok"))
             self._pass_match_lbl.remove_css_class("warning-label")
         else:
-            self._pass_match_lbl.set_label("⚠ Diferentes")
+            self._pass_match_lbl.set_label(t("config.passphrase_mismatch"))
             self._pass_match_lbl.add_css_class("warning-label")
 
     @property

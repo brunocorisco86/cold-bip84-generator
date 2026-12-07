@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from bip84_vault import backup_check, crypto_engine
+from bip84_vault.i18n import t
 from bip84_vault.ui._gtk import Adw, Gtk
 
 
@@ -17,7 +18,7 @@ def show_sanity_dialog(
     positions = backup_check.challenge_positions(len(words), k=3)
     mnemonic = " ".join(w.word for w in words)
 
-    dlg = Adw.Dialog(title="Teste de Sanidade de Backup (CA-04)")
+    dlg = Adw.Dialog(title=t("dialog.sanity_title"))
     dlg.set_content_width(480)
 
     toolbar = Adw.ToolbarView()
@@ -31,11 +32,7 @@ def show_sanity_dialog(
     body.set_margin_end(18)
 
     intro = Gtk.Label(
-        label=(
-            "Confirme que você transcreveu a seed corretamente antes de liberar "
-            "a exportação.\nInforme a palavra BIP39 ou o código numérico (0001–2048) "
-            "para cada posição sorteada:"
-        ),
+        label=t("dialog.sanity_intro"),
         xalign=0.0,
         wrap=True,
     )
@@ -44,7 +41,7 @@ def show_sanity_dialog(
     group = Adw.PreferencesGroup()
     entries: dict[int, Adw.EntryRow] = {}
     for pos in positions:
-        row = Adw.EntryRow(title=f"Posição #{pos:02d} (palavra ou 0001–2048)")
+        row = Adw.EntryRow(title=t("dialog.sanity_pos", pos=pos))
         row.add_css_class("mono")
         group.add(row)
         entries[pos] = row
@@ -58,11 +55,11 @@ def show_sanity_dialog(
     btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     btn_row.set_halign(Gtk.Align.END)
 
-    cancel_btn = Gtk.Button(label="Cancelar")
+    cancel_btn = Gtk.Button(label=t("dialog.cancel"))
     cancel_btn.connect("clicked", lambda _b: dlg.close())
     btn_row.append(cancel_btn)
 
-    confirm_btn = Gtk.Button(label="✓ Validar Transcrição")
+    confirm_btn = Gtk.Button(label=t("dialog.sanity_confirm"))
     confirm_btn.add_css_class("suggested-action")
     btn_row.append(confirm_btn)
     body.append(btn_row)
@@ -79,9 +76,7 @@ def show_sanity_dialog(
                 if not backup_check.verify_answers(mnemonic, {pos: ans})
             ]
             wrong_str = ", ".join(f"#{p:02d}" for p in wrong)
-            error_lbl.set_label(
-                f"❌ Resposta incorreta nas posições: {wrong_str}. Revise sua transcrição."
-            )
+            error_lbl.set_label(t("dialog.sanity_wrong", wrong=wrong_str))
             error_lbl.set_visible(True)
 
     confirm_btn.connect("clicked", _submit)

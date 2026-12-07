@@ -402,7 +402,7 @@
 ### BL-1403 — Tradução completa da Interface GTK4 & Diálogos
 - **P1** · 1,5d · `ui-engineer`
 - Internacionalizar todas as strings de `window.py`, `widgets/` (Zonas 1–4 + Stepper), `dialogs/` (Sanidade, Multimodal, ELI5, Constelação, Doações), `views/recovery_view.py` e `state.py`, com aplicação imediata ou aviso claro ao trocar idioma.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1404 — Tradução de Artefatos HTML, Relatório ELI5 e Métricas
 - **P1** · 1,5d · `export-engineer` + `crypto-engineer`

@@ -4,14 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from bip84_vault.i18n import t
 from bip84_vault.ui._gtk import Gtk
 from bip84_vault.ui.state import VaultState
 
-_STEPS = (
-    (1, "1. Isolar Rede"),
-    (2, "2. Gerar Carteira"),
-    (3, "3. Validar Backup"),
-    (4, "4. Exportar & Sanitizar"),
+_STEP_KEYS = (
+    (1, "step.1"),
+    (2, "step.2"),
+    (3, "step.3"),
+    (4, "step.4"),
 )
 
 
@@ -35,7 +36,7 @@ class AirGapBanner(Gtk.Box):
         self.append(self._bar)
 
         self._status_label = Gtk.Label(
-            label="🔴 STATUS: VERIFICANDO REDE...",
+            label=t("airgap.checking"),
             xalign=0.0,
             hexpand=True,
         )
@@ -44,10 +45,8 @@ class AirGapBanner(Gtk.Box):
 
         # Switch Modo Simulação
         sim_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        sim_lbl = Gtk.Label(label="Modo Simulação (Testes)")
-        sim_lbl.set_tooltip_text(
-            "Permite testar a geração mesmo com rede ligada (exibe aviso persistente)."
-        )
+        sim_lbl = Gtk.Label(label=t("airgap.sim_label"))
+        sim_lbl.set_tooltip_text(t("airgap.sim_tooltip"))
         self._sim_switch = Gtk.Switch()
         self._sim_switch.set_valign(Gtk.Align.CENTER)
         self._sim_switch.connect("state-set", self._handle_sim_switch)
@@ -56,7 +55,7 @@ class AirGapBanner(Gtk.Box):
         self._bar.append(sim_box)
 
         # Botão Desligar Rede
-        self._offline_btn = Gtk.Button(label="Desligar Rede (Modo Offline)")
+        self._offline_btn = Gtk.Button(label=t("airgap.go_offline"))
         self._offline_btn.add_css_class("suggested-action")
         self._offline_btn.connect("clicked", lambda _b: on_go_offline())
         self._bar.append(self._offline_btn)
@@ -67,12 +66,12 @@ class AirGapBanner(Gtk.Box):
         self.append(stepper)
 
         self._step_labels: dict[int, Gtk.Label] = {}
-        for idx, (step_num, title) in enumerate(_STEPS):
+        for idx, (step_num, key) in enumerate(_STEP_KEYS):
             if idx > 0:
                 arrow = Gtk.Label(label="→")
                 arrow.add_css_class("dim-label")
                 stepper.append(arrow)
-            pill = Gtk.Label(label=title)
+            pill = Gtk.Label(label=t(key))
             pill.add_css_class("step-pill")
             pill.add_css_class("step-pending")
             stepper.append(pill)
@@ -89,22 +88,16 @@ class AirGapBanner(Gtk.Box):
             self._bar.remove_css_class(cls)
 
         if state.network.online:
-            ifaces = ", ".join(state.network.active_interfaces) or "rede ativa"
+            ifaces = ", ".join(state.network.active_interfaces) or "network"
             if state.simulation_mode:
                 self._bar.add_css_class("airgap-sim")
-                self._status_label.set_label(
-                    f"🟠 STATUS: ONLINE ({ifaces}) — MODO SIMULAÇÃO ATIVO (NÃO USE FUNDOS REAIS)"
-                )
+                self._status_label.set_label(t("airgap.online_sim", ifaces=ifaces))
             else:
                 self._bar.add_css_class("airgap-online")
-                self._status_label.set_label(
-                    f"🔴 STATUS: ONLINE ({ifaces}) — DESLIGUE A REDE PARA GERAR CARTEIRA REAL"
-                )
+                self._status_label.set_label(t("airgap.online", ifaces=ifaces))
         else:
             self._bar.add_css_class("airgap-offline")
-            self._status_label.set_label(
-                "🟢 STATUS: OFFLINE — AIR-GAP ATIVO (AMBIENTE SEGURO PARA GERAÇÃO)"
-            )
+            self._status_label.set_label(t("airgap.offline"))
 
         self._updating_sim = True
         try:

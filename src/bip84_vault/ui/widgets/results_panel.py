@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from bip84_vault import exporter
+from bip84_vault.i18n import t
 from bip84_vault.ui._gtk import Gdk, GLib, Gtk
 from bip84_vault.ui.state import VaultState
 from bip84_vault.ui.widgets.radar_canvas import RadarCanvas
@@ -39,7 +40,7 @@ class ResultsPanel(Gtk.Paned):
 
         left_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         left_title = Gtk.Label(
-            label="TABELA MNEMÔNICA (COLD STORAGE · 0001–2048)",
+            label=t("results.seed_heading"),
             xalign=0.0,
             hexpand=True,
         )
@@ -62,18 +63,16 @@ class ResultsPanel(Gtk.Paned):
         left_card.append(seed_scroll)
 
         left_btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self._toggle_seed_btn = Gtk.Button(label="👁 Ocultar / Revelar")
+        self._toggle_seed_btn = Gtk.Button(label=t("results.hide_table"))
         self._toggle_seed_btn.connect("clicked", lambda _b: on_toggle_seed())
         left_btns.append(self._toggle_seed_btn)
 
-        self._copy_seed_btn = Gtk.Button(label="📋 Copiar Tabela (MD)")
+        self._copy_seed_btn = Gtk.Button(label=t("results.copy_table"))
         self._copy_seed_btn.connect("clicked", lambda _b: on_copy_seed_table())
         left_btns.append(self._copy_seed_btn)
 
-        self._copy_codes_btn = Gtk.Button(label="📋 Copiar Códigos")
-        self._copy_codes_btn.set_tooltip_text(
-            "Copia apenas os códigos 0001–2048 separados por espaço (pronto para Recuperação)"
-        )
+        self._copy_codes_btn = Gtk.Button(label=t("results.copy_codes"))
+        self._copy_codes_btn.set_tooltip_text(t("results.copy_codes_tooltip"))
         self._copy_codes_btn.connect("clicked", lambda _b: on_copy_seed_codes())
         left_btns.append(self._copy_codes_btn)
         left_card.append(left_btns)
@@ -86,7 +85,7 @@ class ResultsPanel(Gtk.Paned):
         right_card.set_margin_start(6)
 
         right_title = Gtk.Label(
-            label="ARTEFATOS WATCH-ONLY & AUDITORIA MATEMÁTICA",
+            label=t("results.public_heading"),
             xalign=0.0,
             hexpand=True,
         )
@@ -95,7 +94,7 @@ class ResultsPanel(Gtk.Paned):
 
         # Banner de saúde (0-100)
         self._health_label = Gtk.Label(
-            label="SAÚDE DA CARTEIRA: aguardando geração...",
+            label=t("results.health_idle"),
             xalign=0.0,
             wrap=True,
         )
@@ -129,15 +128,15 @@ class ResultsPanel(Gtk.Paned):
         text_col.append(pub_scroll)
 
         pub_btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        self._copy_zpub_btn = Gtk.Button(label="📋 Copiar zpub")
+        self._copy_zpub_btn = Gtk.Button(label=t("results.copy_zpub"))
         self._copy_zpub_btn.connect("clicked", lambda _b: on_copy_zpub())
         pub_btns.append(self._copy_zpub_btn)
 
-        self._copy_pub_btn = Gtk.Button(label="📋 Copiar Texto")
+        self._copy_pub_btn = Gtk.Button(label=t("results.copy_text"))
         self._copy_pub_btn.connect("clicked", lambda _b: on_copy_public_text())
         pub_btns.append(self._copy_pub_btn)
 
-        self._toggle_zprv_btn = Gtk.Button(label="👁 Mostrar zprv")
+        self._toggle_zprv_btn = Gtk.Button(label=t("results.show_zprv"))
         self._toggle_zprv_btn.connect("clicked", lambda _b: on_toggle_zprv())
         pub_btns.append(self._toggle_zprv_btn)
         text_col.append(pub_btns)
@@ -159,27 +158,27 @@ class ResultsPanel(Gtk.Paned):
         self._qr_picture.set_size_request(176, 176)
         self._qr_picture.set_can_shrink(True)
         qr_container.append(self._qr_picture)
-        self._qr_placeholder = Gtk.Label(label="[QR Code da zpub]")
+        self._qr_placeholder = Gtk.Label(label=t("results.qr_placeholder"))
         self._qr_placeholder.add_css_class("mono-sm")
         qr_container.append(self._qr_placeholder)
         vis_col.append(qr_container)
 
-        self._qr_png_btn = Gtk.Button(label="💾 Baixar QR PNG")
+        self._qr_png_btn = Gtk.Button(label=t("results.download_qr"))
         self._qr_png_btn.connect("clicked", lambda _b: on_export_qr_png())
         vis_col.append(self._qr_png_btn)
 
-        radar_title = Gtk.Label(label="Radar de Auditoria (6 Métricas)")
+        radar_title = Gtk.Label(label=t("results.radar_title"))
         radar_title.add_css_class("mono-sm")
         vis_col.append(radar_title)
 
         self._radar = RadarCanvas(width=236, height=212)
         vis_col.append(self._radar)
 
-        self._eli5_btn = Gtk.Button(label="❓ Explicar Métricas (ELI5)")
+        self._eli5_btn = Gtk.Button(label=t("results.eli5_btn"))
         self._eli5_btn.connect("clicked", lambda _b: on_open_eli5())
         vis_col.append(self._eli5_btn)
 
-        self._constellation_btn = Gtk.Button(label="🗺 Mapa Dispersão BIP39")
+        self._constellation_btn = Gtk.Button(label=t("results.constellation_btn"))
         self._constellation_btn.connect("clicked", lambda _b: on_open_constellation())
         vis_col.append(self._constellation_btn)
 
@@ -192,7 +191,7 @@ class ResultsPanel(Gtk.Paned):
         # Tabela mnemônica
         self._seed_view.get_buffer().set_text(state.format_seed_markdown())
         self._toggle_seed_btn.set_label(
-            "👁 Revelar Tabela" if state.seed_hidden else "🙈 Ocultar Tabela"
+            t("results.reveal_table") if state.seed_hidden else t("results.hide_table")
         )
         self._toggle_seed_btn.set_sensitive(has_wallet)
         self._copy_seed_btn.set_sensitive(has_wallet)
@@ -204,7 +203,7 @@ class ResultsPanel(Gtk.Paned):
         self._copy_pub_btn.set_sensitive(has_wallet)
         self._toggle_zprv_btn.set_sensitive(has_wallet)
         self._toggle_zprv_btn.set_label(
-            "🙈 Ocultar zprv" if state.zprv_visible else "👁 Mostrar zprv"
+            t("results.hide_zprv") if state.zprv_visible else t("results.show_zprv")
         )
         self._qr_png_btn.set_sensitive(has_wallet)
         self._eli5_btn.set_sensitive(state.metrics is not None)
@@ -228,7 +227,7 @@ class ResultsPanel(Gtk.Paned):
         if not zpub:
             self._qr_picture.set_paintable(None)
             self._qr_picture.set_visible(False)
-            self._qr_placeholder.set_label("[QR Code da zpub]")
+            self._qr_placeholder.set_label(t("results.qr_placeholder"))
             self._qr_placeholder.set_visible(True)
             return
         try:
@@ -240,5 +239,5 @@ class ResultsPanel(Gtk.Paned):
         except Exception:
             self._qr_picture.set_paintable(None)
             self._qr_picture.set_visible(False)
-            self._qr_placeholder.set_label("[QR indisponível]")
+            self._qr_placeholder.set_label(t("results.qr_unavailable"))
             self._qr_placeholder.set_visible(True)

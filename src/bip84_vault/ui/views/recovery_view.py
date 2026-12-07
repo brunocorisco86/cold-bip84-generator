@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from bip84_vault import crypto_engine, exporter
+from bip84_vault.i18n import t
 from bip84_vault.ui._gtk import Adw, Gio, GLib, Gtk
 from bip84_vault.ui.state import VaultState
 from bip84_vault.wallet_metrics import WalletMetrics
@@ -47,33 +48,31 @@ class RecoveryView(Gtk.Box):
         self.append(rec_card)
 
         rec_title = Gtk.Label(
-            label="RECUPERAÇÃO INVERSA POR CÓDIGOS (0001–2048)",
+            label=t("recovery.heading"),
             xalign=0.0,
         )
         rec_title.add_css_class("section-heading")
         rec_card.append(rec_title)
 
         self._codes_entry = Gtk.Entry()
-        self._codes_entry.set_placeholder_text(
-            "Cole os 12 ou 24 códigos separados por espaço ou vírgula (ex.: 0001 0001 ... 0004)"
-        )
+        self._codes_entry.set_placeholder_text(t("recovery.codes_placeholder"))
         self._codes_entry.add_css_class("mono")
         rec_card.append(self._codes_entry)
 
         rec_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         rec_card.append(rec_row)
 
-        self._pass_entry = Gtk.PasswordEntry(placeholder_text="BIP39 Passphrase (opcional)")
+        self._pass_entry = Gtk.PasswordEntry(placeholder_text=t("recovery.pass_placeholder"))
         self._pass_entry.set_show_peek_icon(True)
         self._pass_entry.set_hexpand(True)
         rec_row.append(self._pass_entry)
 
-        recover_btn = Gtk.Button(label="🔎 Reconstruir & Auditar")
+        recover_btn = Gtk.Button(label=t("recovery.recover_btn"))
         recover_btn.add_css_class("suggested-action")
         recover_btn.connect("clicked", lambda _b: self._on_recover())
         rec_row.append(recover_btn)
 
-        audit_btn = Gtk.Button(label="📦 Auditar Arquivo / Pacote…")
+        audit_btn = Gtk.Button(label=t("recovery.audit_btn"))
         audit_btn.connect("clicked", lambda _b: self._on_pick_audit_file())
         rec_row.append(audit_btn)
 
@@ -88,16 +87,16 @@ class RecoveryView(Gtk.Box):
         self._bundle_bar.set_visible(False)
         self.append(self._bundle_bar)
 
-        self._bundle_bar.append(Gtk.Label(label="Arquivo do pacote:"))
+        self._bundle_bar.append(Gtk.Label(label=t("recovery.bundle_file_label")))
         self._bundle_dropdown = Gtk.DropDown.new_from_strings([])
         self._bundle_dropdown.set_hexpand(True)
         self._bundle_bar.append(self._bundle_dropdown)
 
-        extract_one = Gtk.Button(label="💾 Extrair Selecionado")
+        extract_one = Gtk.Button(label=t("recovery.extract_one"))
         extract_one.connect("clicked", lambda _b: self._on_extract_selected())
         self._bundle_bar.append(extract_one)
 
-        extract_all = Gtk.Button(label="📂 Extrair Tudo")
+        extract_all = Gtk.Button(label=t("recovery.extract_all"))
         extract_all.add_css_class("suggested-action")
         extract_all.connect("clicked", lambda _b: self._on_extract_all())
         self._bundle_bar.append(extract_all)
@@ -108,7 +107,7 @@ class RecoveryView(Gtk.Box):
         out_card.set_vexpand(True)
         self.append(out_card)
 
-        out_title = Gtk.Label(label="RESULTADO DA RECUPERAÇÃO / AUDITORIA", xalign=0.0)
+        out_title = Gtk.Label(label=t("recovery.output_heading"), xalign=0.0)
         out_title.add_css_class("section-heading")
         out_card.append(out_title)
 

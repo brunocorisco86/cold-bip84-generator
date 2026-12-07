@@ -30,7 +30,7 @@ class VaultWindow(Adw.ApplicationWindow):
 
     def __init__(self, application: Adw.Application) -> None:
         super().__init__(application=application)
-        self.set_title(f"BIP84 Offline Vault v{__version__}")
+        self.set_title(f"{i18n.t('app.name')} v{__version__}")
         self.set_default_size(1240, 820)
         self.set_size_request(1024, 720)
 
@@ -57,20 +57,20 @@ class VaultWindow(Adw.ApplicationWindow):
         switcher.set_policy(Adw.ViewSwitcherPolicy.WIDE)
         header.set_title_widget(switcher)
 
-        donate_btn = Gtk.Button(label="💛 Doar")
-        donate_btn.set_tooltip_text("Apoiar o projeto via Bitcoin On-Chain, Lightning ou Liquid")
+        donate_btn = Gtk.Button(label=i18n.t("nav.donate"))
+        donate_btn.set_tooltip_text(i18n.t("nav.donate_tooltip"))
         donate_btn.connect("clicked", lambda _b: self._on_open_donations())
         header.pack_end(donate_btn)
 
         settings_btn = Gtk.Button(icon_name="emblem-system-symbolic")
-        settings_btn.set_tooltip_text("Configurações (Idioma e Pasta de Exportação)")
+        settings_btn.set_tooltip_text(i18n.t("nav.settings_tooltip"))
         settings_btn.connect("clicked", lambda _b: self._on_open_settings())
         header.pack_end(settings_btn)
 
         # Menu principal (Configurações + Sobre)
         menu = Gio.Menu()
-        menu.append("⚙ Configurações…", "win.open-settings")
-        menu.append("Sobre o BIP84 Offline Vault", "win.about")
+        menu.append(f"⚙ {i18n.t('nav.settings')}…", "win.open-settings")
+        menu.append(i18n.t("nav.about"), "win.about")
         menu_btn = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
         header.pack_end(menu_btn)
 
@@ -125,7 +125,7 @@ class VaultWindow(Adw.ApplicationWindow):
         vault_page.append(self._actions)
 
         p1 = self._stack.add_titled_with_icon(
-            vault_page, "vault", "Cofre BIP84", "security-high-symbolic"
+            vault_page, "vault", i18n.t("nav.vault"), "security-high-symbolic"
         )
         p1.set_badge_number(0)
 
@@ -139,7 +139,7 @@ class VaultWindow(Adw.ApplicationWindow):
         self._stack.add_titled_with_icon(
             self._recovery_view,
             "recovery",
-            "Recuperar & Auditar",
+            i18n.t("nav.recovery"),
             "edit-find-symbolic",
         )
 
@@ -172,7 +172,7 @@ class VaultWindow(Adw.ApplicationWindow):
 
     def _show_alert(self, heading: str, body: str) -> None:
         dlg = Adw.AlertDialog(heading=heading, body=body)
-        dlg.add_response("ok", "OK")
+        dlg.add_response("ok", i18n.t("dialog.ok"))
         dlg.set_default_response("ok")
         dlg.present(self)
 
@@ -182,7 +182,7 @@ class VaultWindow(Adw.ApplicationWindow):
             display.get_clipboard().set(text)
         self.show_toast(toast_msg)
 
-    def _set_busy(self, busy: bool, label: str = "● Pronto") -> None:
+    def _set_busy(self, busy: bool, label: str | None = None) -> None:
         self._busy = busy
         self._actions.set_busy(busy, label)
         self._sync_ui()
@@ -413,25 +413,21 @@ class VaultWindow(Adw.ApplicationWindow):
             return
 
         dlg = Adw.AlertDialog(
-            heading="Criptografar Pacote Completo (Opcional)",
-            body=(
-                f"Destino: {self.state.export_dir}\n\n"
-                "Digite uma senha para criptografar em AES-256 (.tar.gz.gpg) "
-                "ou deixe em branco para gerar um arquivo .zip sem senha:"
-            ),
+            heading=i18n.t("dialog.bundle_heading"),
+            body=i18n.t("dialog.bundle_body", dest=self.state.export_dir),
         )
         extra_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        pwd_entry = Gtk.PasswordEntry(placeholder_text="Senha AES-256 (opcional)")
+        pwd_entry = Gtk.PasswordEntry(placeholder_text=i18n.t("dialog.bundle_pwd_placeholder"))
         pwd_entry.set_show_peek_icon(True)
         extra_box.append(pwd_entry)
 
-        include_zprv = Gtk.CheckButton(label="Incluir zprv da conta na Ficha Cold (opcional)")
+        include_zprv = Gtk.CheckButton(label=i18n.t("dialog.bundle_include_zprv"))
         include_zprv.set_active(False)
         extra_box.append(include_zprv)
         dlg.set_extra_child(extra_box)
 
-        dlg.add_response("cancel", "Cancelar")
-        dlg.add_response("export", "📦 Exportar Pacote")
+        dlg.add_response("cancel", i18n.t("dialog.cancel"))
+        dlg.add_response("export", i18n.t("dialog.bundle_confirm"))
         dlg.set_response_appearance("export", Adw.ResponseAppearance.SUGGESTED)
         dlg.set_default_response("export")
 
@@ -477,11 +473,11 @@ class VaultWindow(Adw.ApplicationWindow):
         """Exige digitar BITCOIN para liberar uma ação irreversível de sanitização."""
         dlg = Adw.AlertDialog(heading=heading, body=body)
         confirm_entry = Gtk.Entry()
-        confirm_entry.set_placeholder_text("Digite BITCOIN")
+        confirm_entry.set_placeholder_text(i18n.t("dialog.type_bitcoin"))
         confirm_entry.add_css_class("mono")
         dlg.set_extra_child(confirm_entry)
 
-        dlg.add_response("cancel", "Cancelar")
+        dlg.add_response("cancel", i18n.t("dialog.cancel"))
         dlg.add_response("confirm", confirm_label)
         dlg.set_response_appearance("confirm", Adw.ResponseAppearance.DESTRUCTIVE)
         dlg.set_response_enabled("confirm", False)
@@ -504,15 +500,9 @@ class VaultWindow(Adw.ApplicationWindow):
     # ------------------------------------------------------------------
     def _on_wipe_and_reconnect(self) -> None:
         self._confirm_destructive_bitcoin(
-            heading="⚠ Aviso: Perda Irreversível de Dados e Fundos",
-            body=(
-                "Esta ação vai APAGAR permanentemente a seed, os códigos 0001–2048, "
-                "a passphrase e a área de transferência desta sessão antes de religar a rede.\n\n"
-                "Se você já transmitiu fundos para esta carteira e NÃO salvou nem validou "
-                "seu backup, os fundos serão perdidos para sempre.\n\n"
-                "Para prosseguir, digite BITCOIN abaixo e clique em Confirmar:"
-            ),
-            confirm_label="🧹 Confirmar, Limpar RAM & Religar",
+            heading=i18n.t("dialog.wipe_heading"),
+            body=i18n.t("dialog.wipe_body"),
+            confirm_label=i18n.t("dialog.wipe_confirm"),
             on_confirm=self._execute_wipe_and_reconnect,
         )
 
@@ -608,14 +598,11 @@ class VaultWindow(Adw.ApplicationWindow):
 
     def _on_show_about(self) -> None:
         about = Adw.AboutDialog(
-            application_name="BIP84 Offline Vault",
+            application_name=i18n.t("app.name"),
             application_icon="org.zerotrustblock.Bip84Vault",
             developer_name="Bruno Conter",
             version=__version__,
-            comments=(
-                "Gerador 100% offline de carteiras Bitcoin BIP84 (bc1q...) com "
-                "índices 0001–2048, auditoria matemática e Air-Gap Switch para Linux."
-            ),
+            comments=i18n.t("app.tagline"),
             website="https://github.com/brunocorisco86/cold-bip84-generator",
             license_type=Gtk.License.MIT_X11,
         )
@@ -636,16 +623,9 @@ class VaultWindow(Adw.ApplicationWindow):
             self.close()
 
         self._confirm_destructive_bitcoin(
-            heading="⚠ Aviso ao Sair: Perda Irreversível de Dados e Fundos",
-            body=(
-                "Ainda existem segredos ativos na RAM desta sessão (seed, códigos 0001–2048 "
-                "e/ou passphrase).\n\n"
-                "Fechar o aplicativo vai sanitizar e APAGAR permanentemente esses dados da "
-                "memória e da área de transferência. Se você já transmitiu fundos e NÃO salvou "
-                "seu backup, os fundos serão perdidos para sempre.\n\n"
-                "Para confirmar o encerramento, digite BITCOIN abaixo:"
-            ),
-            confirm_label="🧹 Confirmar, Sanitizar e Sair",
+            heading=i18n.t("dialog.close_heading"),
+            body=i18n.t("dialog.close_body"),
+            confirm_label=i18n.t("dialog.close_confirm"),
             on_confirm=_wipe_and_exit,
         )
         return True

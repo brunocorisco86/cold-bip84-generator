@@ -119,3 +119,33 @@ def test_exported_html_artifacts_in_all_locales_without_leaks(
     assert "ELI5" in report
     assert "TREZOR" not in report
     assert crypto_engine.derive_account_zprv(mnemonic, passphrase="TREZOR") not in report
+
+
+def test_multimodal_categories_and_state_format_are_translated_in_all_locales():
+    from bip84_vault import crypto_engine, network_guard
+    from bip84_vault.multimodal_catalog import MULTIMODAL_OPTIONS, MULTIMODAL_THEMES
+    from bip84_vault.ui.state import VaultState
+
+    mnemonic = "abandon " * 11 + "about"
+    wallet, metrics = crypto_engine.derive_bip84_with_metrics(mnemonic)
+    words = crypto_engine.word_indices(mnemonic)
+    offline = network_guard.NetworkState(
+        online=False, active_interfaces=[], nm_networking="disabled", radios_blocked=True
+    )
+
+    for loc in i18n.SUPPORTED_LOCALES:
+        i18n.set_locale(loc, persist=False)
+        # Todas as 41 categorias e 6 temas têm tradução no locale
+        for cat_key in MULTIMODAL_OPTIONS:
+            assert i18n.t(f"multimodal.cat.{cat_key}") != f"multimodal.cat.{cat_key}"
+        for idx in range(len(MULTIMODAL_THEMES)):
+            assert i18n.t(f"multimodal.theme.{idx}") != f"multimodal.theme.{idx}"
+
+        state = VaultState(network=offline)
+        state.load_generated_wallet(mnemonic, "", wallet, words, metrics)
+        md = state.format_seed_markdown()
+        assert i18n.t("results.md_col_word") in md
+        pub = state.format_public_artifacts()
+        assert i18n.t("results.addresses_heading") in pub
+        _lvl, health = state.format_health_summary()
+        assert i18n.t(f"status.{metrics.status}") in health

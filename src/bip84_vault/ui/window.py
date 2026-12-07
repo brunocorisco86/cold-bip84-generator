@@ -71,16 +71,12 @@ class VaultWindow(Adw.ApplicationWindow):
         donate_btn.connect("clicked", lambda _b: self._on_open_donations())
         header.pack_end(donate_btn)
 
-        settings_btn = Gtk.Button(icon_name="emblem-system-symbolic")
-        settings_btn.set_tooltip_text(i18n.t("nav.settings_tooltip"))
-        settings_btn.connect("clicked", lambda _b: self._on_open_settings())
-        header.pack_end(settings_btn)
-
-        # Menu principal (Configurações + Sobre)
+        # Menu principal único (Configurações + Sobre) — sem redundância de engrenagem
         menu = Gio.Menu()
         menu.append(f"⚙ {i18n.t('nav.settings')}…", "win.open-settings")
         menu.append(i18n.t("nav.about"), "win.about")
         menu_btn = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
+        menu_btn.set_tooltip_text(i18n.t("nav.settings_tooltip"))
         header.pack_end(menu_btn)
 
         self._register_window_actions()
@@ -681,24 +677,18 @@ class VaultWindow(Adw.ApplicationWindow):
         raw_digest = self.state.get_multimodal_entropy_bytes()
         current = self._config.extra_entropy_text
         if raw_digest is not None:
-            status = (
-                f"Digest ativo em RAM (256 bits / 32 bytes completos):\n{raw_digest.hex()}\n"
-                f"(rótulo resumido no campo: {current})"
+            status = i18n.t(
+                "multimodal.help_active_ram",
+                hex=raw_digest.hex(),
+                label=current,
             )
         elif current:
-            status = f"Texto ativo no campo: {current}"
+            status = i18n.t("multimodal.help_active_text", label=current)
         else:
-            status = "Nenhum código multimodal ativo (usando apenas CSPRNG do sistema)."
+            status = i18n.t("multimodal.help_inactive")
         self._show_alert(
-            "Como funciona o Código Multimodal (256 bits completos)",
-            f"{status}\n\n"
-            "• Todos os 256 bits (32 bytes) do SHA-256 dos sinais locais "
-            "(/sys, /proc, UEFI, armazenamento, PCI IDs, tempo em ns) + suas escolhas "
-            "+ sal CSPRNG entram integralmente na geração.\n"
-            "• O código 'multimodal:<16 hex>' no campo é apenas um rótulo visual curto.\n"
-            "• Anti-viés: entropia_final = os_entropy XOR "
-            "SHA-256(os_entropy || digest_256b || attempt).\n"
-            "• O bytearray de 256 bits é zerado da RAM imediatamente após gerar a carteira.",
+            i18n.t("multimodal.help_title"),
+            i18n.t("multimodal.help_body", status=status),
         )
 
     def _on_open_eli5(self) -> None:

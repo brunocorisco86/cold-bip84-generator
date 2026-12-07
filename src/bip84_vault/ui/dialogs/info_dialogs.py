@@ -176,7 +176,7 @@ def show_donations_dialog(
     on_copy: Callable[[str, str], None],
 ) -> None:
     """Abre modal de doações com logo SeedAegis, propósito, Don't Trust Verify e canais."""
-    dlg = Adw.Dialog(title="💛 Apoie o SeedAegis")
+    dlg = Adw.Dialog(title=i18n.t("donate.title"))
     dlg.set_content_width(600)
     dlg.set_content_height(660)
 
@@ -206,7 +206,7 @@ def show_donations_dialog(
     hero_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     hero_text.set_hexpand(True)
     title_lbl = Gtk.Label(
-        label="SeedAegis — Soberania Financeira 100% Offline",
+        label=i18n.t("donate.hero_title"),
         xalign=0.0,
         wrap=True,
     )
@@ -214,14 +214,7 @@ def show_donations_dialog(
     hero_text.append(title_lbl)
 
     appeal_lbl = Gtk.Label(
-        label=(
-            "Este software nasceu para tornar a geração de seeds Bitcoin simples, "
-            "segura (Air-Gap real e pacotes criptografados com senha), auditável e conferível — "
-            "100% gratuito, código aberto e sem nenhum rastreador.\n\n"
-            "Se o SeedAegis te trouxe paz de espírito para proteger seu patrimônio e o futuro "
-            "da sua família, qualquer satoshi doado ajuda a manter este trabalho independente, "
-            "evoluindo e livre para toda a comunidade."
-        ),
+        label=i18n.t("donate.appeal"),
         xalign=0.0,
         wrap=True,
     )
@@ -233,12 +226,7 @@ def show_donations_dialog(
     verify_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     verify_box.add_css_class("vault-card")
     verify_lbl = Gtk.Label(
-        label=(
-            '₿ "Don\'t trust, verify." — "Not your keys, not your coins."\n'
-            "Antes de movimentar valores relevantes, importe sua zpub (Watch-Only) no Electrum "
-            "ou Sparrow, envie uma pequena quantia de teste e confirme a recuperação usando "
-            "apenas seu backup offline."
-        ),
+        label=i18n.t("donate.verify_box"),
         xalign=0.0,
         wrap=True,
     )
@@ -263,19 +251,19 @@ def show_donations_dialog(
             qr_box.append(pic)
             page.append(qr_box)
         except Exception:
-            page.append(Gtk.Label(label="[QR indisponível]"))
+            page.append(Gtk.Label(label=i18n.t("results.qr_unavailable")))
 
         addr_lbl = Gtk.Label(label=addr, wrap=True, selectable=True)
         addr_lbl.add_css_class("mono-sm")
         addr_lbl.set_max_width_chars(56)
         page.append(addr_lbl)
 
-        copy_btn = Gtk.Button(label=f"📋 Copiar {label}")
+        copy_btn = Gtk.Button(label=i18n.t("donate.copy_btn", channel=label))
         copy_btn.add_css_class("suggested-action")
         copy_btn.set_halign(Gtk.Align.CENTER)
         copy_btn.connect(
             "clicked",
-            lambda _b, a=addr, lbl=label: on_copy(a, f"Endereço {lbl} copiado. Muito obrigado!"),
+            lambda _b, a=addr, lbl=label: on_copy(a, i18n.t("donate.copied_toast", channel=lbl)),
         )
         page.append(copy_btn)
 

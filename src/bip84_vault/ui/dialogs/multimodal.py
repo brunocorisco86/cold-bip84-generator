@@ -8,6 +8,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from bip84_vault import crypto_engine, network_guard
+from bip84_vault.i18n import t
 from bip84_vault.multimodal_catalog import MULTIMODAL_OPTIONS, MULTIMODAL_THEMES
 from bip84_vault.ui._gtk import Adw, Gtk
 
@@ -23,7 +24,7 @@ def show_multimodal_dialog(
     """Abre modal combinando telemetria local (/sys, /proc) e 31 categorias temáticas."""
     live = network_guard.collect_local_entropy_signals()
 
-    dlg = Adw.Dialog(title="Entropia Multimodal Air-Gapped")
+    dlg = Adw.Dialog(title=t("multimodal.title"))
     dlg.set_content_width(920)
     dlg.set_content_height(640)
 
@@ -48,22 +49,22 @@ def show_multimodal_dialog(
     hw_card.set_size_request(330, -1)
     cols.append(hw_card)
 
-    hw_title = Gtk.Label(label="TELEMETRIA DE HARDWARE & TEMPO", xalign=0.0)
+    hw_title = Gtk.Label(label=t("multimodal.hw_heading"), xalign=0.0)
     hw_title.add_css_class("section-heading")
     hw_card.append(hw_title)
 
     fields: dict[str, Gtk.Entry] = {}
     hw_specs = [
-        ("mac_address", "MAC-Address", live.get("mac_address", "")),
-        ("firmware", "Firmware / BIOS / Placa", live.get("firmware", "")),
-        ("uefi_certs", "UEFI / Certificados", live.get("uefi_certs", "")),
-        ("storage_fw", "Armazenamento / FW", live.get("storage_fw", "")),
-        ("pci_ids", "Hardware PCI IDs", live.get("pci_ids", "")),
-        ("processor", "Processador", live.get("processor", "")),
-        ("memory", "Memória RAM", live.get("memory", "")),
-        ("cpu_temp", "Temp. CPU", live.get("cpu_temp", "")),
-        ("tempo_atual", "TempoAtual (ns)", _now_str()),
-        ("random_salt", "Sal CSPRNG", secrets.token_hex(8)),
+        ("mac_address", t("multimodal.hw.mac_address"), live.get("mac_address", "")),
+        ("firmware", t("multimodal.hw.firmware"), live.get("firmware", "")),
+        ("uefi_certs", t("multimodal.hw.uefi_certs"), live.get("uefi_certs", "")),
+        ("storage_fw", t("multimodal.hw.storage_fw"), live.get("storage_fw", "")),
+        ("pci_ids", t("multimodal.hw.pci_ids"), live.get("pci_ids", "")),
+        ("processor", t("multimodal.hw.processor"), live.get("processor", "")),
+        ("memory", t("multimodal.hw.memory"), live.get("memory", "")),
+        ("cpu_temp", t("multimodal.hw.cpu_temp"), live.get("cpu_temp", "")),
+        ("tempo_atual", t("multimodal.hw.tempo_atual"), _now_str()),
+        ("random_salt", t("multimodal.hw.random_salt"), secrets.token_hex(8)),
     ]
 
     hw_scroll = Gtk.ScrolledWindow()
@@ -90,7 +91,9 @@ def show_multimodal_dialog(
     themes_card.set_hexpand(True)
     cols.append(themes_card)
 
-    themes_title = Gtk.Label(label=f"TEMAS & CATEGORIAS ({len(MULTIMODAL_OPTIONS)})", xalign=0.0)
+    themes_title = Gtk.Label(
+        label=t("multimodal.themes_heading", count=len(MULTIMODAL_OPTIONS)), xalign=0.0
+    )
     themes_title.add_css_class("section-heading")
     themes_card.append(themes_title)
 
@@ -101,7 +104,7 @@ def show_multimodal_dialog(
     themes_card.append(switcher)
     themes_card.append(stack)
 
-    for theme_name, cat_items in MULTIMODAL_THEMES:
+    for theme_idx, (theme_name, cat_items) in enumerate(MULTIMODAL_THEMES):
         tab_scroll = Gtk.ScrolledWindow()
         tab_scroll.set_vexpand(True)
         tab_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -112,18 +115,20 @@ def show_multimodal_dialog(
         tab_box.set_margin_start(4)
         tab_box.set_margin_end(4)
 
-        for key, label in cat_items:
+        for key, raw_label in cat_items:
+            loc_label = t(f"multimodal.cat.{key}")
+            cat_label = loc_label if loc_label != f"multimodal.cat.{key}" else raw_label
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            lbl = Gtk.Label(label=label, xalign=0.0)
+            lbl = Gtk.Label(label=cat_label, xalign=0.0)
             lbl.set_size_request(155, -1)
             lbl.add_css_class("mono-sm")
             entry = Gtk.Entry()
             entry.set_hexpand(True)
-            entry.set_placeholder_text("Livre ou clique em 🎲")
+            entry.set_placeholder_text(t("multimodal.entry_placeholder"))
             entry.add_css_class("mono-sm")
 
             roll_btn = Gtk.Button(label="🎲")
-            roll_btn.set_tooltip_text(f"Sortear opção de {label} via CSPRNG")
+            roll_btn.set_tooltip_text(t("multimodal.roll_tooltip", label=cat_label.rstrip(":：")))
             roll_btn.connect(
                 "clicked",
                 lambda _b, k=key, e=entry: _roll_single(k, e),
@@ -136,20 +141,22 @@ def show_multimodal_dialog(
             fields[key] = entry
 
         tab_scroll.set_child(tab_box)
-        stack.add_titled(tab_scroll, theme_name, theme_name)
+        loc_theme = t(f"multimodal.theme.{theme_idx}")
+        theme_title = loc_theme if loc_theme != f"multimodal.theme.{theme_idx}" else theme_name
+        stack.add_titled(tab_scroll, f"theme_{theme_idx}", theme_title)
 
     # Preview SHA-256 completo (64 hex = 256 bits) + botão Inspecionar Composição
     preview_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     root_box.append(preview_row)
 
-    preview_lbl = Gtk.Label(label="SHA-256 (256 bits): ...", xalign=0.0, selectable=True)
+    preview_lbl = Gtk.Label(label=t("multimodal.sha256_init"), xalign=0.0, selectable=True)
     preview_lbl.set_hexpand(True)
     preview_lbl.set_wrap(True)
     preview_lbl.add_css_class("mono-sm")
     preview_row.append(preview_lbl)
 
-    inspect_btn = Gtk.Button(label="🔍 Inspecionar Composição")
-    inspect_btn.set_tooltip_text("Ver todos os sinais que compõem os 256 bits e a fórmula final")
+    inspect_btn = Gtk.Button(label=t("multimodal.inspect_btn"))
+    inspect_btn.set_tooltip_text(t("multimodal.inspect_tooltip"))
     preview_row.append(inspect_btn)
 
     def _collect_signals() -> dict[str, str]:
@@ -158,7 +165,7 @@ def show_multimodal_dialog(
     def _refresh_preview() -> bytes:
         signals = _collect_signals()
         digest, hex_digest = crypto_engine.build_multimodal_entropy(signals)
-        preview_lbl.set_label(f"SHA-256 (256 bits completos): {hex_digest}")
+        preview_lbl.set_label(t("multimodal.sha256_full", hex=hex_digest))
         return digest
 
     def _show_composition(_btn: Gtk.Button) -> None:
@@ -166,8 +173,8 @@ def show_multimodal_dialog(
         try:
             digest, hex_digest = crypto_engine.build_multimodal_entropy(signals)
         except ValueError as exc:
-            err = Adw.AlertDialog(heading="Entropia inválida", body=str(exc))
-            err.add_response("ok", "OK")
+            err = Adw.AlertDialog(heading=t("multimodal.invalid_title"), body=str(exc))
+            err.add_response("ok", t("dialog.ok"))
             err.present(parent)
             return
 
@@ -175,29 +182,17 @@ def show_multimodal_dialog(
         ordered_payload = "|".join(f"{k}={signals.get(k, '').strip()}" for k in sorted(signals))
         payload_bytes = ordered_payload.encode("utf-8")
 
-        lines = [
-            "=== RESUMO CRIPTOGRÁFICO (256 BITS COMPLETOS) ===",
-            f"SHA-256 (64 hex = 32 bytes = 256 bits):\n  {hex_digest}",
-            (
-                f"Entrada bruta combinada: {len(payload_bytes)} bytes "
-                f"({len(active_items)} sinais ativos)"
-            ),
-            "",
-            "=== COMO COLABORA NA GERAÇÃO DA SEED ===",
-            "1. Todos os 32 bytes (256 bits) do SHA-256 acima são mantidos em bytearray efêmero.",
-            "2. O gerador criptográfico do sistema (secrets.token_bytes) gera 128 ou 256 bits.",
-            "3. A mistura anti-viés aplica:",
-            "     mixed = SHA-256(os_entropy || digest_256b || attempt)",
-            "     entropia_final = os_entropy XOR mixed[:16 ou :32]",
-            "4. O rótulo 'multimodal:<16 hex>' no campo principal é apenas um resumo visual;",
-            "   na geração entram TODOS os 256 bits (e o bytearray é zerado imediatamente após).",
-            "",
-            f"=== SINAIS ATIVOS QUE COLABORARAM ({len(active_items)}) ===",
-        ]
+        header_text = t(
+            "multimodal.comp_body",
+            hex_digest=hex_digest,
+            byte_len=len(payload_bytes),
+            active_count=len(active_items),
+        )
+        lines = [header_text]
         for key, val in active_items:
             lines.append(f"  • {key}: {val}")
 
-        comp_dlg = Adw.Dialog(title="Composição da Entropia Multimodal (256 bits)")
+        comp_dlg = Adw.Dialog(title=t("multimodal.comp_title"))
         comp_dlg.set_content_width(720)
         comp_dlg.set_content_height(560)
         comp_tb = Adw.ToolbarView()
@@ -259,8 +254,8 @@ def show_multimodal_dialog(
         try:
             digest = _refresh_preview()
         except ValueError as exc:
-            err = Adw.AlertDialog(heading="Entropia inválida", body=str(exc))
-            err.add_response("ok", "OK")
+            err = Adw.AlertDialog(heading=t("multimodal.invalid_title"), body=str(exc))
+            err.add_response("ok", t("dialog.ok"))
             err.present(parent)
             return
         code = f"multimodal:{digest.hex()[:16]}"
@@ -272,13 +267,13 @@ def show_multimodal_dialog(
     root_box.append(btn_row)
 
     presets: list[tuple[str, tuple[str, ...] | None]] = [
-        (f"🎲 Random Select ({len(MULTIMODAL_OPTIONS)})", None),
+        (t("multimodal.preset_all", count=len(MULTIMODAL_OPTIONS)), None),
         (
-            "🧬 Bio & Ciência",
+            t("multimodal.preset_bio"),
             ("organelas", "histologia", "aminoacidos", "medicamentos", "materia", "estacoes"),
         ),
         (
-            "🏛 História & Ficção",
+            t("multimodal.preset_history"),
             (
                 "historia",
                 "papas",
@@ -298,13 +293,13 @@ def show_multimodal_dialog(
         b.connect("clicked", lambda _b, ks=keys: _apply_preset(ks))
         btn_row.append(b)
 
-    hw_btn = Gtk.Button(label="🔄 Atualizar Hardware")
+    hw_btn = Gtk.Button(label=t("multimodal.refresh_hw"))
     hw_btn.connect("clicked", lambda _b: _refresh_hardware())
     btn_row.append(hw_btn)
 
     btn_row.append(Gtk.Box(hexpand=True))
 
-    apply_btn = Gtk.Button(label="✅ Aplicar Entropia")
+    apply_btn = Gtk.Button(label=t("multimodal.apply_btn"))
     apply_btn.add_css_class("suggested-action")
     apply_btn.connect("clicked", _submit)
     btn_row.append(apply_btn)

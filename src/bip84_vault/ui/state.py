@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from bip84_vault import crypto_engine, network_guard
+from bip84_vault.i18n import t
 from bip84_vault.memory_sanitizer import SecretSession, _zero_bytearray
 from bip84_vault.wallet_metrics import WalletMetrics
 
@@ -195,9 +196,13 @@ class VaultState:
         if not self.words:
             return ""
         if respect_hidden and self.seed_hidden:
-            return "[Tabela oculta — clique em Revelar para visualizar]"
+            return t("results.hidden_placeholder")
+        c_pos = t("results.md_col_pos")
+        c_word = t("results.md_col_word")
+        c_code = t("results.md_col_code")
+        c_bits = t("results.md_col_bits")
         lines = [
-            "| Pos | Palavra        | Cód. | Binário 11-bits |",
+            f"| {c_pos} | {c_word:<14} | {c_code} | {c_bits} |",
             "| --- | -------------- | ---- | --------------- |",
         ]
         for w in self.words:
@@ -208,46 +213,56 @@ class VaultState:
         if self.wallet is None:
             return ""
         w = self.wallet
-        zprv_display = "•••••••••••••••••••••••••••••••• (oculta)"
+        zprv_display = t("results.zprv_hidden")
         if self.zprv_visible:
             zprv_display = self.current_account_zprv() or zprv_display
         addrs = "\n".join(f"#{a.index}: {a.address}\n     pubkey: {a.pubkey}" for a in w.addresses)
         metrics_block = ""
         if self.metrics is not None:
             m = self.metrics
-            axes_lines = "\n".join(f"  - {desc}: {sc:.1f}/100" for _, desc, sc in m.detailed_axes)
+            axes_lines_list: list[str] = []
+            for short, desc, sc in m.detailed_axes:
+                key = f"metric.{short}.title"
+                label = t(key)
+                if label == key:
+                    label = desc
+                axes_lines_list.append(f"  - {label}: {sc:.1f}/100")
+            axes_lines = "\n".join(axes_lines_list)
             addr_line = ""
             if m.address_summary is not None:
                 s = m.address_summary
-                addr_line = (
-                    f"\n  Endereços ({s.evaluated_count} avaliados): "
-                    f"média {s.mean_naf_score:.1f}/100 | "
-                    f"{s.healthy_ratio_pct:.1f}% saudáveis"
+                addr_line = "\n" + t(
+                    "results.addresses_evaluated",
+                    count=s.evaluated_count,
+                    mean=s.mean_naf_score,
+                    healthy=s.healthy_ratio_pct,
                 )
-            metrics_block = (
-                f"\n\nNotas de Entropia & Curva ({m.overall_score:.1f}/100 · {m.status}):\n"
-                f"{axes_lines}{addr_line}"
-            )
+            loc_status = t(f"status.{m.status}")
+            heading = t("results.metrics_heading", score=m.overall_score, status=loc_status)
+            metrics_block = f"\n\n{heading}\n{axes_lines}{addr_line}"
+        addr_heading = t("results.addresses_heading")
         return self.with_simulation_warning(
             f"Fingerprint: [{w.master_fingerprint}]\n"
             f"Path:        {w.derivation_path}\n"
             f"zpub:        {w.zpub}\n"
             f"zprv:        {zprv_display}"
             f"{metrics_block}\n\n"
-            f"Endereços & Chaves Públicas:\n{addrs}"
+            f"{addr_heading}\n{addrs}"
         )
 
     def format_health_summary(self) -> tuple[str, str]:
         """Retorna (nivel, texto) onde nivel é 'idle'|'good'|'warn'|'danger'."""
         m = self.metrics
         if m is None:
-            return ("idle", "SAÚDE DA CARTEIRA: aguardando geração...")
+            return ("idle", t("results.health_idle"))
         rec_text = " ".join(m.recommendations)
+        loc_status = t(f"status.{m.status}")
+        msg = t("results.health_prefix", score=m.overall_score, status=loc_status, rec=rec_text)
         if m.status == "SAUDÁVEL":
-            return (
-                "good",
-                f"🟢 NOTA DE SAÚDE: {m.overall_score:.1f}/100 ({m.status}) — {rec_text}",
-            )
+            return ("good", f"🟢 {msg}")
+        if m.status == "ATENÇÃO":
+            return ("warn", f"🟡 {msg}")
+        return ("danger", f"🔴 {msg}")
         if m.status == "ATENÇÃO":
             return (
                 "warn",

@@ -417,22 +417,22 @@
 ### BL-1406 — Internacionalização do diálogo de Entropia Multimodal & Catálogo de Temas
 - **P1** · 1d · `ui-engineer`
 - Traduzir botões, cabeçalhos, labels, presets e categorias/temas (`multimodal_catalog.py` + `dialogs/multimodal.py`) nos 5 idiomas (`en`, `pt_BR`, `es`, `zh_CN`, `ru`).
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1407 — Internacionalização de cabeçalhos da Tabela Mnemônica, Artefatos Watch-Only & Revisão de nomes de arquivos
 - **P1** · 0,5d · `ui-engineer` + `export-engineer`
 - Traduzir cabeçalhos da tabela Markdown (`Pos | Palavra | Cód. | Binário`), texto de artefatos Watch-Only (`state.py`), banner de saúde/recomendações (`wallet_metrics.py`) e revisar padronização dos nomes de arquivos exportados.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1408 — Síntese de labels em Cirílico (`ru.json`) & Remoção de redundância de menus no HeaderBar
 - **P1** · 0,5d · `ui-engineer`
 - Encurtar textos de botões em `ru.json` que ficaram cortados na largura padrão e consolidar o menu do `HeaderBar` removendo a redundância entre o botão de engrenagem (`⚙`) e o menu de 3 pontos (`open-menu-symbolic`).
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1409 — Internacionalização do Modal Doar, Tooltips ELI5, Inspetor 256-bit & Telemetria/Categorias Novas
 - **P1** · 0,5d · `ui-engineer`
 - Traduzir nos 5 idiomas (`en`, `pt_BR`, `es`, `zh_CN`, `ru`, via skill `i18n-locales`): novo modal **💛 Doar** (propósito, apelo, bloco *Don't trust, verify*), todas as dicas **ELI5 em hover** das 4 zonas, máxima Bitcoin no Stepper, pop-up **🔍 Inspecionar Composição (256 bits)**, ajuda `❓` multimodal, novos campos de hardware (`UEFI / Certificados`, `Armazenamento / FW`, `Hardware PCI IDs`) e as 10 novas categorias (`corao`, `tribos_povos`, `fast_food`, `relogios`, `grifes`, `avioes`, `companhias_aereas`, `bancos`, `seguradoras`, `acoes_mercado`).
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ---
 

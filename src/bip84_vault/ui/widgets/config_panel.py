@@ -31,15 +31,9 @@ class ConfigPanel(Gtk.Box):
         row1.append(size_lbl)
 
         self._btn12 = Gtk.ToggleButton(label=t("config.words_12"))
-        self._btn12.set_tooltip_text(
-            "ELI5: 128 bits de aleatoriedade — muito seguro e mais rápido "
-            "de gravar em chapa de aço."
-        )
+        self._btn12.set_tooltip_text(t("tooltip.words_12"))
         self._btn24 = Gtk.ToggleButton(label=t("config.words_24"))
-        self._btn24.set_tooltip_text(
-            "ELI5: 256 bits de aleatoriedade — segurança máxima e resistência "
-            "pós-quântica (Grover)."
-        )
+        self._btn24.set_tooltip_text(t("tooltip.words_24"))
         self._btn24.set_group(self._btn12)
         self._btn12.set_active(True)
         linked = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
@@ -59,10 +53,7 @@ class ConfigPanel(Gtk.Box):
         row1.append(self._extra_entry)
 
         self._multimodal_btn = Gtk.Button(label=t("config.multimodal_btn"))
-        self._multimodal_btn.set_tooltip_text(
-            "ELI5: Mistura dados do seu hardware + suas escolhas pessoais ao gerador do sistema "
-            "via SHA-256 (256 bits completos, sem enfraquecer a entropia)."
-        )
+        self._multimodal_btn.set_tooltip_text(t("tooltip.multimodal"))
         self._multimodal_btn.connect("clicked", lambda _b: on_open_multimodal())
         row1.append(self._multimodal_btn)
 
@@ -72,10 +63,7 @@ class ConfigPanel(Gtk.Box):
         row1.append(help_btn)
 
         self._gen_btn = Gtk.Button(label=t("config.generate_btn"))
-        self._gen_btn.set_tooltip_text(
-            "ELI5: Cria uma nova carteira Bitcoin 100% offline com auditoria "
-            "matemática de 6 métricas."
-        )
+        self._gen_btn.set_tooltip_text(t("tooltip.generate"))
         self._gen_btn.add_css_class("suggested-action")
         self._gen_btn.connect("clicked", lambda _b: on_generate())
         row1.append(self._gen_btn)
@@ -85,10 +73,7 @@ class ConfigPanel(Gtk.Box):
         self.append(row2)
 
         self._pass_check = Gtk.CheckButton(label=t("config.passphrase_check"))
-        self._pass_check.set_tooltip_text(
-            "ELI5: Uma senha extra (25ª palavra) que cria um cofre secreto diferente para a mesma "
-            "seed. Jamais é gravada nos arquivos — se esquecer, os fundos são irrecuperáveis."
-        )
+        self._pass_check.set_tooltip_text(t("tooltip.passphrase"))
         self._pass_check.connect("toggled", self._on_pass_toggled)
         row2.append(self._pass_check)
 

@@ -55,7 +55,10 @@ def show_multimodal_dialog(
     fields: dict[str, Gtk.Entry] = {}
     hw_specs = [
         ("mac_address", "MAC-Address", live.get("mac_address", "")),
-        ("firmware", "Firmware / BIOS", live.get("firmware", "")),
+        ("firmware", "Firmware / BIOS / Placa", live.get("firmware", "")),
+        ("uefi_certs", "UEFI / Certificados", live.get("uefi_certs", "")),
+        ("storage_fw", "Armazenamento / FW", live.get("storage_fw", "")),
+        ("pci_ids", "Hardware PCI IDs", live.get("pci_ids", "")),
         ("processor", "Processador", live.get("processor", "")),
         ("memory", "Memória RAM", live.get("memory", "")),
         ("cpu_temp", "Temp. CPU", live.get("cpu_temp", "")),
@@ -153,7 +156,16 @@ def show_multimodal_dialog(
 
     def _refresh_hardware() -> None:
         fresh = network_guard.collect_local_entropy_signals()
-        for hw_key in ("mac_address", "firmware", "processor", "memory", "cpu_temp"):
+        for hw_key in (
+            "mac_address",
+            "firmware",
+            "uefi_certs",
+            "storage_fw",
+            "pci_ids",
+            "processor",
+            "memory",
+            "cpu_temp",
+        ):
             fields[hw_key].set_text(fresh[hw_key])
         fields["tempo_atual"].set_text(_now_str())
         _refresh_preview()

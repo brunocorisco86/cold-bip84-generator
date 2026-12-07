@@ -7,6 +7,7 @@ Usa somente leitura de ``/sys/class/net`` e chamadas a ``nmcli``/``rfkill``
 
 from __future__ import annotations
 
+import hashlib
 import os
 import platform
 import subprocess
@@ -58,10 +59,116 @@ def _read_text_safe(path: Path) -> str:
 
 def _read_firmware_info(dmi_path: Path) -> str:
     parts = [
-        _read_text_safe(dmi_path / name) for name in ("product_name", "bios_version", "bios_date")
+        _read_text_safe(dmi_path / name)
+        for name in (
+            "sys_vendor",
+            "product_name",
+            "board_vendor",
+            "board_name",
+            "bios_vendor",
+            "bios_version",
+            "bios_date",
+        )
     ]
-    clean = [p for p in parts if p]
+    clean: list[str] = []
+    for p in parts:
+        if p and p not in clean:
+            clean.append(p)
     return " | ".join(clean) if clean else f"kernel-{platform.release()}"
+
+
+def _read_uefi_certs_info(efi_path: Path) -> str:
+    """Lê status UEFI/SecureBoot e hash SHA-256 dos certificados públicos (PK/KEK/db)."""
+    if not efi_path.is_dir():
+        return "Legacy BIOS (sem UEFI)"
+    efivars = efi_path / "efivars"
+    if not efivars.is_dir():
+        return "UEFI (efivars indisponível)"
+
+    h = hashlib.sha256()
+    found_vars: list[str] = []
+    secure_boot = "unknown"
+    try:
+        entries = sorted(efivars.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return "UEFI (efivars restrito)"
+
+    for item in entries:
+        if item.name.startswith("SecureBoot-"):
+            try:
+                raw = item.read_bytes()
+                if raw:
+                    secure_boot = "ON" if raw[-1] == 1 else "OFF"
+                    h.update(raw)
+            except OSError:
+                pass
+        elif item.name.startswith(("PK-", "KEK-", "db-", "dbx-")):
+            try:
+                raw = item.read_bytes()
+                h.update(item.name.encode("utf-8"))
+                h.update(raw)
+                found_vars.append(item.name.split("-", 1)[0])
+            except OSError:
+                pass
+
+    if not found_vars and secure_boot == "unknown":
+        return "UEFI (sem efivars públicos)"
+    vars_tag = ",".join(sorted(set(found_vars))) or "none"
+    return f"UEFI SecureBoot={secure_boot} certs[{vars_tag}] sha256:{h.hexdigest()[:16]}"
+
+
+def _read_storage_info(block_path: Path) -> str:
+    """Lê modelo e revisão de firmware dos discos físicos (NVMe/SATA/MMC/VirtIO)."""
+    if not block_path.is_dir():
+        return "indisponível"
+    ignored = ("loop", "ram", "dm-", "zram", "sr", "fd")
+    disks: list[str] = []
+    try:
+        entries = sorted(block_path.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return "indisponível"
+
+    for dev in entries:
+        if dev.name.startswith(ignored):
+            continue
+        dev_dir = dev / "device"
+        if not dev_dir.is_dir():
+            continue
+        vendor = _read_text_safe(dev_dir / "vendor")
+        model = _read_text_safe(dev_dir / "model")
+        fw = _read_text_safe(dev_dir / "firmware_rev") or _read_text_safe(dev_dir / "rev")
+        label = " ".join(p for p in (vendor, model) if p)
+        if label:
+            entry_str = f"{dev.name}:{label}" + (f" (fw:{fw})" if fw else "")
+            disks.append(entry_str)
+            if len(disks) >= 3:
+                break
+    return "; ".join(disks) or "indisponível"
+
+
+def _read_pci_fingerprint(pci_path: Path) -> str:
+    """Gera digest SHA-256 curto dos IDs de fabricante/dispositivo PCI do host."""
+    if not pci_path.is_dir():
+        return "indisponível"
+    try:
+        devs = sorted(pci_path.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return "indisponível"
+
+    h = hashlib.sha256()
+    count = 0
+    for dev in devs:
+        vendor = _read_text_safe(dev / "vendor")
+        device = _read_text_safe(dev / "device")
+        if vendor and device:
+            sub_v = _read_text_safe(dev / "subsystem_vendor")
+            sub_d = _read_text_safe(dev / "subsystem_device")
+            cls = _read_text_safe(dev / "class")
+            h.update(f"{dev.name}:{vendor}:{device}:{sub_v}:{sub_d}:{cls}\n".encode())
+            count += 1
+    if count == 0:
+        return "indisponível"
+    return f"{count} PCI devs · sha256:{h.hexdigest()[:16]}"
 
 
 def _read_processor_info(proc_path: Path) -> str:
@@ -110,8 +217,11 @@ def collect_local_entropy_signals(
     dmi_path: Path = Path("/sys/class/dmi/id"),
     proc_path: Path = Path("/proc"),
     thermal_path: Path = Path("/sys/class/thermal"),
+    efi_path: Path = Path("/sys/firmware/efi"),
+    block_path: Path = Path("/sys/block"),
+    pci_path: Path = Path("/sys/bus/pci/devices"),
 ) -> dict[str, str]:
-    """Coleta telemetria local de hardware air-gapped (< 2 ms, zero subprocessos)."""
+    """Coleta telemetria local de hardware/firmware air-gapped (< 5 ms, zero subprocessos)."""
     macs: list[str] = []
     if sys_net_path.is_dir():
         for iface in sorted(sys_net_path.iterdir(), key=lambda p: p.name):
@@ -124,6 +234,9 @@ def collect_local_entropy_signals(
     return {
         "mac_address": ", ".join(macs) or "desconhecido",
         "firmware": _read_firmware_info(dmi_path),
+        "uefi_certs": _read_uefi_certs_info(efi_path),
+        "storage_fw": _read_storage_info(block_path),
+        "pci_ids": _read_pci_fingerprint(pci_path),
         "processor": _read_processor_info(proc_path),
         "memory": _read_memory_info(proc_path),
         "cpu_temp": _read_cpu_temp(thermal_path),

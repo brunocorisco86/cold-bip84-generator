@@ -495,14 +495,29 @@ class VaultWindow(Adw.ApplicationWindow):
         def _on_changed(entry: Gtk.Entry) -> None:
             dlg.set_response_enabled("confirm", entry.get_text().strip() == "BITCOIN")
 
+        def _on_activate(entry: Gtk.Entry) -> None:
+            if entry.get_text().strip() == "BITCOIN":
+                dlg.close()
+                on_confirm()
+
         confirm_entry.connect("changed", _on_changed)
+        confirm_entry.connect("activate", _on_activate)
 
         def _on_resp(_d: Adw.AlertDialog, resp: str) -> None:
             if resp == "confirm" and confirm_entry.get_text().strip() == "BITCOIN":
                 on_confirm()
 
         dlg.connect("response", _on_resp)
+        self.present()
         dlg.present(self)
+
+        def _focus_entry() -> bool:
+            if confirm_entry.get_mapped():
+                confirm_entry.grab_focus()
+            return False
+
+        GLib.idle_add(_focus_entry)
+        GLib.timeout_add(80, _focus_entry)
 
     # ------------------------------------------------------------------
     # Interlock: Sanitizar RAM/Clipboard & Religar Rede (CA-03)

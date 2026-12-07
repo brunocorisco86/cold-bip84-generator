@@ -574,6 +574,9 @@ def test_bl501_multimodal_entropy_signals_and_mnemonic(tmp_path, monkeypatch):
     assert set(host_signals.keys()) == {
         "mac_address",
         "firmware",
+        "uefi_certs",
+        "storage_fw",
+        "pci_ids",
         "processor",
         "memory",
         "cpu_temp",
@@ -610,8 +613,20 @@ def test_bl1101_hardware_telemetry_and_31_multimodal_categories(tmp_path):
     from bip84_vault.multimodal_catalog import MULTIMODAL_THEMES
     from bip84_vault.ui_main import MULTIMODAL_OPTIONS
 
-    assert len(MULTIMODAL_OPTIONS) == 33
-    assert "corao" in MULTIMODAL_OPTIONS and "tribos_povos" in MULTIMODAL_OPTIONS
+    assert len(MULTIMODAL_OPTIONS) == 41
+    for required_cat in (
+        "corao",
+        "tribos_povos",
+        "fast_food",
+        "relogios",
+        "grifes",
+        "avioes",
+        "companhias_aereas",
+        "bancos",
+        "seguradoras",
+        "acoes_mercado",
+    ):
+        assert required_cat in MULTIMODAL_OPTIONS
     for category, pool in MULTIMODAL_OPTIONS.items():
         assert len(pool) >= 24, f"{category} tem menos de 24 opções"
 

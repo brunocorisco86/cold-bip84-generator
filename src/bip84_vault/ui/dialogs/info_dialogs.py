@@ -63,12 +63,12 @@ def show_eli5_dialog(parent: Gtk.Window, metrics: WalletMetrics) -> None:
         header_lbl.add_css_class("health-danger")
     box.append(header_lbl)
 
-    scores_map = {code: (desc, score) for code, desc, score in metrics.detailed_axes}
-    for code, title, eli5_text in ELI5_METRIC_DOCS:
-        _desc, score = scores_map.get(code, (title, 0.0))
+    scores_map = dict(metrics.axes)
+    for code, (title, eli5_text) in ELI5_METRIC_DOCS.items():
+        score = scores_map.get(code, 0.0)
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         card.add_css_class("vault-card")
-        lbl_t = Gtk.Label(label=f"{code} · {title} — {score:.1f}/100", xalign=0.0, wrap=True)
+        lbl_t = Gtk.Label(label=f"{title} — {score:.1f}/100", xalign=0.0, wrap=True)
         lbl_t.add_css_class("section-heading")
         card.append(lbl_t)
         lbl_b = Gtk.Label(label=eli5_text, xalign=0.0, wrap=True)

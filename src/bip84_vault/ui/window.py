@@ -397,27 +397,60 @@ class VaultWindow(Adw.ApplicationWindow):
     def _on_export_bundle(self) -> None:
         if not (self.state.can_export and self.state.wallet):
             return
-        wallet = self.state.wallet
-        words = list(self.state.words)
-        metrics = self.state.metrics
-        has_pass = self.state.has_passphrase
-        out_dir = self.state.export_dir
-        account_zprv = self.state.current_account_zprv()
 
-        def _work() -> Path:
-            return exporter.export_cold_bundle(
-                wallet,
-                words,
-                passphrase_enabled=has_pass,
-                outdir=out_dir,
-                account_zprv=account_zprv,
-                metrics=metrics,
-            )
+        dlg = Adw.AlertDialog(
+            heading="Criptografar Pacote Completo (Opcional)",
+            body=(
+                f"Destino: {self.state.export_dir}\n\n"
+                "Digite uma senha para criptografar em AES-256 (.tar.gz.gpg) "
+                "ou deixe em branco para gerar um arquivo .zip sem senha:"
+            ),
+        )
+        extra_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        pwd_entry = Gtk.PasswordEntry(placeholder_text="Senha AES-256 (opcional)")
+        pwd_entry.set_show_peek_icon(True)
+        extra_box.append(pwd_entry)
 
-        def _done(path: Path) -> None:
-            self.show_toast(f"📦 Pacote completo salvo em {path.name}", timeout=5)
+        include_zprv = Gtk.CheckButton(label="Incluir zprv da conta na Ficha Cold (opcional)")
+        include_zprv.set_active(False)
+        extra_box.append(include_zprv)
+        dlg.set_extra_child(extra_box)
 
-        self._run_async("Gerando pacote completo Air-Gapped…", _work, _done)
+        dlg.add_response("cancel", "Cancelar")
+        dlg.add_response("export", "📦 Exportar Pacote")
+        dlg.set_response_appearance("export", Adw.ResponseAppearance.SUGGESTED)
+        dlg.set_default_response("export")
+
+        def _on_resp(_d: Adw.AlertDialog, resp: str) -> None:
+            if resp != "export" or self.state.wallet is None:
+                return
+            pwd = pwd_entry.get_text() or None
+            wallet = self.state.wallet
+            words = list(self.state.words)
+            metrics = self.state.metrics
+            has_pass = self.state.has_passphrase
+            out_dir = self.state.export_dir
+            account_zprv = self.state.current_account_zprv() if include_zprv.get_active() else None
+
+            def _work() -> Path:
+                return exporter.export_cold_bundle(
+                    wallet,
+                    words,
+                    passphrase_enabled=has_pass,
+                    outdir=out_dir,
+                    bundle_password=pwd,
+                    account_zprv=account_zprv,
+                    metrics=metrics,
+                )
+
+            def _done(path: Path) -> None:
+                kind = "criptografado (.tar.gz.gpg)" if pwd else "(.zip)"
+                self.show_toast(f"📦 Pacote {kind} salvo em {path.name}", timeout=5)
+
+            self._run_async("Gerando pacote completo Air-Gapped…", _work, _done)
+
+        dlg.connect("response", _on_resp)
+        dlg.present(self)
 
     # ------------------------------------------------------------------
     # Interlock: Sanitizar RAM/Clipboard & Religar Rede (CA-03)

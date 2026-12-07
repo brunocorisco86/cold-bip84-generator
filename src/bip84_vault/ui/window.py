@@ -429,6 +429,24 @@ class VaultWindow(Adw.ApplicationWindow):
         include_zprv = Gtk.CheckButton(label=i18n.t("dialog.bundle_include_zprv"))
         include_zprv.set_active(False)
         extra_box.append(include_zprv)
+
+        include_pass: Gtk.CheckButton | None = None
+        if self.state.has_passphrase:
+            include_pass = Gtk.CheckButton(label=i18n.t("dialog.bundle_include_passphrase"))
+            include_pass.set_active(False)
+            include_pass.set_sensitive(False)
+
+            def _sync_pass_chk(
+                entry: Gtk.PasswordEntry, chk: Gtk.CheckButton = include_pass
+            ) -> None:
+                has_pwd = bool(entry.get_text())
+                chk.set_sensitive(has_pwd)
+                if not has_pwd:
+                    chk.set_active(False)
+
+            pwd_entry.connect("changed", _sync_pass_chk)
+            extra_box.append(include_pass)
+
         dlg.set_extra_child(extra_box)
 
         dlg.add_response("cancel", i18n.t("dialog.cancel"))
@@ -446,6 +464,11 @@ class VaultWindow(Adw.ApplicationWindow):
             has_pass = self.state.has_passphrase
             out_dir = self.state.export_dir
             account_zprv = self.state.current_account_zprv() if include_zprv.get_active() else None
+            account_pass = (
+                self.state.current_passphrase()
+                if (pwd and include_pass is not None and include_pass.get_active())
+                else None
+            )
 
             def _work() -> Path:
                 return exporter.export_cold_bundle(
@@ -455,6 +478,7 @@ class VaultWindow(Adw.ApplicationWindow):
                     outdir=out_dir,
                     bundle_password=pwd,
                     account_zprv=account_zprv,
+                    account_passphrase=account_pass,
                     metrics=metrics,
                 )
 
@@ -662,7 +686,12 @@ class VaultWindow(Adw.ApplicationWindow):
             self._sync_ui()
             self.show_toast("✅ Backup validado! Exportação liberada (Passo 4).")
 
-        show_sanity_dialog(self, self.state.words, on_success=_on_ok)
+        show_sanity_dialog(
+            self,
+            self.state.words,
+            on_success=_on_ok,
+            expected_passphrase=self.state.current_passphrase(),
+        )
 
     def _on_open_multimodal(self) -> None:
         def _on_apply(digest: bytes, code: str) -> None:

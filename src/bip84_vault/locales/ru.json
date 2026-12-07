@@ -250,5 +250,13 @@
   "multimodal.cat.companhias_aereas": "Авиакомпания:",
   "multimodal.cat.bancos": "Банк:",
   "multimodal.cat.seguradoras": "Страховая:",
-  "multimodal.cat.acoes_mercado": "Акция NASDAQ/S&P:"
+  "multimodal.cat.acoes_mercado": "Акция NASDAQ/S&P:",
+  "metric.Disp.title": "M6 — Распределение Колмогорова–Смирнова в E(Fp) и Chain Code",
+  "metric.Disp.body": "Проверяет равномерность распределения производных публичных ключей и BIP32 chain code в группе secp256k1 без структурных смещений.",
+  "warning.simulation_ascii": "====================================================================\n!!!  ВНИМАНИЕ — РЕЖИМ СИМУЛЯЦИИ (ВОЗМОЖЕН ДОСТУП К СЕТИ)         !!!\n!!!  КОШЕЛЁК ТОЛЬКО ДЛЯ ТЕСТОВ — НЕ ОТПРАВЛЯЙТЕ РЕАЛЬНЫЕ BTC     !!!\n====================================================================\n\n",
+  "dialog.sanity_pass_note": "⚠ Этот кошелёк использует BIP39 Passphrase (25-е слово). Она НЕ отображается в таблице — запишите её отдельно и подтвердите ниже:",
+  "dialog.sanity_pass_placeholder": "Подтвердите BIP39 Passphrase (точно)",
+  "dialog.sanity_pass_wrong": "❌ BIP39 Passphrase не совпадает. Проверьте регистр и пробелы.",
+  "dialog.bundle_include_passphrase": "Включить passphrase_<fp>.txt.gpg (AES-256 с тем же паролем)",
+  "results.passphrase_active_note": "Passphrase:  АКТИВНА (доступна как passphrase_{fp}.txt.gpg при экспорте с паролем)"
 }

@@ -555,6 +555,31 @@ def test_derive_account_zprv_and_optional_cold_html_toggle(tmp_path):
     assert all(line.startswith("✅") for line in report)
     assert zprv not in files[f"watch_only_{w.master_fingerprint}.json"].decode("utf-8")
 
+    # Passphrase nunca pode ir para .zip sem senha
+    with pytest.raises(ValueError, match="Proibido"):
+        exporter.export_cold_bundle(
+            w, table, True, tmp_path / "bad_zip", account_passphrase="TREZOR"
+        )
+
+    # Com senha GPG, inclui passphrase_<fp>.txt.gpg criptografado em AES-256
+    import shutil
+
+    if shutil.which("gpg") is not None:
+        gpg_path = exporter.export_cold_bundle(
+            w,
+            table,
+            True,
+            tmp_path / "gpg_pass",
+            bundle_password="pkg-secret-pass",
+            account_passphrase="TREZOR",
+        )
+        g_report, g_files = exporter.audit_and_extract_bundle(gpg_path, password="pkg-secret-pass")
+        pass_member = f"passphrase_{w.master_fingerprint}.txt.gpg"
+        assert pass_member in g_files
+        assert f"passphrase_{w.master_fingerprint}.txt" not in g_files
+        assert b"TREZOR" not in g_files[pass_member]
+        assert any(pass_member in line for line in g_report)
+
 
 def test_bl501_multimodal_entropy_signals_and_mnemonic(tmp_path, monkeypatch):
     net = tmp_path / "net"

@@ -184,7 +184,7 @@ class VaultState:
     # Formatação de texto (100% compatível com v0.2.0)
     # ------------------------------------------------------------------
     def with_simulation_warning(self, text: str) -> str:
-        return (SIMULATION_ASCII_WARNING + text) if self.simulation_mode else text
+        return (t("warning.simulation_ascii") + text) if self.simulation_mode else text
 
     def format_seed_codes_line(self) -> str:
         """Retorna os códigos 0001–2048 separados por espaço para colar na recuperação."""
@@ -241,11 +241,17 @@ class VaultState:
             heading = t("results.metrics_heading", score=m.overall_score, status=loc_status)
             metrics_block = f"\n\n{heading}\n{axes_lines}{addr_line}"
         addr_heading = t("results.addresses_heading")
+        pass_line = (
+            f"\n{t('results.passphrase_active_note', fp=w.master_fingerprint)}"
+            if self.has_passphrase
+            else ""
+        )
         return self.with_simulation_warning(
             f"Fingerprint: [{w.master_fingerprint}]\n"
             f"Path:        {w.derivation_path}\n"
             f"zpub:        {w.zpub}\n"
             f"zprv:        {zprv_display}"
+            f"{pass_line}"
             f"{metrics_block}\n\n"
             f"{addr_heading}\n{addrs}"
         )

@@ -879,9 +879,14 @@ def export_cold_bundle(
     bundle_password: str | None = None,
     *,
     account_zprv: str | None = None,
+    account_passphrase: str | None = None,
     metrics: WalletMetrics | None = None,
 ) -> Path:
     """Empacota Cold + Wordlist + Watch-Only + Relatório ELI5 em ``.zip`` ou ``.tar.gz.gpg``."""
+    if account_passphrase and not bundle_password:
+        raise ValueError(
+            "Proibido exportar passphrase em pacote .zip sem senha (use senha AES-256)."
+        )
     outdir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         staging = Path(tmp)
@@ -906,6 +911,25 @@ def export_cold_bundle(
             artifacts.append(export_seed_qr_png(wallet, words, staging))
         except ImportError:
             pass
+
+        if account_passphrase and bundle_password:
+            pass_txt = staging / f"passphrase_{wallet.master_fingerprint}.txt"
+            pass_gpg = staging / f"passphrase_{wallet.master_fingerprint}.txt.gpg"
+            pass_txt.write_text(
+                f"SeedAegis — BIP39 Passphrase (25th word)\n"
+                f"Master Fingerprint: [{wallet.master_fingerprint}]\n"
+                f"Passphrase: {account_passphrase}\n",
+                encoding="utf-8",
+            )
+            res_p = _run_gpg(
+                ["--symmetric", "--cipher-algo", "AES256", "-o", str(pass_gpg), str(pass_txt)],
+                bundle_password,
+            )
+            pass_txt.unlink(missing_ok=True)
+            if res_p.returncode != 0:
+                raise RuntimeError(f"Falha ao criptografar passphrase: {res_p.stderr.strip()}")
+            artifacts.append(pass_gpg)
+
         artifacts.append(export_bundle_checksums(artifacts, staging))
         if not bundle_password:
             target = outdir / f"cold_bundle_{wallet.master_fingerprint}.zip"
@@ -1011,6 +1035,8 @@ def _audit_archive_member(name: str, raw_bytes: bytes, secret_words: set[str] | 
             raise ValueError(f"{name}: assinatura PDF inválida.")
         return [f"✅ {name}: Whitepaper Bitcoin PDF válido ({len(raw_bytes)} bytes)."]
     if name.endswith(".txt"):
+        if name.startswith("passphrase_"):
+            raise ValueError(f"{name}: passphrase em texto claro é proibida (use .txt.gpg).")
         text = raw_bytes.decode("utf-8")
         if name.startswith("descriptor_") and secret_words:
             tokens = set(re.findall(r"[a-z]+", text.lower()))
@@ -1018,6 +1044,8 @@ def _audit_archive_member(name: str, raw_bytes: bytes, secret_words: set[str] | 
             if leaked:
                 raise ValueError(f"{name}: vazamento detectado ({leaked}).")
         return [f"✅ {name}: Documento texto válido ({len(raw_bytes)} bytes)."]
+    if name.startswith("passphrase_") and name.endswith(".txt.gpg"):
+        return [f"🔐 {name}: Backup criptografado AES-256 da BIP39 Passphrase presente."]
     if name == "CHECKSUMS.sha256":
         return [f"✅ {name}: Manifesto de integridade SHA-256 presente."]
     return []

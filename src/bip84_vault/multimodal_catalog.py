@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
+
+from bip84_vault.i18n import get_locale, normalize_locale
+
 MULTIMODAL_OPTIONS: dict[str, tuple[str, ...]] = {
     # --- Biologia & Saúde ---
     "organelas": (
@@ -1178,3 +1184,22 @@ MULTIMODAL_THEMES: tuple[tuple[str, list[tuple[str, str]]], ...] = (
         ],
     ),
 )
+
+_MULTIMODAL_ITEMS_PATH = Path(__file__).resolve().parent / "locales" / "multimodal_items.json"
+
+
+@lru_cache(maxsize=1)
+def _load_localized_items() -> dict[str, dict[str, list[str]]]:
+    if not _MULTIMODAL_ITEMS_PATH.is_file():
+        return {}
+    return json.loads(_MULTIMODAL_ITEMS_PATH.read_text(encoding="utf-8"))
+
+
+def get_localized_options(category: str, locale: str | None = None) -> tuple[str, ...]:
+    """Retorna opções de ``category`` no idioma ativo (fallback para ``MULTIMODAL_OPTIONS``)."""
+    loc = normalize_locale(locale) if locale else get_locale()
+    if loc != "pt_BR":
+        pool = _load_localized_items().get(loc, {}).get(category)
+        if pool:
+            return tuple(pool)
+    return MULTIMODAL_OPTIONS[category]

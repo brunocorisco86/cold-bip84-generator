@@ -147,5 +147,25 @@ def test_multimodal_categories_and_state_format_are_translated_in_all_locales():
         assert i18n.t("results.md_col_word") in md
         pub = state.format_public_artifacts()
         assert i18n.t("results.addresses_heading") in pub
+        # M6 (Disp) deve estar traduzido em todos os idiomas (nunca cair em português fora de pt_BR)
+        assert i18n.t("metric.Disp.title") in pub
+        if loc != "pt_BR":
+            assert "Dispersão Grupo" not in pub
+        state.simulation_mode = True
+        sim_pub = state.format_public_artifacts()
+        assert i18n.t("warning.simulation_ascii") in sim_pub
+        if loc != "pt_BR":
+            assert "ATENÇÃO — MODO SIMULAÇÃO" not in sim_pub
         _lvl, health = state.format_health_summary()
         assert i18n.t(f"status.{metrics.status}") in health
+
+
+def test_multimodal_localized_options_in_all_locales():
+    from bip84_vault.multimodal_catalog import MULTIMODAL_OPTIONS, get_localized_options
+
+    for loc in i18n.SUPPORTED_LOCALES:
+        for cat in ("materia", "estacoes", "cardeais", "cores", "animal"):
+            opts = get_localized_options(cat, locale=loc)
+            assert len(opts) == len(MULTIMODAL_OPTIONS[cat])
+            if loc != "pt_BR":
+                assert opts != MULTIMODAL_OPTIONS[cat]

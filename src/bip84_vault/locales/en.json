@@ -250,5 +250,13 @@
   "multimodal.cat.companhias_aereas": "Airline:",
   "multimodal.cat.bancos": "Bank Institution:",
   "multimodal.cat.seguradoras": "Insurance Company:",
-  "multimodal.cat.acoes_mercado": "NASDAQ / S&P 500 Stock:"
+  "multimodal.cat.acoes_mercado": "NASDAQ / S&P 500 Stock:",
+  "metric.Disp.title": "M6 — Kolmogorov–Smirnov Dispersion in E(Fp) & Chain Code",
+  "metric.Disp.body": "Verifies uniform dispersion of derived public keys and BIP32 chain code across the secp256k1 group so no structural bias leaks into receiving addresses.",
+  "warning.simulation_ascii": "====================================================================\n!!!  WARNING — SIMULATION MODE ACTIVE (MACHINE POSSIBLY ONLINE)  !!!\n!!!  WALLET GENERATED FOR TESTING ONLY — DO NOT SEND REAL FUNDS  !!!\n====================================================================\n\n",
+  "dialog.sanity_pass_note": "⚠ This wallet uses a BIP39 Passphrase (25th word). It is NOT printed in the seed table — write it down separately and confirm it below:",
+  "dialog.sanity_pass_placeholder": "Confirm BIP39 Passphrase (exact match)",
+  "dialog.sanity_pass_wrong": "❌ BIP39 Passphrase does not match. Check capitalization and spacing.",
+  "dialog.bundle_include_passphrase": "Include passphrase_<fp>.txt.gpg (AES-256 encrypted with the same password)",
+  "results.passphrase_active_note": "Passphrase:  ACTIVE (available as passphrase_{fp}.txt.gpg when exporting an encrypted bundle)"
 }

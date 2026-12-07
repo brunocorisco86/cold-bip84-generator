@@ -250,5 +250,13 @@
   "multimodal.cat.companhias_aereas": "航空公司：",
   "multimodal.cat.bancos": "银行机构：",
   "multimodal.cat.seguradoras": "保险公司：",
-  "multimodal.cat.acoes_mercado": "纳斯达克/标普股票："
+  "multimodal.cat.acoes_mercado": "纳斯达克/标普股票：",
+  "metric.Disp.title": "M6 — 椭圆曲线群 E(Fp) 与 Chain Code 的 KS 离散度",
+  "metric.Disp.body": "验证派生公钥和 BIP32 chain code 在 secp256k1 群中的均匀分布，确保收款地址不存在结构性偏差。",
+  "warning.simulation_ascii": "====================================================================\n!!!  警告 — 模拟测试模式已开启（设备可能处于联网状态）             !!!\n!!!  此钱包仅用于测试 — 切勿转入任何真实比特币资金               !!!\n====================================================================\n\n",
+  "dialog.sanity_pass_note": "⚠ 此钱包启用了 BIP39 密码短语（第 25 个词）。它不会出现在助记词表中 — 请单独抄写并在下方确认：",
+  "dialog.sanity_pass_placeholder": "确认 BIP39 密码短语（完全一致）",
+  "dialog.sanity_pass_wrong": "❌ BIP39 密码短语不匹配。请检查大小写和空格。",
+  "dialog.bundle_include_passphrase": "包含 passphrase_<fp>.txt.gpg（使用相同密码进行 AES-256 加密）",
+  "results.passphrase_active_note": "密码短语：   已启用（导出加密备份包时可生成 passphrase_{fp}.txt.gpg）"
 }

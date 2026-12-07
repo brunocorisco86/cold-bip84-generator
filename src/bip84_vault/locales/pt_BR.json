@@ -250,5 +250,13 @@
   "multimodal.cat.companhias_aereas": "Empresa Aérea:",
   "multimodal.cat.bancos": "Instituição Bancária:",
   "multimodal.cat.seguradoras": "Empresa de Seguros:",
-  "multimodal.cat.acoes_mercado": "Ação NASDAQ / S&P 500:"
+  "multimodal.cat.acoes_mercado": "Ação NASDAQ / S&P 500:",
+  "metric.Disp.title": "M6 — Dispersão Kolmogorov–Smirnov em E(Fp) & Chain Code",
+  "metric.Disp.body": "Confere se as chaves públicas derivadas e o chain code BIP32 estão uniformemente dispersos no grupo secp256k1, sem viés estrutural nos endereços.",
+  "warning.simulation_ascii": "====================================================================\n!!!  ATENÇÃO — MODO SIMULAÇÃO ATIVO (MÁQUINA POSSIVELMENTE ONLINE) !!!\n!!!  CARTEIRA GERADA APENAS PARA TESTES — NÃO ENVIE FUNDOS REAIS   !!!\n====================================================================\n\n",
+  "dialog.sanity_pass_note": "⚠ Esta carteira usa BIP39 Passphrase (25ª palavra). Ela NÃO aparece na tabela — anote-a em separado e confirme abaixo:",
+  "dialog.sanity_pass_placeholder": "Confirmar BIP39 Passphrase (exata)",
+  "dialog.sanity_pass_wrong": "❌ A BIP39 Passphrase não confere. Verifique maiúsculas e espaços.",
+  "dialog.bundle_include_passphrase": "Incluir passphrase_<fp>.txt.gpg (criptografado em AES-256 com a mesma senha)",
+  "results.passphrase_active_note": "Passphrase:  ATIVA (disponível como passphrase_{fp}.txt.gpg ao exportar pacote com senha)"
 }

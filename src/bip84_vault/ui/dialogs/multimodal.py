@@ -9,7 +9,11 @@ from datetime import datetime
 
 from bip84_vault import crypto_engine, network_guard
 from bip84_vault.i18n import t
-from bip84_vault.multimodal_catalog import MULTIMODAL_OPTIONS, MULTIMODAL_THEMES
+from bip84_vault.multimodal_catalog import (
+    MULTIMODAL_OPTIONS,
+    MULTIMODAL_THEMES,
+    get_localized_options,
+)
 from bip84_vault.ui._gtk import Adw, Gtk
 
 
@@ -223,7 +227,7 @@ def show_multimodal_dialog(
 
     def _roll_single(key: str, entry: Gtk.Entry) -> None:
         if key in MULTIMODAL_OPTIONS:
-            entry.set_text(secrets.choice(MULTIMODAL_OPTIONS[key]))
+            entry.set_text(secrets.choice(get_localized_options(key)))
             _refresh_preview()
 
     def _refresh_hardware() -> None:
@@ -246,7 +250,7 @@ def show_multimodal_dialog(
         target_keys = keys if keys is not None else tuple(MULTIMODAL_OPTIONS.keys())
         for k in target_keys:
             if k in fields and k in MULTIMODAL_OPTIONS:
-                fields[k].set_text(secrets.choice(MULTIMODAL_OPTIONS[k]))
+                fields[k].set_text(secrets.choice(get_localized_options(k)))
         fields["random_salt"].set_text(secrets.token_hex(8))
         _refresh_hardware()
 

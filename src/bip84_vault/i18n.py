@@ -18,7 +18,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-SUPPORTED_LOCALES: tuple[str, ...] = ("en", "pt_BR", "es", "zh_CN")
+SUPPORTED_LOCALES: tuple[str, ...] = ("en", "pt_BR", "es", "zh_CN", "ru")
 DEFAULT_LOCALE = "en"
 
 LOCALE_LABELS: dict[str, str] = {
@@ -26,6 +26,7 @@ LOCALE_LABELS: dict[str, str] = {
     "pt_BR": "Português (Brasil)",
     "es": "Español",
     "zh_CN": "简体中文 (Chinese)",
+    "ru": "Русский (Russian)",
 }
 
 _LOCALES_DIR = Path(__file__).resolve().parent / "locales"
@@ -43,6 +44,8 @@ def normalize_locale(raw: str | None) -> str:
         return "es"
     if cleaned.startswith("zh"):
         return "zh_CN"
+    if cleaned.startswith("ru"):
+        return "ru"
     if cleaned.startswith("en"):
         return "en"
     return DEFAULT_LOCALE

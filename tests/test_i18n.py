@@ -39,6 +39,8 @@ def test_all_locale_catalogs_have_identical_keys_and_placeholders():
         ("es_ES.UTF-8", "es"),
         ("zh_CN.UTF-8", "zh_CN"),
         ("zh-Hans", "zh_CN"),
+        ("ru_RU.UTF-8", "ru"),
+        ("ru-RU", "ru"),
         ("en_US.UTF-8", "en"),
         ("C", "en"),
         ("", "en"),
@@ -83,6 +85,7 @@ def test_settings_persistence_and_fallback(monkeypatch, tmp_path):
         ("pt_BR", "pt-BR", "SIM", "NÃO"),
         ("es", "es", "SÍ", "NO"),
         ("zh_CN", "zh-CN", "是", "否"),
+        ("ru", "ru", "ДА", "НЕТ"),
     ],
 )
 def test_exported_html_artifacts_in_all_locales_without_leaks(

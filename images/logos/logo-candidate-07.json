@@ -1,0 +1,59 @@
+{
+  "asset": {
+    "file": "images/logos/logo-candidate-07.png",
+    "format": "PNG",
+    "mode": "RGBA",
+    "transparent_background": true,
+    "dimensions": {
+      "width": 2048,
+      "height": 2048,
+      "aspect_ratio": "1:1"
+    },
+    "bytes": 2220657,
+    "sha256": "b7afb68792240d17e1023be1e89ace3f2adb0005e7dcde253ab78377de60e900"
+  },
+  "palette": {
+    "bitcoin_orange": {
+      "hex": "#ef8f15",
+      "usage": "Borda externa do escudo e broto/semente central (folhas e caule)"
+    },
+    "airgap_green": {
+      "hex": "#5d8b59",
+      "usage": "Raiz inferior e losango/gema superior entre as folhas"
+    },
+    "vault_slate_left": {
+      "hex": "#212b33",
+      "usage": "Metade esquerda do escudo heráldico"
+    },
+    "vault_slate_right": {
+      "hex": "#182127",
+      "usage": "Metade direita sombreada do escudo heráldico"
+    }
+  },
+  "composition": {
+    "style": "flat_heraldic_minimalist",
+    "primary_shape": "Escudo heráldico simétrico com divisão vertical sutil (claro/escuro)",
+    "central_emblem": "Broto/semente (seedling) germinando com duas folhas abertas em laranja Bitcoin",
+    "secondary_elements": [
+      "Losango verde suspenso entre as duas folhas (topo central)",
+      "Raiz sinuosa verde estendendo-se da base do caule para baixo"
+    ],
+    "readability": {
+      "small_sizes_16_32px": "Alta — silhueta de escudo + broto laranja bem contrastados",
+      "dark_theme_ready": true,
+      "light_theme_ready": true
+    }
+  },
+  "symbolism": {
+    "shield": "Autocustódia blindada, proteção contra ataques remotos e isolamento Air-Gap.",
+    "split_shield_tone": "Separação estrita entre ambiente Cold (chaves privadas) e Watch-Only (chaves públicas).",
+    "orange_seedling": "A Seed Phrase BIP39 (semente) em laranja Bitcoin, origem determinística de toda a árvore BIP84.",
+    "green_root": "Entropia criptográfica (CSPRNG + multimodal) e Master Key firmemente ancoradas offline.",
+    "green_diamond": "Status Air-Gap ativo (verde = seguro) e integridade matemática auditada."
+  },
+  "packaging_targets": {
+    "flathub_icons_px": [512, 256, 128, 64],
+    "appimage_icon_px": 256,
+    "readme_display_px": 180
+  }
+}

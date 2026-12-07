@@ -62,9 +62,14 @@ class VaultWindow(Adw.ApplicationWindow):
         donate_btn.connect("clicked", lambda _b: self._on_open_donations())
         header.pack_end(donate_btn)
 
-        # Menu principal (Pasta Padrão + Sobre)
+        settings_btn = Gtk.Button(icon_name="emblem-system-symbolic")
+        settings_btn.set_tooltip_text("Configurações (Idioma e Pasta de Exportação)")
+        settings_btn.connect("clicked", lambda _b: self._on_open_settings())
+        header.pack_end(settings_btn)
+
+        # Menu principal (Configurações + Sobre)
         menu = Gio.Menu()
-        menu.append("⚙ Pasta Padrão de Exportação…", "win.choose-export-dir")
+        menu.append("⚙ Configurações…", "win.open-settings")
         menu.append("Sobre o BIP84 Offline Vault", "win.about")
         menu_btn = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
         header.pack_end(menu_btn)
@@ -152,9 +157,9 @@ class VaultWindow(Adw.ApplicationWindow):
     # Ações da janela, Toasts e Clipboard
     # ------------------------------------------------------------------
     def _register_window_actions(self) -> None:
-        choose_dir = Gio.SimpleAction.new("choose-export-dir", None)
-        choose_dir.connect("activate", lambda _a, _p: self._on_choose_export_dir())
-        self.add_action(choose_dir)
+        open_settings = Gio.SimpleAction.new("open-settings", None)
+        open_settings.connect("activate", lambda _a, _p: self._on_open_settings())
+        self.add_action(open_settings)
 
         about = Gio.SimpleAction.new("about", None)
         about.connect("activate", lambda _a, _p: self._on_show_about())
@@ -528,9 +533,55 @@ class VaultWindow(Adw.ApplicationWindow):
         self._run_async("Sanitizando e religando rede…", _work, _done)
 
     # ------------------------------------------------------------------
-    # Menu: Pasta Padrão, Sobre e Guarda de Fechamento
+    # Configurações (⚙), Pasta Padrão, Sobre e Guarda de Fechamento
     # ------------------------------------------------------------------
-    def _on_choose_export_dir(self) -> None:
+    def _on_open_settings(self) -> None:
+        dlg = Adw.PreferencesDialog(title="Configurações")
+        page = Adw.PreferencesPage(title="Geral", icon_name="emblem-system-symbolic")
+
+        # Grupo 1: Idioma / Locale (Sprint 14 — BL-1401..1405)
+        lang_group = Adw.PreferencesGroup(
+            title="Idioma / Language",
+            description=(
+                "A wordlist BIP39 (0001–2048) permanece sempre em inglês por padrão da "
+                "especificação BIP39. Tradução completa planejada no Sprint 14 (BL-1401–1405)."
+            ),
+        )
+        lang_row = Adw.ComboRow(
+            title="Idioma da Interface & Relatórios",
+            subtitle="Selecione o idioma preferido",
+        )
+        lang_row.set_model(
+            Gtk.StringList.new(
+                [
+                    "Português (Brasil) — nativo",
+                    "English (Standard) — Sprint 14",
+                    "Español — Sprint 14",
+                    "简体中文 (Chinese) — Sprint 14",
+                ]
+            )
+        )
+        lang_row.set_selected(0)
+        lang_group.add(lang_row)
+        page.add(lang_group)
+
+        # Grupo 2: Exportação
+        exp_group = Adw.PreferencesGroup(title="Exportação de Artefatos")
+        dir_row = Adw.ActionRow(
+            title="Pasta Padrão de Exportação",
+            subtitle=str(self.state.export_dir),
+        )
+        choose_btn = Gtk.Button(label="Alterar…")
+        choose_btn.set_valign(Gtk.Align.CENTER)
+        choose_btn.connect("clicked", lambda _b: self._on_choose_export_dir(dir_row))
+        dir_row.add_suffix(choose_btn)
+        exp_group.add(dir_row)
+        page.add(exp_group)
+
+        dlg.add(page)
+        dlg.present(self)
+
+    def _on_choose_export_dir(self, row: Adw.ActionRow | None = None) -> None:
         dlg = Gtk.FileDialog(title="Escolher pasta padrão de exportação")
         dlg.set_initial_folder(Gio.File.new_for_path(str(self.state.export_dir)))
 
@@ -541,6 +592,8 @@ class VaultWindow(Adw.ApplicationWindow):
                 return
             if folder is not None and folder.get_path():
                 self.state.export_dir = Path(folder.get_path())
+                if row is not None:
+                    row.set_subtitle(str(self.state.export_dir))
                 self.show_toast(f"Pasta de exportação: {self.state.export_dir}")
 
         dlg.select_folder(self, None, _on_finish)

@@ -1,6 +1,15 @@
-# 🔐 bip84-offline-vault
+<p align="center">
+  <img src="images/logos/logo-candidate-07.png" alt="Logo BIP84 Offline Vault — Escudo Cold Storage com Semente Bitcoin" width="180">
+</p>
+
+<h1 align="center">🔐 bip84-offline-vault</h1>
 
 > Gerador **100% offline** de carteiras Bitcoin **BIP84 (Native SegWit — `bc1q…`)** para Linux, com tradução da seed em **índices numéricos `0001–2048`** para gravação em aço, *Air-Gap Switch* nativo e separação estrita entre artefatos **Cold** e **Watch-Only**.
+
+### 🛡️ Significado da Identidade Visual
+- **Escudo bipartido escuro (`#212b33` / `#182127`):** representa a blindagem de autocustódia offline e a separação estrita entre artefatos **Cold** (segredos) e **Watch-Only** (públicos).
+- **Broto / Semente em Laranja Bitcoin (`#ef8f15`):** simboliza a **Seed Phrase BIP39**, a semente criptográfica da qual deriva toda a árvore determinística BIP84 (`m/84'/0'/0'`).
+- **Raiz e losango verdes (`#5d8b59`):** a raiz simboliza a entropia ancorada offline (*CSPRNG + Multimodal*) e o losango no topo remete ao indicador **Air-Gap ativo (verde = seguro)** e à saúde matemática auditada.
 
 > [!IMPORTANT]
 > **Release `v0.1.0`:** Auditoria estática, cruzamento com o oráculo Ian Coleman (`de71c22`), teste físico de *Air-Gap* (`BL-207`) e validação Watch-Only/recuperação no Electrum (`BL-406`) concluídos conforme o [Roteiro de Auditoria](docs/AUDIT_CHECKLIST.md). Para fundos reais, execute sempre com o *Air-Gap Switch* ativo (ou máquina Linux dedicada offline).

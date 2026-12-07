@@ -407,9 +407,9 @@
 ### BL-1404 — Tradução de Artefatos HTML, Relatório ELI5 e Métricas
 - **P1** · 1,5d · `export-engineer` + `crypto-engineer`
 - Internacionalizar `cold_backup_<fp>.html`, `entropy_report_<fp>.html`, `metal_punch_guide_<fp>.html`, `recovery_playbook_<fp>.html`, `bip84_spec_summary.txt` e os textos descritivos/ELI5/recomendações de `wallet_metrics.py` nos 4 idiomas (`en`, `pt_BR`, `es`, `zh_CN`), preservando compatibilidade CJK em fontes/CSS de impressão.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1405 — Testes de integridade de locales (`tests/test_i18n.py`) e auditoria anti-vazamento
 - **P0** · 0,5d · `qa-acceptance`
 - Garantir paridade 100% de chaves entre `en`, `pt_BR`, `es` e `zh_CN` (zero chaves órfãs ou placeholders quebrados) e validar geração de artefatos nos 4 idiomas sem regressão nos CAs.
-- **Status:** ☐ todo
+- **Status:** ✅ done

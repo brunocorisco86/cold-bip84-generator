@@ -74,3 +74,45 @@ def test_settings_persistence_and_fallback(monkeypatch, tmp_path):
 
     # Restaura cache limpo
     i18n.reset_locale_cache()
+
+
+@pytest.mark.parametrize(
+    ("loc", "html_lang", "yes_badge", "no_badge"),
+    [
+        ("en", "en", "YES", "NO"),
+        ("pt_BR", "pt-BR", "SIM", "NÃO"),
+        ("es", "es", "SÍ", "NO"),
+        ("zh_CN", "zh-CN", "是", "否"),
+    ],
+)
+def test_exported_html_artifacts_in_all_locales_without_leaks(
+    tmp_path, loc: str, html_lang: str, yes_badge: str, no_badge: str
+):
+    from bip84_vault import crypto_engine, exporter
+
+    mnemonic = "abandon " * 11 + "about"
+    wallet, metrics = crypto_engine.derive_bip84_with_metrics(mnemonic, passphrase="TREZOR")
+    words = crypto_engine.word_indices(mnemonic)
+
+    cold_path = exporter.export_cold_backup(
+        wallet, words, passphrase_enabled=True, outdir=tmp_path / f"{loc}_y", locale=loc
+    )
+    cold_yes = cold_path.read_text(encoding="utf-8")
+    assert f'<html lang="{html_lang}">' in cold_yes
+    assert yes_badge in cold_yes
+    assert "TREZOR" not in cold_yes
+    audit_lines = exporter.audit_exported_artifact(cold_path)
+    assert any("Cold" in line for line in audit_lines)
+
+    cold_no = exporter.export_cold_backup(
+        wallet, words, passphrase_enabled=False, outdir=tmp_path / f"{loc}_n", locale=loc
+    ).read_text(encoding="utf-8")
+    assert no_badge in cold_no
+
+    report = exporter.export_entropy_report(
+        wallet, metrics, outdir=tmp_path / f"{loc}_r", locale=loc
+    ).read_text(encoding="utf-8")
+    assert f'<html lang="{html_lang}">' in report
+    assert "ELI5" in report
+    assert "TREZOR" not in report
+    assert crypto_engine.derive_account_zprv(mnemonic, passphrase="TREZOR") not in report

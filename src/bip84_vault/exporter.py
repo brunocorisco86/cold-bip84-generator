@@ -22,6 +22,7 @@ from pathlib import Path
 from . import __version__
 from ._png_canvas import MiniCanvas
 from .crypto_engine import WORDLIST_SHA256, WalletInfo, WordIndex, load_wordlist
+from .i18n import SUPPORTED_LOCALES, t
 from .wallet_metrics import ELI5_METRIC_DOCS, WalletMetrics
 
 DEFAULT_EXPORT_DIR = Path("exports")
@@ -483,14 +484,17 @@ def export_cold_backup(
     outdir: Path = DEFAULT_EXPORT_DIR,
     *,
     account_zprv: str | None = None,
+    locale: str | None = None,
 ) -> Path:
     """Ficha ``cold_backup_<fingerprint>.html``; imprime só SIM/NÃO da passphrase (BL-304)."""
     outdir.mkdir(parents=True, exist_ok=True)
     target = outdir / f"cold_backup_{wallet.master_fingerprint}.html"
-    pass_badge = "SIM" if passphrase_enabled else "NÃO"
+    pass_badge = (
+        t("export.yes", locale=locale) if passphrase_enabled else t("export.no", locale=locale)
+    )
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     zprv_line = (
-        f"    <div><strong>Account zprv (Privada):</strong> {html.escape(account_zprv)}</div>\n"
+        f"    <div><strong>Account zprv (Private):</strong> {html.escape(account_zprv)}</div>\n"
         if account_zprv
         else ""
     )
@@ -510,15 +514,31 @@ def export_cold_backup(
         for addr in wallet.addresses
     )
 
+    html_lang = html.escape(t("export.html_lang", locale=locale))
+    cold_title = html.escape(t("export.cold_title", locale=locale))
+    ver_lbl = html.escape(t("export.version", locale=locale))
+    gen_lbl = html.escape(t("export.generated_at", locale=locale))
+    pass_lbl = html.escape(t("export.passphrase_enabled", locale=locale))
+    col_pos = html.escape(t("export.col_pos", locale=locale))
+    col_word = html.escape(t("export.col_word", locale=locale))
+    col_code = html.escape(t("export.col_code", locale=locale))
+    col_bits = html.escape(t("export.col_bits", locale=locale))
+    col_idx = html.escape(t("export.col_index", locale=locale))
+    col_path = html.escape(t("export.col_path", locale=locale))
+    col_addr = html.escape(t("export.col_address", locale=locale))
+    codes_hd = html.escape(t("export.seed_codes_heading", locale=locale))
+    copy_btn = html.escape(t("export.copy_codes_btn", locale=locale))
+    copied_ok = json.dumps(t("export.copied_ok", locale=locale), ensure_ascii=False)
+
     doc = f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{html_lang}">
 <head>
 <meta charset="utf-8">
-<title>Cold Backup BIP84 - {html.escape(wallet.master_fingerprint)}</title>
+<title>{cold_title} - {html.escape(wallet.master_fingerprint)}</title>
 <style>
   @page {{ size: A4; margin: 12mm; }}
   body {{
-    font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+    font-family: "DejaVu Sans Mono", "Liberation Mono", "Noto Sans CJK SC", monospace;
     color: #111;
     font-size: 11px;
   }}
@@ -560,32 +580,30 @@ def export_cold_backup(
 </style>
 </head>
 <body>
-  <h1>BIP84 Offline Vault — Ficha de Backup Frio (Cold Storage)</h1>
+  <h1>{cold_title}</h1>
   <div class="meta">
     <div>
-      <strong>Versão:</strong> {html.escape(__version__)} |
-      <strong>Gerado em:</strong> {generated_at}
+      <strong>{ver_lbl}</strong> {html.escape(__version__)} |
+      <strong>{gen_lbl}</strong> {generated_at}
     </div>
     <div>
       <strong>Master Fingerprint:</strong> [{html.escape(wallet.master_fingerprint)}] |
       <strong>Path:</strong> {html.escape(wallet.derivation_path)}
     </div>
-    <div><strong>BIP39 Passphrase Ativada:</strong> {pass_badge}</div>
+    <div><strong>{pass_lbl}</strong> {html.escape(pass_badge)}</div>
     <div><strong>zpub:</strong> {html.escape(wallet.zpub)}</div>
 {zprv_line}  </div>
   <table>
     <thead>
-      <tr><th>Pos</th><th>Palavra</th><th>Código (0001-2048)</th><th>Binário 11-bits</th></tr>
+      <tr><th>{col_pos}</th><th>{col_word}</th><th>{col_code}</th><th>{col_bits}</th></tr>
     </thead>
     <tbody>{word_rows}</tbody>
   </table>
   <div class="codes-box">
     <div class="codes-header">
-      <strong>
-        Seed Numbers (0001–2048 separados por espaço — colar na Recuperação):
-      </strong>
+      <strong>{codes_hd}</strong>
       <span class="no-print">
-        <button class="copy-btn" type="button" onclick="copySeedCodes()">📋 Copiar Códigos</button>
+        <button class="copy-btn" type="button" onclick="copySeedCodes()">{copy_btn}</button>
         <span id="copy-status"></span>
       </span>
     </div>
@@ -593,7 +611,7 @@ def export_cold_backup(
   </div>
   <table>
     <thead>
-      <tr><th>Índice</th><th>Caminho</th><th>Endereço de Conferência (bc1q...)</th></tr>
+      <tr><th>{col_idx}</th><th>{col_path}</th><th>{col_addr}</th></tr>
     </thead>
     <tbody>{addr_rows}</tbody>
   </table>
@@ -601,7 +619,7 @@ def export_cold_backup(
     function copySeedCodes() {{
       var text = document.getElementById("seed-codes").textContent.trim();
       var status = document.getElementById("copy-status");
-      function ok() {{ status.textContent = " ✓ Copiado!"; }}
+      function ok() {{ status.textContent = {copied_ok}; }}
       if (navigator.clipboard && navigator.clipboard.writeText) {{
         navigator.clipboard.writeText(text).then(ok).catch(fallback);
       }} else {{
@@ -671,6 +689,8 @@ def export_entropy_report(
     wallet: WalletInfo,
     metrics: WalletMetrics,
     outdir: Path = DEFAULT_EXPORT_DIR,
+    *,
+    locale: str | None = None,
 ) -> Path:
     """Exporta relatório HTML A4 com explicação ELI5 das métricas, carteira e endereços."""
     outdir.mkdir(parents=True, exist_ok=True)
@@ -686,7 +706,13 @@ def export_entropy_report(
 
     metric_cards: list[str] = []
     for short, _, score in metrics.detailed_axes:
-        title, eli5 = ELI5_METRIC_DOCS.get(short, (short, ""))
+        default_title, default_eli5 = ELI5_METRIC_DOCS.get(short, (short, ""))
+        title = t(f"metric.{short}.title", locale=locale)
+        if title == f"metric.{short}.title":
+            title = default_title
+        eli5 = t(f"metric.{short}.body", locale=locale)
+        if eli5 == f"metric.{short}.body":
+            eli5 = default_eli5
         bar_color = "#22c55e" if score >= 85.0 else "#f59e0b" if score >= 70.0 else "#ef4444"
         metric_cards.append(
             "<div class='card'>"
@@ -695,7 +721,7 @@ def export_entropy_report(
             "<div class='bar-bg'>"
             f"<div class='bar-fill' style='width:{score:.1f}%;background:{bar_color};'></div>"
             "</div>"
-            f"<p class='eli5'><strong>Em linguagem simples (ELI5):</strong> "
+            f"<p class='eli5'><strong>ELI5:</strong> "
             f"{html.escape(eli5)}</p>"
             "</div>"
         )
@@ -714,39 +740,52 @@ def export_entropy_report(
             f"<td><strong>{sc:.1f} / 100</strong></td></tr>"
             for idx, path, addr, sc in s.sample_scores
         )
+        addr_heading = html.escape(
+            t("report.addresses_section", locale=locale, count=s.evaluated_count)
+        )
+        addr_stats = html.escape(
+            t(
+                "report.addresses_stats",
+                locale=locale,
+                mean=s.mean_naf_score,
+                min=s.min_naf_score,
+                max=s.max_naf_score,
+                healthy=s.healthy_ratio_pct,
+            )
+        )
+        col_path = html.escape(t("export.col_path", locale=locale))
+        col_addr = html.escape(t("export.col_address", locale=locale))
         addr_section = (
-            "<h2>4. Score dos Endereços Derivados</h2>"
-            "<p class='eli5'><strong>Por que avaliar os endereços?</strong> Cada endereço "
-            "<code>bc1q...</code> nasce da sua chave pública estendida (<code>zpub</code>) + um "
-            "índice (0, 1, 2...). Avaliamos os <strong>"
-            f"{s.evaluated_count} primeiros endereços</strong> para provar que a derivação BIP32 "
-            "espalha os pontos uniformemente pela curva elíptica. Pequenas diferenças entre "
-            "endereços são oscilações naturais (&plusmn;3&sigma;) e não significam fraqueza.</p>"
+            f"<h2>4. {addr_heading}</h2>"
+            f"<p class='eli5'>{addr_stats}</p>"
             "<div class='kpi-grid'>"
-            f"<div class='kpi'><span>Avaliados</span><strong>{s.evaluated_count}</strong></div>"
-            f"<div class='kpi'><span>Média NAF</span>"
+            f"<div class='kpi'><span>N</span><strong>{s.evaluated_count}</strong></div>"
+            f"<div class='kpi'><span>NAF</span>"
             f"<strong>{s.mean_naf_score:.1f}/100</strong></div>"
-            f"<div class='kpi'><span>Mín / Máx</span>"
+            f"<div class='kpi'><span>Min / Max</span>"
             f"<strong>{s.min_naf_score:.1f} / {s.max_naf_score:.1f}</strong></div>"
-            f"<div class='kpi'><span>Saudáveis (&ge;85)</span>"
+            f"<div class='kpi'><span>&ge;85</span>"
             f"<strong>{s.healthy_ratio_pct:.1f}%</strong></div>"
             "</div>"
-            "<table><thead><tr><th>#</th><th>Caminho</th>"
-            "<th>Endereço</th><th>Chave Pública (hex)</th><th>Score NAF</th></tr></thead>"
+            f"<table><thead><tr><th>#</th><th>{col_path}</th>"
+            f"<th>{col_addr}</th><th>PubKey (hex)</th><th>NAF</th></tr></thead>"
             f"<tbody>{sample_rows}</tbody></table>"
         )
 
     path_esc = html.escape(wallet.derivation_path)
     ver_esc = html.escape(__version__)
     status_esc = html.escape(metrics.status)
+    html_lang = html.escape(t("export.html_lang", locale=locale))
+    rep_title = html.escape(t("report.title", locale=locale))
 
     doc = f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{html_lang}">
 <head>
 <meta charset="utf-8">
-<title>Relatório de Entropia e Geração — {fp}</title>
+<title>{rep_title} — {fp}</title>
 <style>
-  body {{ font-family: system-ui, sans-serif; color: #111827; max-width: 900px;
+  body {{ font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
+         color: #111827; max-width: 900px;
          margin: 24px auto; padding: 0 16px; line-height: 1.5; }}
   h1, h2 {{ color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }}
   .banner {{ background: {status_color}; color: #fff; padding: 14px 18px;
@@ -946,7 +985,10 @@ def _audit_html_text(raw: str, name: str) -> list[str]:
         if "BIP39 Passphrase Ativada:" not in raw or "Master Fingerprint:" not in raw:
             raise ValueError(f"{name}: estrutura esperada do playbook ausente.")
         return [f"✅ {name}: Playbook de Recuperação válido (sem segredos)."]
-    if "BIP39 Passphrase Ativada:" not in raw or "Master Fingerprint:" not in raw:
+    has_pass_label = any(
+        t("export.passphrase_enabled", locale=loc) in raw for loc in SUPPORTED_LOCALES
+    )
+    if not has_pass_label or "Master Fingerprint:" not in raw:
         raise ValueError(f"{name}: estrutura esperada da ficha Cold ausente.")
     return [f"✅ {name}: Ficha Cold válida (indicador de passphrase sem texto)."]
 

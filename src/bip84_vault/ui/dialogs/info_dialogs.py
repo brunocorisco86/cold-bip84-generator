@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bip84_vault import crypto_engine, exporter
+from bip84_vault import crypto_engine, exporter, i18n
 from bip84_vault.ui._gtk import Adw, Gdk, GLib, Gtk
 from bip84_vault.wallet_metrics import ELI5_METRIC_DOCS, WalletMetrics
 
@@ -64,8 +64,14 @@ def show_eli5_dialog(parent: Gtk.Window, metrics: WalletMetrics) -> None:
     box.append(header_lbl)
 
     scores_map = dict(metrics.axes)
-    for code, (title, eli5_text) in ELI5_METRIC_DOCS.items():
+    for code, (default_title, default_eli5) in ELI5_METRIC_DOCS.items():
         score = scores_map.get(code, 0.0)
+        title = i18n.t(f"metric.{code}.title")
+        if title == f"metric.{code}.title":
+            title = default_title
+        eli5_text = i18n.t(f"metric.{code}.body")
+        if eli5_text == f"metric.{code}.body":
+            eli5_text = default_eli5
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         card.add_css_class("vault-card")
         lbl_t = Gtk.Label(label=f"{title} — {score:.1f}/100", xalign=0.0, wrap=True)

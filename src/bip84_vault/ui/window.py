@@ -548,7 +548,7 @@ class VaultWindow(Adw.ApplicationWindow):
             ),
         )
         lang_row = Adw.ComboRow(
-            title="Idioma da Interface & Relatórios",
+            title="Idioma da Interface e Relatórios",
             subtitle="Selecione o idioma preferido",
         )
         lang_row.set_model(

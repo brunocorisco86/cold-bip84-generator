@@ -1,13 +1,13 @@
 app-id: org.zerotrustblock.Bip84Vault
-runtime: org.freedesktop.Platform
-runtime-version: '24.08'
-sdk: org.freedesktop.Sdk
+runtime: org.gnome.Platform
+runtime-version: '47'
+sdk: org.gnome.Sdk
 command: bip84-vault
 finish-args:
   # Segurança: SEM --share=network (100% offline por sandbox Flatpak)
   - --share=ipc
-  - --socket=x11
   - --socket=wayland
+  - --socket=fallback-x11
   - --filesystem=xdg-download
 modules:
   - name: bip84-offline-vault

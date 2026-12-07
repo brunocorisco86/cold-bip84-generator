@@ -99,5 +99,6 @@ Itens: BL-401 … BL-409 (BL-409 = spike Rust opcional).
 - **Sprint 5 (✅):** Entropia Híbrida Expandida (`BL-501`, `BL-502`).
 - **Sprint 6 (✅):** Melhoria de UX/UI & Remodelação Visual (`BL-601`, `BL-602`).
 - **Sprint 7 (☐):** Publicação no Flathub (`BL-701`, `BL-702`).
-- **Sprint 8 (✅):** Auditoria Matemática (6 Métricas Criptológicas & `secp256k1`), Gráfico Radar abaixo do QR Code da `zpub`, Banner de Saúde & Recomendações e Tabela Mnemônica Markdown (`BL-801` … `BL-807`).
+- **Sprint 8–12 (✅):** Auditoria Matemática (6 Métricas & `secp256k1`), Gráfico Radar, Relatório ELI5, Entropia Multimodal Air-Gapped (31 categorias em 6 temas) e Mapa Visual de Dispersão BIP39 (`v0.2.0`).
+- **Sprint 13 (🔄 em validação AppImage — branch `feat/ui-gtk4-libadwaita`):** Migração modular da UI para **GTK4 + libadwaita** ([ADR-0003](docs/adr/0003-ui-framework-gtk4-libadwaita.md)), Gráfico Radar Cairo vetorial, Stepper Poka-Yoke `1→4` e `org.gnome.Platform` (`BL-1301` … `BL-1304`) — base para `v0.3.0` e Flathub (Sprint 7).
 - **Horizonte futuro:** BIP86 Taproot (`bc1p`) · SeedQR/CompactSeedQR · Multisig (`wsh(sortedmulti)`) · Tradução EN · Build reproduzível bit-a-bit.

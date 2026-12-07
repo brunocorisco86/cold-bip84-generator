@@ -355,3 +355,28 @@
 - **P1** · 1d · `ui-engineer` + `qa-acceptance`
 - Expandir `MULTIMODAL_OPTIONS` com `biblia`, `lotr`, `materia`, `estacoes`, `cardeais` e `cores` (≥ 24 opções cada), adicionar barra de Presets e reorganizar o modal multimodal em 2 colunas.
 - **Status:** ✅ done
+
+
+---
+
+## Sprint 13 — Nova Interface GTK4 + libadwaita (`v0.3.0`, pré-Flathub)
+
+### BL-1301 — ADR-0003, Máquina de Estados Headless (`ui/state.py`) & Clipboard GDK4
+- **P0** · 0,5d · `ui-engineer` + `airgap-engineer`
+- Documentar [ADR-0003](docs/adr/0003-ui-framework-gtk4-libadwaita.md), extrair `VaultState` 100% testável sem servidor gráfico (`tests/test_ui_state.py`) e atualizar `memory_sanitizer.clear_clipboard()` para `Gdk.Clipboard` (Wayland/X11).
+- **Status:** ✅ done
+
+### BL-1302 — Janela Principal `Adw.ApplicationWindow`, 4 Zonas & Radar Cairo Vetorial
+- **P0** · 1,5d · `ui-engineer`
+- Implementar `style.css`, `_gtk.py`, `app.py`, `window.py`, `widgets/{airgap_banner,config_panel,results_panel,action_bar,radar_canvas}.py` e integrar `main.py` (com `--legacy-tk`).
+- **Status:** ✅ done
+
+### BL-1303 — Diálogos `Adw.Dialog` & Aba Recuperar/Auditar
+- **P0** · 1d · `ui-engineer`
+- Implementar modais `sanity.py`, `multimodal.py` (6 abas / 31 categorias / presets), `info_dialogs.py` (ELI5, Constelação BIP39, Doações) e `views/recovery_view.py`.
+- **Status:** ✅ done
+
+### BL-1304 — Empacotamento AppImage + Manifesto Flatpak `org.gnome.Platform` & Validação
+- **P0** · 0,5d · `release-engineer`
+- Atualizar `packaging/flatpak/org.zerotrustblock.Bip84Vault.yml` para `org.gnome.Platform//47` (zero `--share=network`), endurecer `packaging/appimage/AppRun` e gerar `dist/BIP84OfflineVault-x86_64.AppImage` para testes manuais antes do merge em `main` (`v0.3.0`).
+- **Status:** ✅ done

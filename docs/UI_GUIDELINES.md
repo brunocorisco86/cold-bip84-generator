@@ -1,6 +1,6 @@
 # 🎨 Diretrizes de Interface Gráfica (UI/UX Guidelines) — BIP84 Offline Vault
 
-Este documento define a arquitetura visual, o fluxo de interação e os padrões ergonômicos da interface gráfica (GUI), aplicáveis tanto a toolkits nativos (`Tkinter`, `egui`, `GTK/Qt`) quanto a frontends empacotados (`Tauri` / `Electron`).
+Este documento define a arquitetura visual, o fluxo de interação e os padrões ergonômicos da interface gráfica (GUI), implementada nativamente em **GTK4 (`4.14+`) + libadwaita (`1.5+`)** ([ADR-0003](adr/0003-ui-framework-gtk4-libadwaita.md)) com fallback `--legacy-tk` durante a transição.
 
 ---
 

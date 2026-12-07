@@ -721,3 +721,20 @@ def _imported_modules(path: Path) -> set[str]:
 def test_policy_no_network_or_weak_rng_imports(module: Path):
     bad = _imported_modules(module) & FORBIDDEN_IMPORTS
     assert not bad, f"{module.name} importa módulos proibidos: {bad}"
+
+
+def test_descriptor_audit_ignores_template_labels_but_catches_real_leaks(tmp_path: Path) -> None:
+    w = crypto_engine.derive_bip84(TEST_MNEMONIC)
+    desc_path = exporter.export_descriptor_txt(w, tmp_path)
+    raw = desc_path.read_bytes()
+
+    # Palavras BIP39 que coincidem com rótulos do template não devem gerar falso positivo
+    res = exporter._audit_archive_member(
+        desc_path.name, raw, {"receive", "master", "path", "change"}
+    )
+    assert res
+
+    # Vazamento real de uma palavra da seed deve continuar sendo bloqueado
+    leaked_raw = raw + b"\n# abandon\n"
+    with pytest.raises(ValueError, match="vazamento detectado"):
+        exporter._audit_archive_member(desc_path.name, leaked_raw, {"abandon"})

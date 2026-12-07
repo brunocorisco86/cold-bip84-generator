@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bip84-offline-vault"
-version = "0.2.0"
-description = "Gerador 100% offline de carteiras Bitcoin BIP84 com índices numéricos 0001-2048 e Air-Gap Switch para Linux."
+version = "0.3.0"
+description = "100% offline Bitcoin BIP84 cold wallet generator with 0001-2048 numeric indices, Air-Gap Switch, and redundant USB backup for Linux."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Bruno Conter" }]
@@ -17,6 +17,11 @@ classifiers = [
     "Topic :: Security :: Cryptography",
     "Development Status :: 4 - Beta",
 ]
+
+[project.urls]
+Homepage = "https://brunoconter.tech/SeedAegis"
+Repository = "https://github.com/brunocorisco86/seedaegis"
+Issues = "https://github.com/brunocorisco86/seedaegis/issues"
 # Versões serão fixadas por hash (requirements.lock) no BL-402 / Sprint 4.
 # Motor criptográfico é 100% Python stdlib (sem dependência externa de cripto).
 dependencies = [

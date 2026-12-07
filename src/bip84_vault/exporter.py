@@ -225,19 +225,26 @@ def export_recovery_playbook(
     wallet: WalletInfo,
     passphrase_enabled: bool,
     outdir: Path = DEFAULT_EXPORT_DIR,
+    *,
+    locale: str | None = None,
 ) -> Path:
     """Exporta guia HTML A4 de recuperação de emergência / herdeiros (sem segredos)."""
     outdir.mkdir(parents=True, exist_ok=True)
     fp = html.escape(wallet.master_fingerprint)
-    pp_status = "SIM" if passphrase_enabled else "NÃO"
+    html_lang = html.escape(t("export.html_lang", locale=locale))
+    yes_val = html.escape(t("export.yes", locale=locale))
+    no_val = html.escape(t("export.no", locale=locale))
+    pp_status = yes_val if passphrase_enabled else no_val
+    pass_label = html.escape(t("export.passphrase_enabled", locale=locale))
     addr0 = html.escape(wallet.addresses[0].address) if wallet.addresses else ""
     doc = f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{html_lang}">
 <head>
 <meta charset="utf-8">
-<title>Playbook de Recuperação — {fp}</title>
+<title>{html.escape(t("playbook.title", locale=locale, fp=fp))}</title>
 <style>
-  body {{ font-family: system-ui, sans-serif; color: #111827; max-width: 900px;
+  body {{ font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
+         color: #111827; max-width: 900px;
          margin: 24px auto; padding: 0 16px; line-height: 1.5; }}
   h1, h2 {{ color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }}
   .box {{ border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; margin: 10px 0; }}
@@ -246,26 +253,18 @@ def export_recovery_playbook(
 </style>
 </head>
 <body>
-  <h1>Playbook de Recuperação de Emergência (BIP84)</h1>
+  <h1>{html.escape(t("playbook.heading", locale=locale))}</h1>
   <p><strong>Master Fingerprint:</strong> <code>[{fp}]</code> &middot;
-     <strong>BIP39 Passphrase Ativada:</strong> <strong>{pp_status}</strong> &middot;
-     <strong>Endereço #0:</strong> <code>{addr0}</code></p>
+     <strong>{pass_label}</strong> <strong>{pp_status}</strong> &middot;
+     <strong>{html.escape(t("playbook.addr0_label", locale=locale))}</strong>
+     <code>{addr0}</code></p>
   <div class="box">
     <ol>
-      <li><strong>Integridade do Pacote:</strong> Antes de tudo, confira os hashes em
-        <code>CHECKSUMS.sha256</code> (<code>sha256sum -c CHECKSUMS.sha256</code>).</li>
-      <li><strong>Consulta Somente-Leitura (Watch-Only):</strong> Importe
-        <code>watch_only_{fp}.json</code> ou <code>descriptor_{fp}.txt</code> no Sparrow Wallet
-        ou Electrum para verificar o saldo sem expor chaves privadas.</li>
-      <li><strong>Recuperação pela Placa de Metal:</strong> Leia os <em>Seed Numbers</em>
-        (<code>0001–2048</code>) gravados no metal e traduza para palavras usando o documento
-        <code>bip39_wordlist_0001_2048.html</code> (ou escaneie <code>seed_qr_{fp}.png</code>
-        em um dispositivo air-gapped compatível com SeedQR).</li>
-      <li><strong>Passphrase (25ª palavra):</strong> Se <code>Passphrase Ativada: SIM</code>,
-        digite exatamente a passphrase guardada separadamente. Sem ela, a carteira abre vazia.</li>
-      <li><strong>Validação Final:</strong> Confirme que o Master Fingerprint exibido pela
-        carteira recuperada é exatamente <code>[{fp}]</code> e o endereço #0 é
-        <code>{addr0}</code>.</li>
+      <li>{t("playbook.step1_html", locale=locale)}</li>
+      <li>{t("playbook.step2_html", locale=locale, fp=fp)}</li>
+      <li>{t("playbook.step3_html", locale=locale, fp=fp)}</li>
+      <li>{t("playbook.step4_html", locale=locale, pass_label=pass_label, yes_val=yes_val)}</li>
+      <li>{t("playbook.step5_html", locale=locale, fp=fp, addr0=addr0)}</li>
     </ol>
   </div>
 </body>
@@ -357,11 +356,17 @@ def export_metal_punch_guide(
     words: list[WordIndex],
     passphrase_enabled: bool,
     outdir: Path = DEFAULT_EXPORT_DIR,
+    *,
+    locale: str | None = None,
 ) -> Path:
     """Exporta manual HTML A4 de punção em metal com as Seed Numbers da carteira (COLD)."""
     outdir.mkdir(parents=True, exist_ok=True)
     fp = html.escape(wallet.master_fingerprint)
-    pp_status = "SIM" if passphrase_enabled else "NÃO"
+    html_lang = html.escape(t("export.html_lang", locale=locale))
+    pp_status = html.escape(
+        t("export.yes", locale=locale) if passphrase_enabled else t("export.no", locale=locale)
+    )
+    pass_label = html.escape(t("export.passphrase_enabled", locale=locale))
 
     rows_html = "".join(
         f"<tr>"
@@ -375,12 +380,13 @@ def export_metal_punch_guide(
     )
 
     doc = f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{html_lang}">
 <head>
 <meta charset="utf-8">
-<title>Manual de Punção em Metal — {fp}</title>
+<title>{html.escape(t("metal.title", locale=locale, fp=fp))}</title>
 <style>
-  body {{ font-family: system-ui, sans-serif; color: #111827; max-width: 900px;
+  body {{ font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
+         color: #111827; max-width: 900px;
          margin: 24px auto; padding: 0 16px; line-height: 1.5; }}
   h1, h2 {{ color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }}
   .warn {{ background: #fef2f2; border: 2px solid #dc2626; color: #991b1b;
@@ -394,62 +400,44 @@ def export_metal_punch_guide(
 </style>
 </head>
 <body>
-  <h1>Manual de Punção de Seed em Placa de Metal (Seed Numbers)</h1>
+  <h1>{html.escape(t("metal.heading", locale=locale))}</h1>
   <p><strong>Master Fingerprint:</strong> <code>[{fp}]</code> &middot;
-     <strong>BIP39 Passphrase Ativada:</strong> <strong>{pp_status}</strong> &middot;
-     <strong>Total de Palavras:</strong> {len(words)}</p>
+     <strong>{pass_label}</strong> <strong>{pp_status}</strong> &middot;
+     <strong>{html.escape(t("metal.total_words", locale=locale))}</strong> {len(words)}</p>
 
   <div class="warn">
-    <strong>ARTEFATO COLD (SECRETO):</strong> Este documento contém os <em>Seed Numbers</em>
-    (<code>0001–2048</code>) da sua carteira. Guarde em local físico seguro ou destrua após
-    concluir a gravação definitiva no metal. Nunca fotografe ou envie para a nuvem.
+    {t("metal.cold_warn_html", locale=locale)}
   </div>
 
-  <h2>1. Materiais e Preparação</h2>
+  <h2>{html.escape(t("metal.sec1_heading", locale=locale))}</h2>
   <div class="box">
     <ul>
-      <li><strong>Placa metálica:</strong> aço inox 304/316 ou titânio
-        (resistente a fogo e corrosão).</li>
-      <li><strong>Ferramenta:</strong> punção automático (<em>automatic center punch</em>)
-        ou punção manual + martelo, sobre base firme (bigorna, morsa ou madeira maciça).</li>
-      <li><strong>Pré-marcação:</strong> caneta permanente fina para marcar os pontos
-        e conferir antes de puncionar.</li>
+      <li>{t("metal.sec1_li1_html", locale=locale)}</li>
+      <li>{t("metal.sec1_li2_html", locale=locale)}</li>
+      <li>{t("metal.sec1_li3_html", locale=locale)}</li>
     </ul>
   </div>
 
-  <h2>2. Como Puncionar Usando Seed Numbers (0001–2048)</h2>
+  <h2>{html.escape(t("metal.sec2_heading", locale=locale))}</h2>
   <div class="box">
     <ol>
-      <li><strong>Entenda o código de 4 dígitos:</strong> Cada palavra BIP39 equivale a um
-        número único de <code>0001</code> a <code>2048</code> (tabela abaixo). Puncionar números
-        elimina erros de ortografia e desgaste de letras.</li>
-      <li><strong>Modelo A — Placa Matriz Numérica (4 dígitos por linha):</strong> Para cada
-        posição (<code>01</code> a <code>{len(words):02d}</code>), localize as 4 colunas de
-        dígitos (<code>D1 · D2 · D3 · D4</code>) e faça uma marcação firme no número
-        correspondente de <code>0</code> a <code>9</code> (ex.: <code>0367</code> → puncione
-        <code>0</code>, <code>3</code>, <code>6</code>, <code>7</code>).</li>
-      <li><strong>Modelo B — Placa Binária 11-bits (<em>Dot-Matrix</em>):</strong> Se sua placa
-        usa 11 casas binárias (<code>1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1</code>), puncione
-        apenas os dígitos <code>1</code> do código binário de 11 bits mostrado na tabela
-        (índice 0-based = <code>Seed Number - 1</code>).</li>
-      <li><strong>Modelo C — Punção Direto (Carimbos 0–9):</strong> Caso grave os números
-        diretamente em placa lisa, carimbe a posição e os 4 dígitos (ex.: <code>01: 0367</code>)
-        com alinhamento firme e golpe único.</li>
-      <li><strong>Conferência final:</strong> Após puncionar todas as linhas, reconstrua a
-        carteira na aba <em>Auditoria / Recuperação Inversa (0001-2048)</em> do software lendo
-        diretamente do metal para confirmar que o Fingerprint <code>[{fp}]</code> bate.</li>
+      <li>{t("metal.sec2_li1_html", locale=locale)}</li>
+      <li>{t("metal.sec2_li2_html", locale=locale, count=len(words))}</li>
+      <li>{t("metal.sec2_li3_html", locale=locale)}</li>
+      <li>{t("metal.sec2_li4_html", locale=locale)}</li>
+      <li>{t("metal.sec2_li5_html", locale=locale, fp=fp)}</li>
     </ol>
   </div>
 
-  <h2>3. Tabela de Punção desta Carteira</h2>
+  <h2>{html.escape(t("metal.sec3_heading", locale=locale))}</h2>
   <table>
     <thead>
       <tr>
-        <th>Posição</th>
-        <th>Seed Number (0001–2048)</th>
-        <th>Dígitos (D1 · D2 · D3 · D4)</th>
-        <th>Binário 11-bits (0-based)</th>
-        <th>Conferido</th>
+        <th>{html.escape(t("metal.col_pos", locale=locale))}</th>
+        <th>{html.escape(t("metal.col_seed_num", locale=locale))}</th>
+        <th>{html.escape(t("metal.col_digits", locale=locale))}</th>
+        <th>{html.escape(t("metal.col_binary", locale=locale))}</th>
+        <th>{html.escape(t("metal.col_checked", locale=locale))}</th>
       </tr>
     </thead>
     <tbody>{rows_html}</tbody>
@@ -732,7 +720,24 @@ def export_entropy_report(
             "</div>"
         )
 
-    recs_html = "".join(f"<li>{html.escape(r)}</li>" for r in metrics.recommendations)
+    loc_recs: list[str] = []
+    if metrics.m1_renyi_monobit < 70.0:
+        loc_recs.append(t("metrics.rec.m1", locale=locale))
+    if metrics.m2_runs_autocorr < 70.0:
+        loc_recs.append(t("metrics.rec.m2", locale=locale))
+    if metrics.m3_bip39_dispersion < 70.0:
+        loc_recs.append(t("metrics.rec.m3", locale=locale))
+    if metrics.m4_scalar_edge < 70.0:
+        loc_recs.append(t("metrics.rec.m4", locale=locale))
+    if metrics.m5_pubkey_naf < 70.0 or metrics.m6_group_dispersion < 70.0:
+        loc_recs.append(t("metrics.rec.m56", locale=locale))
+    if not loc_recs:
+        loc_recs.append(
+            t("metrics.rec.healthy", locale=locale)
+            if metrics.status == "SAUDÁVEL"
+            else t("metrics.rec.moderate", locale=locale)
+        )
+    recs_html = "".join(f"<li>{html.escape(r)}</li>" for r in loc_recs)
 
     addr_section = ""
     if metrics.address_summary is not None:
@@ -780,9 +785,12 @@ def export_entropy_report(
 
     path_esc = html.escape(wallet.derivation_path)
     ver_esc = html.escape(__version__)
-    status_esc = html.escape(metrics.status)
+    status_esc = html.escape(t(f"status.{metrics.status}", locale=locale))
     html_lang = html.escape(t("export.html_lang", locale=locale))
     rep_title = html.escape(t("report.title", locale=locale))
+    banner_txt = html.escape(
+        t("report.overall_banner", locale=locale, score=metrics.overall_score, status=status_esc)
+    )
 
     doc = f"""<!DOCTYPE html>
 <html lang="{html_lang}">
@@ -815,31 +823,23 @@ def export_entropy_report(
 </style>
 </head>
 <body>
-  <h1>Relatório Matemático de Entropia &amp; Geração de Chaves</h1>
+  <h1>{html.escape(t("report.heading", locale=locale))}</h1>
   <p class="meta">Master Fingerprint: <strong>[{fp}]</strong> &middot;
-    Path: <code>{path_esc}</code> &middot; Gerado em: {generated_at} &middot;
-    Versão: {ver_esc}</p>
+    Path: <code>{path_esc}</code> &middot;
+    {html.escape(t("report.meta_generated", locale=locale))} {generated_at} &middot;
+    {html.escape(t("report.meta_version", locale=locale))} {ver_esc}</p>
   <div class="banner">
-    <strong>NOTA GLOBAL: {metrics.overall_score:.1f} / 100 ({status_esc})</strong>
+    <strong>{banner_txt}</strong>
     <ul style="margin: 8px 0 0; padding-left: 20px;">{recs_html}</ul>
   </div>
 
-  <h2>1. Como sua carteira foi gerada (ELI5)</h2>
-  <p class="eli5">Para criar uma carteira Bitcoin segura, o computador sorteia um segredo
-    imprevisível usando o gerador criptográfico do sistema (<code>CSPRNG</code>) — opcionalmente
-    misturado com seus sinais multimodais via <code>SHA-256</code>. Esses bits viram 12 ou 24
-    palavras do dicionário BIP39 e passam por cálculos na curva elíptica <code>secp256k1</code>
-    para gerar sua chave pública (<code>zpub</code>) e seus endereços <code>bc1q...</code>.
-    <strong>Este relatório não contém palavras secretas, passphrase ou chave privada.</strong></p>
+  <h2>{html.escape(t("report.sec1_heading", locale=locale))}</h2>
+  <p class="eli5">{t("report.sec1_body_html", locale=locale)}</p>
 
-  <h2>2. O que significa o Score da Carteira (0 a 100)</h2>
-  <p class="eli5">O score combina 6 testes matemáticos independentes.
-    <strong>Faixa Verde (85–100):</strong> carteira saudável e não-trivial — qualquer valor nessa
-    faixa tem a mesma segurança prática (não regenere por estética).
-    <strong>Faixa Âmbar (70–84):</strong> oscilação moderada.
-    <strong>Faixa Vermelha (&lt; 70):</strong> anomalia detectada; não use para fundos reais.</p>
+  <h2>{html.escape(t("report.sec2_heading", locale=locale))}</h2>
+  <p class="eli5">{t("report.sec2_body_html", locale=locale)}</p>
 
-  <h2>3. As 6 Métricas Explicadas (ELI5)</h2>
+  <h2>{html.escape(t("report.sec3_heading", locale=locale))}</h2>
   {"".join(metric_cards)}
 
   {addr_section}
@@ -1008,11 +1008,17 @@ def _audit_html_text(raw: str, name: str) -> list[str]:
             raise ValueError(f"{name}: estrutura esperada do relatório de entropia ausente.")
         return [t("audit.entropy_report_ok", name=name)]
     if name.startswith("metal_punch_guide_"):
-        if "BIP39 Passphrase Ativada:" not in raw or "Master Fingerprint:" not in raw:
+        has_pass_label = any(
+            t("export.passphrase_enabled", locale=loc) in raw for loc in SUPPORTED_LOCALES
+        )
+        if not has_pass_label or "Master Fingerprint:" not in raw:
             raise ValueError(f"{name}: estrutura esperada do manual de punção ausente.")
         return [t("audit.metal_ok", name=name)]
     if name.startswith("recovery_playbook_"):
-        if "BIP39 Passphrase Ativada:" not in raw or "Master Fingerprint:" not in raw:
+        has_pass_label = any(
+            t("export.passphrase_enabled", locale=loc) in raw for loc in SUPPORTED_LOCALES
+        )
+        if not has_pass_label or "Master Fingerprint:" not in raw:
             raise ValueError(f"{name}: estrutura esperada do playbook ausente.")
         return [t("audit.playbook_ok", name=name)]
     has_pass_label = any(
@@ -1044,11 +1050,33 @@ def _audit_archive_member(name: str, raw_bytes: bytes, secret_words: set[str] | 
         if name.startswith("passphrase_"):
             raise ValueError(f"{name}: passphrase em texto claro é proibida (use .txt.gpg).")
         text = raw_bytes.decode("utf-8")
-        if name.startswith("descriptor_") and secret_words:
-            tokens = set(re.findall(r"[a-z]+", text.lower()))
-            leaked = sorted(secret_words & tokens)
-            if leaked:
-                raise ValueError(f"{name}: vazamento detectado ({leaked}).")
+        if name.startswith("descriptor_"):
+            lower_text = text.lower()
+            for term in ("xprv", "zprv", "tprv", "wif"):
+                if term in lower_text:
+                    raise ValueError(f"{name}: material privado ({term}) encontrado.")
+            if secret_words:
+                template_words = {
+                    "master",
+                    "fingerprint",
+                    "derivation",
+                    "path",
+                    "external",
+                    "receive",
+                    "internal",
+                    "change",
+                    "zpub",
+                    "slip",
+                    "xpub",
+                    "bip",
+                    "derivados",
+                    "pubkey",
+                    "wpkh",
+                }
+                tokens = set(re.findall(r"\b[a-z]+\b", lower_text)) - template_words
+                leaked = sorted({w.lower() for w in secret_words} & tokens)
+                if leaked:
+                    raise ValueError(f"{name}: vazamento detectado ({leaked}).")
         return [t("audit.txt_ok", name=name, size=len(raw_bytes))]
     if name.startswith("passphrase_") and name.endswith(".txt.gpg"):
         return [t("audit.passphrase_gpg_ok", name=name)]

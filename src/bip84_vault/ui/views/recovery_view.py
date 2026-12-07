@@ -170,41 +170,52 @@ class RecoveryView(Gtk.Box):
                 for a in wallet.addresses
             )
             axes_str = " | ".join(f"{lbl}: {sc:.1f}" for lbl, sc in metrics.axes)
-            recs_str = "\n".join(f"  - {r}" for r in metrics.recommendations)
+            recs_str = "\n".join(f"  - {r}" for r in VaultState.localized_recommendations(metrics))
             addr_stats = ""
             if metrics.address_summary is not None:
                 s = metrics.address_summary
-                addr_stats = (
-                    f"Endereços avaliados ({s.evaluated_count}): "
-                    f"média {s.mean_naf_score:.1f}/100, "
-                    f"mín/máx {s.min_naf_score:.1f}/{s.max_naf_score:.1f}, "
-                    f"{s.healthy_ratio_pct:.1f}% saudáveis\n"
+                addr_stats = t(
+                    "recovery.addresses_evaluated",
+                    count=s.evaluated_count,
+                    mean=s.mean_naf_score,
+                    min=s.min_naf_score,
+                    max=s.max_naf_score,
+                    healthy=s.healthy_ratio_pct,
                 )
+            loc_status = t(f"status.{metrics.status}")
             self._set_output(
                 self._state.with_simulation_warning(
-                    f"Saúde: {metrics.overall_score:.1f}/100 ({metrics.status})\n"
-                    f"Métricas: {axes_str}\n"
-                    f"{addr_stats}"
-                    f"Recomendações:\n{recs_str}\n\n"
-                    f"Fingerprint: [{wallet.master_fingerprint}]\n"
-                    f"zpub: {wallet.zpub}\n"
-                    f"Descriptor: {wallet.output_descriptor}\n"
-                    f"Endereços:\n{addrs}"
+                    t(
+                        "recovery.health_line",
+                        score=metrics.overall_score,
+                        status=loc_status,
+                    )
+                    + "\n"
+                    + t("recovery.metrics_line", axes=axes_str)
+                    + "\n"
+                    + f"{addr_stats}"
+                    + t("recovery.recommendations_heading")
+                    + f"\n{recs_str}\n\n"
+                    + f"Fingerprint: [{wallet.master_fingerprint}]\n"
+                    + f"zpub: {wallet.zpub}\n"
+                    + f"Descriptor: {wallet.output_descriptor}\n"
+                    + t("recovery.addresses_heading")
+                    + f"\n{addrs}"
                 )
             )
-            self._on_toast(f"Carteira [{wallet.master_fingerprint}] reconstruída.")
+            self._on_toast(t("recovery.reconstructed_toast", fp=wallet.master_fingerprint))
 
         def _fail(exc: Exception) -> None:
             self._stop_pulse()
-            self._set_output(f"❌ Erro na recuperação: {exc}")
+            self._set_output(t("recovery.error", exc=exc))
 
-        self._run_async("Reconstruindo e auditando (100 endereços)…", _work, _done, _fail)
+        self._run_async(t("recovery.reconstructing_progress"), _work, _done, _fail)
 
     # ------------------------------------------------------------------
     # Auditoria & Extração de Pacotes (.zip / .gpg / .json / .html)
     # ------------------------------------------------------------------
     def _on_pick_audit_file(self) -> None:
-        dlg = Gtk.FileDialog(title="Auditar Arquivo ou Pacote Exportado")
+        dlg = Gtk.FileDialog(title=t("recovery.audit_dialog_title"))
         dlg.set_initial_folder(Gio.File.new_for_path(str(self._state.export_dir)))
 
         def _on_chosen(source: Gtk.FileDialog, res: Gio.AsyncResult) -> None:
@@ -278,9 +289,9 @@ class RecoveryView(Gtk.Box):
             self._stop_pulse()
             self._loaded_bundle_files.clear()
             self._refresh_bundle_bar()
-            self._set_output(f"❌ Falha na auditoria: {exc}")
+            self._set_output(t("recovery.audit_error", exc=exc))
 
-        self._run_async("Auditando artefato/pacote…", _work, _done, _fail)
+        self._run_async(t("recovery.auditing_progress"), _work, _done, _fail)
 
     def _on_extract_selected(self) -> None:
         item = self._bundle_dropdown.get_selected_item()
@@ -291,12 +302,12 @@ class RecoveryView(Gtk.Box):
             return
         dest = self._state.export_dir / name
         dest.write_bytes(self._loaded_bundle_files[name])
-        self._on_toast(f"Extraído: {dest.name}")
+        self._on_toast(t("recovery.extracted_one_toast", name=dest.name))
 
     def _on_extract_all(self) -> None:
         if not self._loaded_bundle_files:
             return
-        dlg = Gtk.FileDialog(title="Escolher pasta para extrair todos os arquivos")
+        dlg = Gtk.FileDialog(title=t("recovery.extract_all_title"))
         dlg.set_initial_folder(Gio.File.new_for_path(str(self._state.export_dir)))
 
         def _on_folder(source: Gtk.FileDialog, res: Gio.AsyncResult) -> None:
@@ -309,6 +320,12 @@ class RecoveryView(Gtk.Box):
             outdir = Path(folder.get_path())
             for fname, data in self._loaded_bundle_files.items():
                 (outdir / fname).write_bytes(data)
-            self._on_toast(f"{len(self._loaded_bundle_files)} arquivo(s) extraído(s) em {outdir}")
+            self._on_toast(
+                t(
+                    "recovery.extracted_all_toast",
+                    count=len(self._loaded_bundle_files),
+                    outdir=outdir,
+                )
+            )
 
         dlg.select_folder(self._parent, None, _on_folder)

@@ -19,6 +19,7 @@ from bip84_vault.ui.dialogs.multimodal import show_multimodal_dialog
 from bip84_vault.ui.dialogs.sanity import show_sanity_dialog
 from bip84_vault.ui.state import VaultState
 from bip84_vault.ui.views.recovery_view import RecoveryView
+from bip84_vault.ui.views.usb_writer_view import UsbWriterView
 from bip84_vault.ui.widgets.action_bar import ActionBar
 from bip84_vault.ui.widgets.airgap_banner import AirGapBanner
 from bip84_vault.ui.widgets.config_panel import ConfigPanel
@@ -52,7 +53,7 @@ class VaultWindow(Adw.ApplicationWindow):
         toolbar_view.add_top_bar(header)
 
         brand_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        brand_icon = Gtk.Image.new_from_icon_name("org.zerotrustblock.Bip84Vault")
+        brand_icon = Gtk.Image.new_from_icon_name("tech.brunoconter.SeedAegis")
         brand_icon.set_pixel_size(24)
         brand_lbl = Gtk.Label(label="SeedAegis")
         brand_lbl.add_css_class("heading")
@@ -148,6 +149,20 @@ class VaultWindow(Adw.ApplicationWindow):
             "edit-find-symbolic",
         )
 
+        # ---- Aba 3: Gravar em USB / Disco ----
+        self._usb_view = UsbWriterView(
+            parent_window=self,
+            state=self.state,
+            run_async=self._run_async,
+            on_toast=self.show_toast,
+        )
+        self._stack.add_titled_with_icon(
+            self._usb_view,
+            "usb",
+            i18n.t("nav.usb"),
+            "drive-removable-media-symbolic",
+        )
+
         toolbar_view.set_content(self._stack)
 
         # Guarda de fechamento com segredos em RAM
@@ -197,6 +212,7 @@ class VaultWindow(Adw.ApplicationWindow):
         self._config.sync(self.state, busy=self._busy)
         self._results.sync(self.state)
         self._actions.sync(self.state, busy=self._busy)
+        self._usb_view.sync(self.state, busy=self._busy)
 
     # ------------------------------------------------------------------
     # Execução assíncrona (zero freeze na main thread GTK)
@@ -643,11 +659,12 @@ class VaultWindow(Adw.ApplicationWindow):
     def _on_show_about(self) -> None:
         about = Adw.AboutDialog(
             application_name=i18n.t("app.name"),
-            application_icon="org.zerotrustblock.Bip84Vault",
+            application_icon="tech.brunoconter.SeedAegis",
             developer_name="Bruno Conter",
             version=__version__,
             comments=i18n.t("app.tagline"),
-            website="https://github.com/brunocorisco86/cold-bip84-generator",
+            website="https://brunoconter.tech/SeedAegis",
+            issue_url="https://github.com/brunocorisco86/seedaegis/issues",
             license_type=Gtk.License.MIT_X11,
         )
         about.present(self)

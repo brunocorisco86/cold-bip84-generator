@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeedAegis — 100% Offline Bitcoin BIP84 Cold Wallet for Linux</title>
+  <meta name="description" content="100% offline Bitcoin BIP84 (Native SegWit bc1q...) cold wallet generator, mathematical entropy auditor, and Linux Air-Gap Switch.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-mini">
+        <img src="logo.png" alt="SeedAegis" width="28" height="28">
+        <span>SeedAegis</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#verify">Verify</a>
+        <a href="https://github.com/brunocorisco86/seedaegis">GitHub</a>
+        <a href="https://github.com/brunocorisco86/seedaegis/blob/main/README.pt-BR.md">PT-BR</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <span class="badge">v0.3.0 · GTK4 + libadwaita · Zero Network</span>
+        <h1>100% Offline Bitcoin BIP84 Cold Storage</h1>
+        <p class="subtitle">
+          Generate Native SegWit (<code>bc1q…</code>) wallets on Linux with steel-ready
+          <strong>0001–2048</strong> numeric indices, an active <strong>Air-Gap Switch</strong>,
+          6-axis cryptographic health auditing, and redundant USB backups.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/brunocorisco86/seedaegis/releases/latest">
+            Download AppImage (GitHub)
+          </a>
+          <a class="btn" href="https://flathub.org/apps/tech.brunoconter.SeedAegis">
+            Flathub (tech.brunoconter.SeedAegis)
+          </a>
+          <a class="btn" href="https://github.com/brunocorisco86/seedaegis">
+            Source Code
+          </a>
+        </div>
+      </div>
+      <img class="logo-hero" src="logo.png" alt="SeedAegis Shield Logo">
+    </section>
+
+    <h2 id="features" class="section-title">Six Pillars of Self-Custody</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>🛡️ Active Linux Air-Gap Switch</h3>
+        <p>Monitors <code>/sys/class/net</code> in real time, disables Wi-Fi/Ethernet via <code>nmcli</code> and <code>rfkill</code>, and locks reconnection until RAM and clipboard are wiped.</p>
+      </article>
+      <article class="card">
+        <h3>🔢 Steel-Ready Seed Numbers</h3>
+        <p>Every BIP39 word maps to a 4-digit code (<code>0001–2048</code>) and 11-bit binary, paired with a printable A4 wordlist and Metal Punch Guide.</p>
+      </article>
+      <article class="card">
+        <h3>📊 6-Axis Mathematical Audit</h3>
+        <p>Evaluates Rényi H2, NIST Runs, BIP39 Dispersion, <code>secp256k1</code> algebraic margins, NAF weight, and KS dispersion across 100 addresses with an ELI5 HTML report.</p>
+      </article>
+      <article class="card">
+        <h3>🔐 Strict Cold vs. Watch-Only</h3>
+        <p>Export Sparrow/Electrum <code>watch_only.json</code>, descriptors, and <code>zpub</code> QR codes with zero secrets, audited against leaks before leaving the app.</p>
+      </article>
+      <article class="card">
+        <h3>💾 Redundant USB Fallback</h3>
+        <p>Writes 1 to 10 verified copies (<code>.tar.gz.gpg</code> AES-256 or <code>.zip</code>) into a discreet timestamp folder with <code>os.fsync()</code> and SHA-256 read-back checks.</p>
+      </article>
+      <article class="card">
+        <h3>🌍 5 Languages Native</h3>
+        <p>Full UI, printable Cold Sheets, Metal Guides, Playbooks, and ELI5 reports in English, Português (BR), Español, Русский, and 简体中文.</p>
+      </article>
+    </div>
+
+    <h2 id="verify" class="section-title">Verify Before You Trust</h2>
+    <p style="color: var(--muted);">
+      All downloads are hosted directly on GitHub Releases and Flathub with reproducible SHA-256 checksums.
+      Core cryptography uses Python stdlib only and is cross-checked against the offline Ian Coleman BIP39 oracle.
+    </p>
+    <pre><code>sha256sum -c BIP84OfflineVault-x86_64.AppImage.sha256
+chmod +x BIP84OfflineVault-x86_64.AppImage
+./BIP84OfflineVault-x86_64.AppImage</code></pre>
+
+    <footer class="footer">
+      <span>SeedAegis (`tech.brunoconter.SeedAegis`) · MIT License · Bruno Conter</span>
+      <span>
+        <a href="https://github.com/brunocorisco86/seedaegis">GitHub</a> ·
+        <a href="https://github.com/brunocorisco86/seedaegis/blob/main/docs/AUDIT_CHECKLIST.md">Audit Checklist</a>
+      </span>
+    </footer>
+  </div>
+</body>
+</html>

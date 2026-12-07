@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>tech.brunoconter.SeedAegis</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>SeedAegis</name>
+  <summary>100% offline Bitcoin BIP84 cold wallet &amp; Air-Gap Switch</summary>
+  <developer id="tech.brunoconter">
+    <name>Bruno Conter</name>
+  </developer>
+  <description>
+    <p>
+      SeedAegis is a 100% offline Bitcoin BIP84 (Native SegWit bc1q…) cold wallet
+      generator and mathematical auditing tool for Linux, built with GTK4 and libadwaita.
+    </p>
+    <p>Key security and self-custody features:</p>
+    <ul>
+      <li>Active Linux Air-Gap Switch using nmcli, rfkill, and /sys/class/net with RAM/clipboard wipe interlock</li>
+      <li>Pure-stdlib BIP39/BIP32/BIP84 cryptography cross-validated against the Ian Coleman oracle</li>
+      <li>4-digit numeric Seed Numbers (0001–2048) and 11-bit binary tables for steel plate stamping</li>
+      <li>6-axis mathematical entropy &amp; secp256k1 curve audit with Cairo radar chart and ELI5 report</li>
+      <li>Strict Cold vs. Watch-Only separation (Sparrow/Electrum JSON, zpub QR, SeedQR, Dispersion Map)</li>
+      <li>Non-destructive redundant USB backup (1–10 fallback copies) with fsync and SHA-256 verification</li>
+      <li>Multilingual interface in English, Portuguese (BR), Spanish, Russian, and Simplified Chinese</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">tech.brunoconter.SeedAegis.desktop</launchable>
+  <url type="homepage">https://brunoconter.tech/SeedAegis</url>
+  <url type="vcs-browser">https://github.com/brunocorisco86/seedaegis</url>
+  <url type="bugtracker">https://github.com/brunocorisco86/seedaegis/issues</url>
+  <categories>
+    <category>Utility</category>
+    <category>Security</category>
+  </categories>
+  <keywords>
+    <keyword>bitcoin</keyword>
+    <keyword>bip84</keyword>
+    <keyword>bip39</keyword>
+    <keyword>cold-storage</keyword>
+    <keyword>air-gap</keyword>
+    <keyword>wallet</keyword>
+  </keywords>
+  <provides>
+    <binary>bip84-vault</binary>
+  </provides>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Main BIP84 Offline Vault view with 6-metric cryptographic audit radar</caption>
+      <image>https://raw.githubusercontent.com/brunocorisco86/seedaegis/main/docs/screenshots/01_wallet_online_sim.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Multimodal air-gapped entropy collector with hardware telemetry</caption>
+      <image>https://raw.githubusercontent.com/brunocorisco86/seedaegis/main/docs/screenshots/02_multimodal_entropy_modal.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Poka-Yoke backup sanity check modal before export</caption>
+      <image>https://raw.githubusercontent.com/brunocorisco86/seedaegis/main/docs/screenshots/03_sanity_modal.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Inverse recovery (0001–2048) and bundle audit tab</caption>
+      <image>https://raw.githubusercontent.com/brunocorisco86/seedaegis/main/docs/screenshots/04_recovery_audit_tab.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Redundant non-destructive USB backup writer with SHA-256 verification</caption>
+      <image>https://raw.githubusercontent.com/brunocorisco86/seedaegis/main/docs/screenshots/05_usb_backup_feature.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.3.0" date="2026-12-07">
+      <description>
+        <p>GTK4 + libadwaita UI, 5-language i18n, and redundant non-destructive USB backup writer.</p>
+      </description>
+    </release>
+    <release version="0.2.0" date="2026-12-06">
+      <description>
+        <p>6-metric mathematical audit radar, ELI5 report, multimodal entropy, and full cold bundle.</p>
+      </description>
+    </release>
+  </releases>
+</component>

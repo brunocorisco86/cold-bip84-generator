@@ -443,19 +443,50 @@
 ### BL-1501 — Detecção de discos/USB removíveis e verificação de volume vazio
 - **P0** · 1d · `airgap-engineer`
 - Listar exclusivamente dispositivos removíveis via `/sys/block` e `lsblk`/`findmnt` (`shell=False`, nunca expor disco raiz/sistema), exibindo capacidade, sistema de arquivos, ponto de montagem e indicando claramente se o volume está **vazio** ou já contém arquivos.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
-### BL-1502 — Formatação segura de disco removível ou gravação em subpasta dedicada
+### BL-1502 — Gravação não-destrutiva em subpasta discreta (formatação adiada)
 - **P0** · 1d · `airgap-engineer`
-- Permitir escolher entre **formatar o disco removível** (FAT32/exFAT/ext4 via `pkexec` com trava de lista branca + confirmação destrutiva explícita) ou **gravar em uma subpasta dedicada** preservando dados existentes no volume.
-- **Status:** ☐ todo
+- Gravação estritamente não-destrutiva em subpasta com timestamp discreto (`backup_YYYYMMDD_HHMMSS`) preservando dados existentes no volume (formatação `pkexec mkfs.*` adiada por segurança).
+- **Status:** ✅ done
 
 ### BL-1503 — Gravação redundante (1 a 10 cópias) com ou sem senha AES-256 e verificação pós-sync
 - **P0** · 1d · `export-engineer` + `airgap-engineer`
-- Permitir gravar de **1 até 10 cópias independentes** (ex.: `copy_01`…`copy_10`) para fallback contra corrupção de arquivos/bit-rot em mídia flash, com escolha entre pacote **criptografado AES-256 (`.tar.gz.gpg`)** ou **sem senha (`.zip`)**, seguida de `os.fsync()` + conferência SHA-256 de cada cópia gravada.
-- **Status:** ☐ todo
+- Permitir gravar de **1 até 10 cópias independentes** (`copy_01_<pacote>`…`copy_10_<pacote>`) para fallback contra corrupção de arquivos/bit-rot em mídia flash, com escolha entre pacote **criptografado AES-256 (`.tar.gz.gpg`)** ou **sem senha (`.zip`)**, seguida de `os.fsync()` + conferência SHA-256 de cada cópia gravada.
+- **Status:** ✅ done
 
 ### BL-1504 — Aba `Gravar em USB/Disco` no `Adw.ViewStack` (GTK4) e testes com mocks
 - **P1** · 1d · `ui-engineer` + `qa-acceptance`
 - Criar `src/bip84_vault/ui/views/usb_writer_view.py` integrada após `Recuperar & Auditar` (internacionalizada nos 5 idiomas via `i18n-locales`) e suíte `tests/test_usb_writer.py` com mocks de `/sys/block`, verificação de disco vazio, múltiplas cópias e proteção contra gravação em disco de sistema.
-- **Status:** ☐ todo
+- **Status:** ✅ done
+
+---
+
+## Sprint 16 — Branding (`seedaegis`), Landing Page (`brunoconter.tech/SeedAegis`), Release `v0.3.0` & Flathub
+
+> Preparação completa de branding, documentação em inglês, landing page estática ultraleve na VPS Hostinger e empacotamento AppStream/Flatpak para publicação oficial no Flathub (`tech.brunoconter.SeedAegis`).
+
+### BL-1601 — Landing page estática (`site/`) e deploy Caddy em `brunoconter.tech/SeedAegis`
+- **P0** · 1d · `ui-engineer` + `release-engineer`
+- Página estática HTML5/CSS3 (< 100 KB, zero JS externo) com downloads apontando para GitHub Releases e Flathub CDN, servida por Caddy com `encode zstd gzip`, `Cache-Control` e endpoint `/.well-known/org.flathub.VerifiedApps.txt`.
+- **Status:** ✅ done
+
+### BL-1602 — Branding (`seedaegis`), `README.md` (EN) + `README.pt-BR.md` e bump `v0.3.0`
+- **P0** · 0.5d · `release-engineer`
+- Atualizar `README.md` para inglês como idioma principal com link para `README.pt-BR.md`, atualizar metadados em `pyproject.toml`, `__init__.py` e `CHANGELOG.md` para `0.3.0`.
+- **Status:** ✅ done
+
+### BL-1603 — AppStream MetaInfo (`tech.brunoconter.SeedAegis.metainfo.xml`)
+- **P0** · 0.5d · `release-engineer`
+- Criar MetaInfo compatível com `appstreamcli validate` / Flathub (`CC0-1.0`, `MIT`, `oars-1.1`, `releases`, `screenshots`).
+- **Status:** ✅ done
+
+### BL-1604 — Manifesto Flatpak Flathub (`tech.brunoconter.SeedAegis.yml`) e alinhamento de App-ID
+- **P0** · 1d · `release-engineer` + `security-auditor`
+- Migrar `APP_ID` para `tech.brunoconter.SeedAegis` (`app.py`, `window.py`, `info_dialogs.py`, `.desktop`, ícones hicolor, `build_appimage.sh`) e preparar manifesto Flatpak sem `--share=network`.
+- **Status:** ✅ done
+
+### BL-1605 — Release `v0.3.0` e submissão no Flathub (`new-pr`)
+- **P0** · 0.5d · `release-engineer`
+- Reconstruir AppImage, validar suíte completa e orientar/preparar tag `v0.3.0` + PR em `flathub/flathub`.
+- **Status:** 🔄 in_progress

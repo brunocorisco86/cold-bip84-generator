@@ -257,7 +257,7 @@ class VaultState:
         )
 
     @staticmethod
-    def _localized_recommendations(m: WalletMetrics) -> str:
+    def localized_recommendations(m: WalletMetrics) -> list[str]:
         parts: list[str] = []
         if m.m1_renyi_monobit < 70.0:
             parts.append(t("metrics.rec.m1"))
@@ -273,7 +273,11 @@ class VaultState:
             parts.append(
                 t("metrics.rec.healthy") if m.status == "SAUDÁVEL" else t("metrics.rec.moderate")
             )
-        return " ".join(parts)
+        return parts
+
+    @classmethod
+    def _localized_recommendations(cls, m: WalletMetrics) -> str:
+        return " ".join(cls.localized_recommendations(m))
 
     def format_health_summary(self) -> tuple[str, str]:
         """Retorna (nivel, texto) onde nivel é 'idle'|'good'|'warn'|'danger'."""

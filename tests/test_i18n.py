@@ -119,6 +119,32 @@ def test_exported_html_artifacts_in_all_locales_without_leaks(
     assert "ELI5" in report
     assert "TREZOR" not in report
     assert crypto_engine.derive_account_zprv(mnemonic, passphrase="TREZOR") not in report
+    if loc != "pt_BR":
+        assert "Relatório Matemático" not in report
+        assert "(SAUDÁVEL)" not in report
+        assert "Carteira saudável" not in report
+
+    metal_path = exporter.export_metal_punch_guide(
+        wallet, words, passphrase_enabled=True, outdir=tmp_path / f"{loc}_m", locale=loc
+    )
+    metal_html = metal_path.read_text(encoding="utf-8")
+    assert f'<html lang="{html_lang}">' in metal_html
+    assert yes_badge in metal_html
+    assert "TREZOR" not in metal_html
+    assert exporter.audit_exported_artifact(metal_path)
+    if loc != "pt_BR":
+        assert "Manual de Punção" not in metal_html
+
+    playbook_path = exporter.export_recovery_playbook(
+        wallet, passphrase_enabled=True, outdir=tmp_path / f"{loc}_p", locale=loc
+    )
+    playbook_html = playbook_path.read_text(encoding="utf-8")
+    assert f'<html lang="{html_lang}">' in playbook_html
+    assert yes_badge in playbook_html
+    assert "TREZOR" not in playbook_html
+    assert exporter.audit_exported_artifact(playbook_path)
+    if loc != "pt_BR":
+        assert "Playbook de Recuperação" not in playbook_html
 
 
 def test_multimodal_categories_and_state_format_are_translated_in_all_locales():
@@ -169,3 +195,35 @@ def test_multimodal_localized_options_in_all_locales():
             assert len(opts) == len(MULTIMODAL_OPTIONS[cat])
             if loc != "pt_BR":
                 assert opts != MULTIMODAL_OPTIONS[cat]
+
+
+def test_recovery_output_keys_and_recommendations_are_localized() -> None:
+    from bip84_vault import crypto_engine
+    from bip84_vault.ui.state import VaultState
+
+    mnemonic = " ".join(["abandon"] * 11 + ["about"])
+    _, metrics = crypto_engine.derive_bip84_with_metrics(mnemonic)
+
+    i18n.set_locale("en", persist=False)
+    recs = VaultState.localized_recommendations(metrics)
+    assert recs
+    joined_recs = "\n".join(recs)
+    assert "Carteira" not in joined_recs
+    assert "Saudável" not in joined_recs
+
+    for loc in i18n.SUPPORTED_LOCALES:
+        i18n.set_locale(loc, persist=False)
+        status_txt = i18n.t(f"status.{metrics.status}")
+        health_line = i18n.t("recovery.health_line", score=metrics.overall_score, status=status_txt)
+        assert f"{metrics.overall_score:.1f}/100" in health_line
+        assert status_txt in health_line
+        addr_line = i18n.t(
+            "recovery.addresses_evaluated",
+            count=100,
+            mean=96.5,
+            min=92.7,
+            max=99.8,
+            healthy=100.0,
+        )
+        assert "100" in addr_line
+        assert "96.5" in addr_line

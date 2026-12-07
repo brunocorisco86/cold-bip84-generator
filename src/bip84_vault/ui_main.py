@@ -249,6 +249,15 @@ class VaultApp:
             fg=ACCENT,
             font=MONO_BOLD,
         ).pack(side="left", padx=(6, 0))
+        tk.Button(
+            row1,
+            text="❓",
+            command=self._on_open_multimodal_help_popup,
+            bg=BG_DARK,
+            fg=FG_TEXT,
+            font=MONO_BOLD,
+            width=3,
+        ).pack(side="left", padx=(4, 0))
 
         row2 = tk.Frame(frame, bg=BG_PANEL)
         row2.pack(fill="x", pady=(6, 0))
@@ -1172,6 +1181,66 @@ class VaultApp:
             bg=BG_PANEL,
             fg=FG_TEXT,
             font=MONO_FONT,
+            padx=16,
+            pady=4,
+        ).pack(pady=(0, 10))
+
+    def _on_open_multimodal_help_popup(self) -> None:
+        tk = self.tk
+        win = tk.Toplevel(self.root)
+        win.title("Como funciona o Código Multimodal")
+        win.configure(bg=BG_DARK)
+        win.geometry("640x430")
+        win.transient(self.root)
+        win.grab_set()
+
+        current_val = self.extra_entropy_entry.get().strip()
+        status_line = (
+            f"Código ativo no campo: {current_val}"
+            if current_val
+            else "Nenhum código multimodal ativo no momento (usando apenas CSPRNG do sistema)."
+        )
+        tk.Label(
+            win,
+            text=status_line,
+            bg=BG_PANEL,
+            fg=ACCENT,
+            font=MONO_BOLD,
+            padx=12,
+            pady=8,
+            anchor="w",
+        ).pack(fill="x", padx=10, pady=(10, 6))
+
+        body = tk.Text(win, bg=BG_PANEL, fg=FG_TEXT, font=MONO_FONT, wrap="word", padx=12, pady=10)
+        body.pack(fill="both", expand=True, padx=10, pady=(0, 8))
+        body.insert(
+            "1.0",
+            "1. O que é o código 'multimodal:<hex>'?\n"
+            "   É o resumo visual (primeiros 16 caracteres hex = 64 bits) do hash SHA-256\n"
+            "   gerado a partir de todos os sinais que você combinou no módulo Multimodal\n"
+            "   (MAC, firmware, processador, RAM livre, temperatura da CPU, tempo em\n"
+            "   nanossegundos, suas escolhas nos 6 temas e um sal aleatório CSPRNG).\n"
+            "   O digest completo de 256 bits fica apenas na RAM efêmera e é zerado após\n"
+            "   a geração da carteira.\n\n"
+            "2. Como ele é misturado sem enfraquecer a carteira (Anti-Viés)?\n"
+            "   Ele NUNCA substitui o gerador criptográfico do sistema (secrets.token_bytes).\n"
+            "   Na geração da seed, o motor aplica:\n"
+            "     entropia_final = os_entropy XOR SHA-256(os_entropy || extra_entropy)\n"
+            "   Assim, mesmo que você escolha valores simples no modal, a entropia final\n"
+            "   nunca cai abaixo da entropia do CSPRNG do sistema.\n\n"
+            "3. Por que o código muda a cada execução?\n"
+            "   Porque combina tempo em nanossegundos, memória disponível, temperatura da\n"
+            "   CPU e um sal CSPRNG de 64 bits gerado na hora.",
+        )
+        body.configure(state="disabled")
+
+        tk.Button(
+            win,
+            text="Fechar",
+            command=win.destroy,
+            bg=ACCENT,
+            fg="#000000",
+            font=MONO_BOLD,
             padx=16,
             pady=4,
         ).pack(pady=(0, 10))

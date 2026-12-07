@@ -1,0 +1,144 @@
+/* Tema Dark Mode de alto contraste — BIP84 Offline Vault (GTK 4.14 + libadwaita 1.5) */
+
+.mono {
+    font-family: "JetBrains Mono", "Fira Code", "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 10.5pt;
+}
+
+.mono-sm {
+    font-family: "JetBrains Mono", "Fira Code", "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 9.5pt;
+}
+
+.mono-bold {
+    font-family: "JetBrains Mono", "Fira Code", "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-weight: 700;
+}
+
+/* Zona 1 — Banner Air-Gap de Zero Ambiguidade */
+.airgap-bar {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.airgap-online {
+    background-color: #991b1b;
+    color: #ffffff;
+}
+
+.airgap-offline {
+    background-color: #166534;
+    color: #ffffff;
+}
+
+.airgap-sim {
+    background-color: #92400e;
+    color: #ffffff;
+}
+
+.airgap-title {
+    font-weight: 800;
+    font-size: 11pt;
+}
+
+/* Stepper Poka-Yoke (1 -> 2 -> 3 -> 4) */
+.stepper-bar {
+    padding: 6px 16px;
+    background-color: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.step-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 9.5pt;
+    font-weight: 600;
+}
+
+.step-pending {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.step-active {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.step-done {
+    background-color: rgba(34, 197, 94, 0.22);
+    color: #86efac;
+}
+
+/* Cards de conteúdo */
+.vault-card {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.section-heading {
+    font-weight: 700;
+    font-size: 10.5pt;
+    color: #93c5fd;
+    margin-bottom: 4px;
+}
+
+.code-view {
+    background-color: #0b1120;
+    color: #e5e7eb;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.code-view text {
+    background-color: #0b1120;
+    color: #e5e7eb;
+}
+
+.qr-box {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+/* Banner de Saúde da Carteira (0-100) */
+.health-banner {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 9.5pt;
+}
+
+.health-idle {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.health-good {
+    background-color: #166534;
+    color: #ffffff;
+}
+
+.health-warn {
+    background-color: #92400e;
+    color: #ffffff;
+}
+
+.health-danger {
+    background-color: #991b1b;
+    color: #ffffff;
+}
+
+/* Zona 4 — Barra inferior fixa */
+.action-bar {
+    padding: 10px 16px;
+    background-color: rgba(0, 0, 0, 0.25);
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.warning-label {
+    color: #fbbf24;
+    font-weight: 600;
+}

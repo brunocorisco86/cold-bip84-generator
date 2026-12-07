@@ -1,4 +1,4 @@
-## 🙏 Dedicatória e Agradecimentos (Dedication & Credits)
+## 🙏 Dedicatória e Agradecimentos — SeedAegis (Dedication & Credits)
 
 Este projeto é dedicado a **Ian Coleman** (`@iancoleman`), criador da ferramenta open-source [**BIP39 Mnemonic Code Converter**](https://github.com/iancoleman/bip39).
 

@@ -1,8 +1,14 @@
-# Changelog
+# Changelog — SeedAegis (`bip84-offline-vault`)
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-07
+
+### Added
+- **Sprint 13 (Nova UI GTK4 + libadwaita, branch `feat/ui-gtk4-libadwaita`):** Migração modular da interface para **GTK 4.14 + libadwaita 1.5** ([ADR-0003](docs/adr/0003-ui-framework-gtk4-libadwaita.md)), máquina de estados headless (`ui/state.py`), Gráfico Radar vetorial em Cairo (`ui/widgets/radar_canvas.py`), Stepper Poka-Yoke `1→4`, confirmação destrutiva digitando `BITCOIN` no wipe/fechamento, bloco de Seed Numbers separados por espaço com cópia em 1 clique no Cold HTML e UI, manifesto Flatpak sem `--share=network`, e identidade visual **SeedAegis**.
+- **Sprint 14 (Configurações ⚙ & Internacionalização `en`, `pt_BR`, `es`, `zh_CN`, `ru`):** Motor `i18n.py` com persistência XDG (`settings.json`), `Adw.PreferencesDialog`, catálogos 100% paritários em 5 idiomas (incluindo Chinês Simplificado e Russo/Cirílico), artefatos HTML (Cold Sheet, Wordlist A4, Relatório ELI5, Manual de Punção em Metal e Playbook de Recuperação) multi-idioma com fallback CJK, skill `.agents/skills/i18n-locales/SKILL.md` e suíte `tests/test_i18n.py`.
+- **Sprint 15 (Nova Aba: Gravar em USB / Disco Removível):** Módulo `usb_writer.py` com detecção estrita de mídias removíveis via `/sys/block` + `lsblk` (nunca expõe discos de sistema/raiz), indicação de volume vazio vs ocupado, montagem via `udisksctl` e gravação não-destrutiva de 1 a 10 cópias de fallback (`copy_01_...`…`copy_N_...` + `CHECKSUMS.sha256`) em subpasta com timestamp discreto (`backup_YYYYMMDD_HHMMSS`), com `os.fsync()` e verificação SHA-256 pós-gravação.
+- **Sprint 16 (Branding, Landing Page & Flathub `tech.brunoconter.SeedAegis`):** App-ID oficial `tech.brunoconter.SeedAegis`, `README.md` em inglês + `README.pt-BR.md`, landing page estática ultraleve em `site/` para `https://brunoconter.tech/SeedAegis`, AppStream MetaInfo (`tech.brunoconter.SeedAegis.metainfo.xml`) e manifesto Flatpak pronto para o Flathub.
 
 ## [0.2.0] - 2026-12-06
 

@@ -1,8 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=BIP84 Offline Vault
+Name=SeedAegis
+GenericName=Bitcoin BIP84 Offline Vault
 Comment=100% Offline Bitcoin BIP84 Cold Wallet & Air-Gap Switch
 Exec=AppRun
-Icon=bip84-vault
+Icon=tech.brunoconter.SeedAegis
+StartupWMClass=tech.brunoconter.SeedAegis
 Categories=Utility;Security;
 Terminal=false

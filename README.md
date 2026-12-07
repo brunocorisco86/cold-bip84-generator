@@ -1,90 +1,102 @@
-# 🔐 bip84-offline-vault
+<p align="center">
+  <img src="images/logos/logo-candidate-07.png" alt="SeedAegis Logo — Offline Bitcoin Cold Storage Shield" width="180">
+</p>
 
-> Gerador **100% offline** de carteiras Bitcoin **BIP84 (Native SegWit — `bc1q…`)** para Linux, com tradução da seed em **índices numéricos `0001–2048`** para gravação em aço, *Air-Gap Switch* nativo e separação estrita entre artefatos **Cold** e **Watch-Only**.
+<h1 align="center">🛡️ SeedAegis</h1>
+
+<p align="center">
+  <strong>100% Offline Bitcoin BIP84 Cold Wallet Generator, Mathematical Auditor &amp; Air-Gap Switch for Linux</strong>
+</p>
+
+<p align="center">
+  <a href="https://brunoconter.tech/SeedAegis">Website</a> ·
+  <a href="README.pt-BR.md">🇧🇷 Português (Brasil)</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/AUDIT_CHECKLIST.md">Audit Checklist</a>
+</p>
+
+---
+
+> **SeedAegis** (`bip84-offline-vault`, App-ID `tech.brunoconter.SeedAegis`) is a **100% offline** Linux desktop application built with **GTK4 + libadwaita** for generating **Bitcoin BIP84 (Native SegWit — `bc1q…`)** cold wallets, translating BIP39 mnemonics into **4-digit numeric indices (`0001–2048`)** for steel plate stamping, auditing cryptographic entropy & `secp256k1` health, and writing redundant encrypted backups to removable USB drives.
+
+### 🛡️ Brand & Visual Identity
+- **Split Dark Shield (`#212b33` / `#182127`):** offline self-custody armor and strict separation between **Cold** (secrets) and **Watch-Only** (public) artifacts.
+- **Bitcoin Orange Sprout (`#ef8f15`):** the **BIP39 Seed Phrase**, the cryptographic root of the deterministic BIP84 tree (`m/84'/0'/0'`).
+- **Green Root & Diamond (`#5d8b59`):** offline entropy (*CSPRNG + Multimodal*) and the active **Air-Gap** indicator.
 
 > [!IMPORTANT]
-> **Release `v0.1.0`:** Auditoria estática, cruzamento com o oráculo Ian Coleman (`de71c22`), teste físico de *Air-Gap* (`BL-207`) e validação Watch-Only/recuperação no Electrum (`BL-406`) concluídos conforme o [Roteiro de Auditoria](docs/AUDIT_CHECKLIST.md). Para fundos reais, execute sempre com o *Air-Gap Switch* ativo (ou máquina Linux dedicada offline).
+> **Security First:** Zero network imports in `src/bip84_vault/` (enforced by AST tests), exclusive `secrets`/`os.urandom` CSPRNG (zero `random`), cross-validated against the offline [`iancoleman/bip39`](https://github.com/iancoleman/bip39) oracle (`de71c22`), and Flatpak sandboxed **without `--share=network`**. For real funds, always run with the **Air-Gap Switch** active or on a dedicated air-gapped Linux machine.
 
 ---
 
-## ✨ Funcionalidades planejadas
+## ✨ Key Features (`v0.3.0`)
 
-| Pilar | Descrição | Critério |
+| Pillar | Description | Reference |
 |---|---|---|
-| Motor criptográfico | BIP39 (12/24 palavras) → BIP32 → BIP84 `m/84'/0'/0'`, com passphrase opcional | [CA-01](docs/ACCEPTANCE_CRITERIA.md) |
-| Índices numéricos | Palavra + código `0001–2048` + binário de 11 bits + wordlist A4 | CA-02 / CA-06 |
-| Air-Gap Switch | Monitora a rede, desliga via `nmcli`/`rfkill`, interlock antes de religar | CA-03 |
-| Teste de sanidade | Exportação travada até confirmar 3 posições aleatórias | CA-04 |
-| Cold vs. Watch-Only | Ficha HTML offline × `watch_only.json` + QR da `zpub` (sem segredos) | CA-05 |
-| Auditoria Matemática (6 Métricas) | Rényi $H_2$, Runs/Autocorr., Dispersão BIP39, Bordas `secp256k1`, NAF e Dispersão KS (100 endereços) + Gráfico Radar & Banner de Saúde | Sprint 8–9 |
-| Entropia Multimodal Air-Gapped | Telemetria local (`/sys`, `/proc`: MAC, firmware, CPU, RAM, temp. CPU) + 31 categorias em 6 temas com presets | Sprint 11 |
-| Pacote de Backup Completo | Ficha Cold, Watch-Only JSON/QR, Wordlist A4, Relatório ELI5, Mapa Dispersão BIP39 (`64×32`), Manual de Punção em Metal, Playbook de Recuperação, `descriptor_<fp>.txt`, `seed_qr_<fp>.png`, `bip84_spec_summary.txt`, `bitcoin.pdf` e `CHECKSUMS.sha256` | Sprint 9–12 |
-
-Oráculo de validação: [**iancoleman/bip39**](https://github.com/iancoleman/bip39), versionado como submódulo em [`vendor/iancoleman-bip39`](vendor/iancoleman-bip39).
+| **Pure-Stdlib Cryptography** | BIP39 (12/24 words) → PBKDF2-HMAC-SHA512 → BIP32 → BIP84 `m/84'/0'/0'`, optional passphrase | [CA-01](docs/ACCEPTANCE_Criteria.md) / `crypto_engine.py` |
+| **Steel-Ready Numeric Indices** | Word + `0001–2048` code + 11-bit binary + printable A4 8-column wordlist (`SHA-256` verified) | `exporter.py` |
+| **Linux Air-Gap Switch** | Monitors `/sys/class/net`, disables networking via `nmcli`/`rfkill`, RAM/clipboard wipe interlock | `network_guard.py` / `memory_sanitizer.py` |
+| **Poka-Yoke Backup Sanity Check** | Export is locked until the user confirms 3 random seed positions (plus passphrase if enabled) | `backup_check.py` |
+| **Cold vs. Watch-Only Split** | Offline Cold Sheet HTML × Sparrow/Electrum `watch_only.json` + `zpub` QR (zero secrets) | `exporter.py` |
+| **6-Axis Mathematical Audit** | Rényi $H_2$, Runs/Autocorr., BIP39 Dispersion, `secp256k1` Edges, NAF & KS Dispersion (100 addresses) + Cairo Radar & ELI5 Report | `wallet_metrics.py` |
+| **Multimodal Air-Gapped Entropy** | Local `/sys` & `/proc` hardware telemetry + 31 selectable categories across 6 themes mixed via SHA-256 | `multimodal_catalog.py` |
+| **Redundant USB Backup** | Non-destructive writing to removable media (`1–10` fallback copies in a discreet timestamp folder) with `os.fsync()` + SHA-256 verification | `usb_writer.py` |
+| **5 Languages Built-In** | Native UI, HTML sheets, and ELI5 reports in **English**, **Português (BR)**, **Español**, **Русский**, and **简体中文** | `i18n.py` / `locales/` |
 
 ---
 
-## 🗂️ Estrutura
+## 🖼️ Screenshots
 
-```text
-.agents/     Agentes, regras e skills de IA para cada fase do desenvolvimento
-docs/        Ideação, especificação, critérios de aceite, auditoria, UI, ADRs
-src/         Pacote Python bip84_vault
-templates/   Templates HTML de impressão (ficha cold + wordlist A4)
-tests/       Suíte pytest de aceitação (CA-01 a CA-06)
-packaging/   AppImage e Flatpak (sem permissão de rede)
-scripts/     Utilitários (verificação da wordlist etc.)
-vendor/      iancoleman/bip39 (oráculo de referência, fixado em commit)
+| Vault &amp; 6-Metric Audit Radar | Multimodal Air-Gapped Entropy |
+|---|---|
+| ![Main Vault](docs/screenshots/01_wallet_online_sim.png) | ![Multimodal Entropy](docs/screenshots/02_multimodal_entropy_modal.png) |
+
+| Sanity Check Modal | Recovery &amp; Audit | Redundant USB Backup |
+|---|---|---|
+| ![Sanity Check](docs/screenshots/03_sanity_modal.png) | ![Recovery &amp; Audit](docs/screenshots/04_recovery_audit_tab.png) | ![USB Backup](docs/screenshots/05_usb_backup_feature.png) |
+
+---
+
+## 📦 Installation & Running
+
+### Option 1: AppImage (Linux x86_64)
+Download `BIP84OfflineVault-x86_64.AppImage` and `.sha256` from [GitHub Releases](https://github.com/brunocorisco86/seedaegis/releases), verify integrity, and run:
+```bash
+sha256sum -c BIP84OfflineVault-x86_64.AppImage.sha256
+chmod +x BIP84OfflineVault-x86_64.AppImage
+./BIP84OfflineVault-x86_64.AppImage
 ```
 
-Detalhes: [docs/FILE_TREE.md](docs/FILE_TREE.md) · Planejamento: [ROADMAP.md](ROADMAP.md) · [BACKLOG.md](BACKLOG.md)
+### Option 2: Flatpak (100% Offline Sandbox)
+```bash
+flatpak install flathub tech.brunoconter.SeedAegis
+flatpak run tech.brunoconter.SeedAegis
+```
+
+### Option 3: From Source (Development)
+```bash
+git clone --recursive https://github.com/brunocorisco86/seedaegis.git
+cd seedaegis
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+PYTHONPATH=src /usr/bin/python3 -m bip84_vault
+```
 
 ---
 
-## 🚀 Desenvolvimento
+## 🧪 Verification & Security Checks
 
 ```bash
-git clone --recurse-submodules <repo>      # ou: git submodule update --init
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest -q                                  # critérios de aceite (xfail até serem implementados)
-./scripts/verify_wordlist.sh               # SHA-256 da wordlist oficial BIP39
+.venv/bin/ruff format --check src tests
+.venv/bin/ruff check src tests
+bash scripts/verify_wordlist.sh --allow-missing
+.venv/bin/pytest -q
 ```
 
-Regras para colaboradores (humanos e agentes de IA): [AGENTS.md](AGENTS.md).
-
-### Permissões Linux (Air-Gap Switch / Polkit)
-
-O `network_guard` tenta executar `nmcli networking off/on` e `rfkill block/unblock all` diretamente e faz *fallback* automático para `pkexec` caso falte permissão. Para evitar prompts repetidos de senha em sessões locais de desktop:
-
-```bash
-sudo install -m 0644 packaging/polkit/90-bip84-vault-network.rules /etc/polkit-1/rules.d/
-```
-
-Para remover a regra: `sudo rm -f /etc/polkit-1/rules.d/90-bip84-vault-network.rules`.
+Validation oracle: [**iancoleman/bip39**](https://github.com/iancoleman/bip39) pinned as a read-only submodule at `vendor/iancoleman-bip39` (`de71c22`).
 
 ---
 
-## 📚 Documentação
+## 📄 License
 
-- [Ideação](docs/IDEA.md) · [Especificação técnica](docs/SPEC.md) · [Critérios de aceite](docs/ACCEPTANCE_CRITERIA.md)
-- [Roteiro de auditoria](docs/AUDIT_CHECKLIST.md) · [Diretrizes de UI](docs/UI_GUIDELINES.md)
-- [Decisões de arquitetura (ADR)](docs/adr/) · [Financiamento e doações](docs/FUNDING_AND_DONATIONS.md)
-
-## 🙏 Créditos
-
-Dedicado a **Ian Coleman** — veja [docs/CREDITS.md](docs/CREDITS.md).
-
-## 📄 Licença
-
-[MIT](LICENSE)
-
----
-
-## ☕ Apoie este Projeto (Donate)
-
-Este software é 100% gratuito, livre de rastreadores e de código aberto. Se ele ajudou você a proteger seus bitcoins com segurança e privacidade, considere apoiar a manutenção do projeto (também acessível pelo botão **💛 Doar** na interface):
-
-* ₿ **Bitcoin (On-Chain BIP84):** `bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0`
-* ⚡ **Lightning Network (Wallet of Satoshi):** `joyousend53@walletofsatoshi.com`
-* 🌊 **Liquid Network (L-BTC):** `lq1qq07l4j0cp22zkfak0c3mhws0k52w8mm4csqk6j00rjutpveav20h9x0vlhmzvsynrr6ya3dg9fcg3y8kwkhnggguplp2wg4sw`
+MIT License — see [LICENSE](LICENSE) if present or `pyproject.toml`.

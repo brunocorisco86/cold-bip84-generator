@@ -1,4 +1,4 @@
-# 📋 BACKLOG — bip84-offline-vault
+# 📋 BACKLOG — SeedAegis (`bip84-offline-vault`)
 
 > Legenda de status: `☐ todo` · `🔄 doing` · `✅ done` · `⛔ blocked`
 > Prioridade: **P0** (bloqueia release) · **P1** (necessário no mês) · **P2** (stretch)
@@ -355,3 +355,138 @@
 - **P1** · 1d · `ui-engineer` + `qa-acceptance`
 - Expandir `MULTIMODAL_OPTIONS` com `biblia`, `lotr`, `materia`, `estacoes`, `cardeais` e `cores` (≥ 24 opções cada), adicionar barra de Presets e reorganizar o modal multimodal em 2 colunas.
 - **Status:** ✅ done
+
+
+---
+
+## Sprint 13 — Nova Interface GTK4 + libadwaita (`v0.3.0`, pré-Flathub)
+
+### BL-1301 — ADR-0003, Máquina de Estados Headless (`ui/state.py`) & Clipboard GDK4
+- **P0** · 0,5d · `ui-engineer` + `airgap-engineer`
+- Documentar [ADR-0003](docs/adr/0003-ui-framework-gtk4-libadwaita.md), extrair `VaultState` 100% testável sem servidor gráfico (`tests/test_ui_state.py`) e atualizar `memory_sanitizer.clear_clipboard()` para `Gdk.Clipboard` (Wayland/X11).
+- **Status:** ✅ done
+
+### BL-1302 — Janela Principal `Adw.ApplicationWindow`, 4 Zonas & Radar Cairo Vetorial
+- **P0** · 1,5d · `ui-engineer`
+- Implementar `style.css`, `_gtk.py`, `app.py`, `window.py`, `widgets/{airgap_banner,config_panel,results_panel,action_bar,radar_canvas}.py` e integrar `main.py` (com `--legacy-tk`).
+- **Status:** ✅ done
+
+### BL-1303 — Diálogos `Adw.Dialog` & Aba Recuperar/Auditar
+- **P0** · 1d · `ui-engineer`
+- Implementar modais `sanity.py`, `multimodal.py` (6 abas / 31 categorias / presets), `info_dialogs.py` (ELI5, Constelação BIP39, Doações) e `views/recovery_view.py`.
+- **Status:** ✅ done
+
+### BL-1304 — Empacotamento AppImage + Manifesto Flatpak `org.gnome.Platform` & Validação
+- **P0** · 0,5d · `release-engineer`
+- Atualizar `packaging/flatpak/org.zerotrustblock.Bip84Vault.yml` para `org.gnome.Platform//47` (zero `--share=network`), endurecer `packaging/appimage/AppRun` e gerar `dist/BIP84OfflineVault-x86_64.AppImage` para testes manuais antes do merge em `main` (`v0.3.0`).
+- **Status:** ✅ done
+
+
+---
+
+## Sprint 14 — Configurações (⚙) & Internacionalização (`en`, `pt_BR`, `es`, `zh_CN`)
+
+> **Idiomas alvo:** Inglês (`en`, padrão internacional), Português (`pt_BR`, nativo), Espanhol (`es`) e Chinês Simplificado (`zh_CN`).
+> **Regra criptográfica inquebrável (CA-02):** A wordlist BIP39 (`0001–2048`) permanece **sempre em inglês** conforme padrão de interoperabilidade; a tradução cobre 100% da interface, diálogos, artefatos HTML, relatórios ELI5 e manuais.
+
+### BL-1401 — Motor `i18n.py`, persistência de preferências e catálogos (`en`, `pt_BR`, `es`, `zh_CN`)
+- **P1** · 1d · `ui-engineer`
+- Criar `src/bip84_vault/i18n.py` (`t(key, **kwargs)`, `set_locale()`, `get_locale()`, detecção automática do `LANG` do sistema com fallback `en`), persistência local em `~/.config/bip84-vault/settings.json` (sem rede) e catálogos JSON/dict para `en`, `pt_BR`, `es` e `zh_CN`.
+- **Status:** ✅ done
+
+### BL-1402 — Botão ⚙ Configurações (`Adw.PreferencesDialog`) no HeaderBar
+- **P1** · 0,5d · `ui-engineer`
+- Substituir a entrada escondida no menu por um botão dedicado com ícone de engrenagem (`emblem-system-symbolic`) no `HeaderBar`, abrindo `Adw.PreferencesDialog` com **Idioma (EN / PT-BR / ES / 中文)** e **Pasta Padrão de Exportação**.
+- **Status:** ✅ done
+
+### BL-1403 — Tradução completa da Interface GTK4 & Diálogos
+- **P1** · 1,5d · `ui-engineer`
+- Internacionalizar todas as strings de `window.py`, `widgets/` (Zonas 1–4 + Stepper), `dialogs/` (Sanidade, Multimodal, ELI5, Constelação, Doações), `views/recovery_view.py` e `state.py`, com aplicação imediata ou aviso claro ao trocar idioma.
+- **Status:** ✅ done
+
+### BL-1404 — Tradução de Artefatos HTML, Relatório ELI5 e Métricas
+- **P1** · 1,5d · `export-engineer` + `crypto-engineer`
+- Internacionalizar `cold_backup_<fp>.html`, `entropy_report_<fp>.html`, `metal_punch_guide_<fp>.html`, `recovery_playbook_<fp>.html`, `bip84_spec_summary.txt` e os textos descritivos/ELI5/recomendações de `wallet_metrics.py` nos 4 idiomas (`en`, `pt_BR`, `es`, `zh_CN`), preservando compatibilidade CJK em fontes/CSS de impressão.
+- **Status:** ✅ done
+
+### BL-1405 — Testes de integridade de locales (`tests/test_i18n.py`) e auditoria anti-vazamento
+- **P0** · 0,5d · `qa-acceptance`
+- Garantir paridade 100% de chaves entre `en`, `pt_BR`, `es` e `zh_CN` (zero chaves órfãs ou placeholders quebrados) e validar geração de artefatos nos 4 idiomas sem regressão nos CAs.
+- **Status:** ✅ done
+
+### BL-1406 — Internacionalização do diálogo de Entropia Multimodal & Catálogo de Temas
+- **P1** · 1d · `ui-engineer`
+- Traduzir botões, cabeçalhos, labels, presets e categorias/temas (`multimodal_catalog.py` + `dialogs/multimodal.py`) nos 5 idiomas (`en`, `pt_BR`, `es`, `zh_CN`, `ru`).
+- **Status:** ✅ done
+
+### BL-1407 — Internacionalização de cabeçalhos da Tabela Mnemônica, Artefatos Watch-Only & Revisão de nomes de arquivos
+- **P1** · 0,5d · `ui-engineer` + `export-engineer`
+- Traduzir cabeçalhos da tabela Markdown (`Pos | Palavra | Cód. | Binário`), texto de artefatos Watch-Only (`state.py`), banner de saúde/recomendações (`wallet_metrics.py`) e revisar padronização dos nomes de arquivos exportados.
+- **Status:** ✅ done
+
+### BL-1408 — Síntese de labels em Cirílico (`ru.json`) & Remoção de redundância de menus no HeaderBar
+- **P1** · 0,5d · `ui-engineer`
+- Encurtar textos de botões em `ru.json` que ficaram cortados na largura padrão e consolidar o menu do `HeaderBar` removendo a redundância entre o botão de engrenagem (`⚙`) e o menu de 3 pontos (`open-menu-symbolic`).
+- **Status:** ✅ done
+
+### BL-1409 — Internacionalização do Modal Doar, Tooltips ELI5, Inspetor 256-bit & Telemetria/Categorias Novas
+- **P1** · 0,5d · `ui-engineer`
+- Traduzir nos 5 idiomas (`en`, `pt_BR`, `es`, `zh_CN`, `ru`, via skill `i18n-locales`): novo modal **💛 Doar** (propósito, apelo, bloco *Don't trust, verify*), todas as dicas **ELI5 em hover** das 4 zonas, máxima Bitcoin no Stepper, pop-up **🔍 Inspecionar Composição (256 bits)**, ajuda `❓` multimodal, novos campos de hardware (`UEFI / Certificados`, `Armazenamento / FW`, `Hardware PCI IDs`) e as 10 novas categorias (`corao`, `tribos_povos`, `fast_food`, `relogios`, `grifes`, `avioes`, `companhias_aereas`, `bancos`, `seguradoras`, `acoes_mercado`).
+- **Status:** ✅ done
+
+---
+
+## Sprint 15 — Nova Aba: Gravar em USB / Disco Removível
+
+> Nova aba no `Adw.ViewStack` posicionada logo após **Recuperar & Auditar**, dedicada à gravação segura, verificada e redundante dos backups em pendrives ou discos removíveis offline.
+
+### BL-1501 — Detecção de discos/USB removíveis e verificação de volume vazio
+- **P0** · 1d · `airgap-engineer`
+- Listar exclusivamente dispositivos removíveis via `/sys/block` e `lsblk`/`findmnt` (`shell=False`, nunca expor disco raiz/sistema), exibindo capacidade, sistema de arquivos, ponto de montagem e indicando claramente se o volume está **vazio** ou já contém arquivos.
+- **Status:** ✅ done
+
+### BL-1502 — Gravação não-destrutiva em subpasta discreta (formatação adiada)
+- **P0** · 1d · `airgap-engineer`
+- Gravação estritamente não-destrutiva em subpasta com timestamp discreto (`backup_YYYYMMDD_HHMMSS`) preservando dados existentes no volume (formatação `pkexec mkfs.*` adiada por segurança).
+- **Status:** ✅ done
+
+### BL-1503 — Gravação redundante (1 a 10 cópias) com ou sem senha AES-256 e verificação pós-sync
+- **P0** · 1d · `export-engineer` + `airgap-engineer`
+- Permitir gravar de **1 até 10 cópias independentes** (`copy_01_<pacote>`…`copy_10_<pacote>`) para fallback contra corrupção de arquivos/bit-rot em mídia flash, com escolha entre pacote **criptografado AES-256 (`.tar.gz.gpg`)** ou **sem senha (`.zip`)**, seguida de `os.fsync()` + conferência SHA-256 de cada cópia gravada.
+- **Status:** ✅ done
+
+### BL-1504 — Aba `Gravar em USB/Disco` no `Adw.ViewStack` (GTK4) e testes com mocks
+- **P1** · 1d · `ui-engineer` + `qa-acceptance`
+- Criar `src/bip84_vault/ui/views/usb_writer_view.py` integrada após `Recuperar & Auditar` (internacionalizada nos 5 idiomas via `i18n-locales`) e suíte `tests/test_usb_writer.py` com mocks de `/sys/block`, verificação de disco vazio, múltiplas cópias e proteção contra gravação em disco de sistema.
+- **Status:** ✅ done
+
+---
+
+## Sprint 16 — Branding (`seedaegis`), Landing Page (`brunoconter.tech/SeedAegis`), Release `v0.3.0` & Flathub
+
+> Preparação completa de branding, documentação em inglês, landing page estática ultraleve na VPS Hostinger e empacotamento AppStream/Flatpak para publicação oficial no Flathub (`tech.brunoconter.SeedAegis`).
+
+### BL-1601 — Landing page estática (`site/`) e deploy Caddy em `brunoconter.tech/SeedAegis`
+- **P0** · 1d · `ui-engineer` + `release-engineer`
+- Página estática HTML5/CSS3 (< 100 KB, zero JS externo) com downloads apontando para GitHub Releases e Flathub CDN, servida por Caddy com `encode zstd gzip`, `Cache-Control` e endpoint `/.well-known/org.flathub.VerifiedApps.txt`.
+- **Status:** ✅ done
+
+### BL-1602 — Branding (`seedaegis`), `README.md` (EN) + `README.pt-BR.md` e bump `v0.3.0`
+- **P0** · 0.5d · `release-engineer`
+- Atualizar `README.md` para inglês como idioma principal com link para `README.pt-BR.md`, atualizar metadados em `pyproject.toml`, `__init__.py` e `CHANGELOG.md` para `0.3.0`.
+- **Status:** ✅ done
+
+### BL-1603 — AppStream MetaInfo (`tech.brunoconter.SeedAegis.metainfo.xml`)
+- **P0** · 0.5d · `release-engineer`
+- Criar MetaInfo compatível com `appstreamcli validate` / Flathub (`CC0-1.0`, `MIT`, `oars-1.1`, `releases`, `screenshots`).
+- **Status:** ✅ done
+
+### BL-1604 — Manifesto Flatpak Flathub (`tech.brunoconter.SeedAegis.yml`) e alinhamento de App-ID
+- **P0** · 1d · `release-engineer` + `security-auditor`
+- Migrar `APP_ID` para `tech.brunoconter.SeedAegis` (`app.py`, `window.py`, `info_dialogs.py`, `.desktop`, ícones hicolor, `build_appimage.sh`) e preparar manifesto Flatpak sem `--share=network`.
+- **Status:** ✅ done
+
+### BL-1605 — Release `v0.3.0` e submissão no Flathub (`new-pr`)
+- **P0** · 0.5d · `release-engineer`
+- Reconstruir AppImage, validar suíte completa e orientar/preparar tag `v0.3.0` + PR em `flathub/flathub`.
+- **Status:** 🔄 in_progress

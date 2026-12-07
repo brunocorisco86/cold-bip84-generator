@@ -125,11 +125,11 @@ def render_seed_constellation_png_bytes(
     c_end = (239, 68, 68)
     n_seg = max(1, len(pts) - 1)
     for i in range(len(pts) - 1):
-        t = i / n_seg
+        t_seg = i / n_seg
         seg_col = (
-            _lerp_rgb(c_start, c_mid, t * 2.0)
-            if t <= 0.5
-            else _lerp_rgb(c_mid, c_end, (t - 0.5) * 2.0)
+            _lerp_rgb(c_start, c_mid, t_seg * 2.0)
+            if t_seg <= 0.5
+            else _lerp_rgb(c_mid, c_end, (t_seg - 0.5) * 2.0)
         )
         canvas.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], seg_col, width=3)
 
@@ -141,7 +141,7 @@ def render_seed_constellation_png_bytes(
             canvas.text(
                 min(px + 12, x0 + plot_size - 84),
                 max(py - 5, y0 + 4),
-                "INICIO #1",
+                t("constellation.png_start"),
                 c_start,
                 scale=2,
             )
@@ -151,16 +151,16 @@ def render_seed_constellation_png_bytes(
             canvas.text(
                 min(px + 12, x0 + plot_size - 68),
                 max(py - 5, y0 + 4),
-                f"FIM #{pos}",
+                t("constellation.png_end", pos=pos),
                 c_end,
                 scale=2,
             )
         else:
-            t = i / n_seg
+            t_frac = i / n_seg
             fill_c = (
-                _lerp_rgb(c_start, c_mid, t * 2.0)
-                if t <= 0.5
-                else _lerp_rgb(c_mid, c_end, (t - 0.5) * 2.0)
+                _lerp_rgb(c_start, c_mid, t_frac * 2.0)
+                if t_frac <= 0.5
+                else _lerp_rgb(c_mid, c_end, (t_frac - 0.5) * 2.0)
             )
             canvas.fill_circle(px, py, 5, fill_c)
             canvas.text(px + 8, py - 5, str(pos), (226, 232, 240), scale=2)
@@ -169,22 +169,28 @@ def render_seed_constellation_png_bytes(
     canvas.fill_rect(x0, ly, x0 + plot_size, height - 16, (22, 29, 36))
     canvas.rect_outline(x0, ly, x0 + plot_size, height - 16, (51, 65, 85), width=1)
     canvas.fill_circle(x0 + 16, ly + 16, 5, c_start)
-    canvas.text(x0 + 28, ly + 11, "INICIO (#1)", (226, 232, 240), scale=2)
+    canvas.text(x0 + 28, ly + 11, t("constellation.png_start_leg"), (226, 232, 240), scale=2)
     canvas.fill_circle(x0 + 150, ly + 16, 5, c_mid)
-    canvas.text(x0 + 162, ly + 11, "TRAJETO (#2..N-1)", (226, 232, 240), scale=2)
+    canvas.text(x0 + 162, ly + 11, t("constellation.png_path_leg"), (226, 232, 240), scale=2)
     canvas.fill_circle(x0 + 340, ly + 16, 5, c_end)
-    canvas.text(x0 + 352, ly + 11, f"FIM (#{len(words)})", (226, 232, 240), scale=2)
+    canvas.text(
+        x0 + 352,
+        ly + 11,
+        t("constellation.png_end_leg", count=len(words)),
+        (226, 232, 240),
+        scale=2,
+    )
     canvas.text(
         x0 + 12,
         ly + 36,
-        "REGRA: LINHA = IDX // 64 (0..31) | COL = IDX % 64 (0..63)",
+        t("constellation.png_rule"),
         (148, 163, 184),
         scale=2,
     )
     canvas.text(
         x0 + 12,
         ly + 56,
-        "ARTEFATO COLD: REVELA A ORDEM DA SEED. NAO COMPARTILHAR!",
+        t("constellation.png_cold_warn"),
         (248, 113, 113),
         scale=2,
     )
@@ -989,32 +995,32 @@ def _audit_json_text(raw: str, name: str, secret_words: set[str] | None) -> list
         if leaked:
             raise ValueError(f"{name}: palavras da seed encontradas: {leaked}")
     fp = data.get("master_fingerprint", "?")
-    return [f"✅ {name}: JSON Watch-Only íntegro (fp={fp}, zero segredos CA-05)."]
+    return [t("audit.json_ok", name=name, fp=fp)]
 
 
 def _audit_html_text(raw: str, name: str) -> list[str]:
     if "BIP39 English Wordlist" in raw or "wordlist" in name:
         if WORDLIST_SHA256 not in raw:
             raise ValueError(f"{name}: SHA-256 oficial da wordlist ausente.")
-        return [f"✅ {name}: Wordlist A4 com SHA-256 oficial conferido."]
+        return [t("audit.wordlist_ok", name=name)]
     if name.startswith("entropy_report_"):
         if "Master Fingerprint:" not in raw:
             raise ValueError(f"{name}: estrutura esperada do relatório de entropia ausente.")
-        return [f"✅ {name}: Relatório de Entropia ELI5 válido (sem segredos)."]
+        return [t("audit.entropy_report_ok", name=name)]
     if name.startswith("metal_punch_guide_"):
         if "BIP39 Passphrase Ativada:" not in raw or "Master Fingerprint:" not in raw:
             raise ValueError(f"{name}: estrutura esperada do manual de punção ausente.")
-        return [f"✅ {name}: Manual de Punção em Metal Cold válido."]
+        return [t("audit.metal_ok", name=name)]
     if name.startswith("recovery_playbook_"):
         if "BIP39 Passphrase Ativada:" not in raw or "Master Fingerprint:" not in raw:
             raise ValueError(f"{name}: estrutura esperada do playbook ausente.")
-        return [f"✅ {name}: Playbook de Recuperação válido (sem segredos)."]
+        return [t("audit.playbook_ok", name=name)]
     has_pass_label = any(
         t("export.passphrase_enabled", locale=loc) in raw for loc in SUPPORTED_LOCALES
     )
     if not has_pass_label or "Master Fingerprint:" not in raw:
         raise ValueError(f"{name}: estrutura esperada da ficha Cold ausente.")
-    return [f"✅ {name}: Ficha Cold válida (indicador de passphrase sem texto)."]
+    return [t("audit.cold_ok", name=name)]
 
 
 def _audit_archive_member(name: str, raw_bytes: bytes, secret_words: set[str] | None) -> list[str]:
@@ -1026,14 +1032,14 @@ def _audit_archive_member(name: str, raw_bytes: bytes, secret_words: set[str] | 
         if not raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError(f"{name}: assinatura PNG inválida.")
         if name.startswith("seed_constellation_"):
-            return [f"✅ {name}: Mapa de Dispersão BIP39 Cold PNG válido ({len(raw_bytes)} bytes)."]
+            return [t("audit.constellation_ok", name=name, size=len(raw_bytes))]
         if name.startswith("seed_qr_"):
-            return [f"✅ {name}: SeedQR Cold PNG válido ({len(raw_bytes)} bytes)."]
-        return [f"✅ {name}: QR Code Watch-Only PNG válido ({len(raw_bytes)} bytes)."]
+            return [t("audit.seed_qr_ok", name=name, size=len(raw_bytes))]
+        return [t("audit.watch_qr_ok", name=name, size=len(raw_bytes))]
     if name.endswith(".pdf"):
         if not raw_bytes.startswith(b"%PDF-"):
             raise ValueError(f"{name}: assinatura PDF inválida.")
-        return [f"✅ {name}: Whitepaper Bitcoin PDF válido ({len(raw_bytes)} bytes)."]
+        return [t("audit.pdf_ok", name=name, size=len(raw_bytes))]
     if name.endswith(".txt"):
         if name.startswith("passphrase_"):
             raise ValueError(f"{name}: passphrase em texto claro é proibida (use .txt.gpg).")
@@ -1043,11 +1049,11 @@ def _audit_archive_member(name: str, raw_bytes: bytes, secret_words: set[str] | 
             leaked = sorted(secret_words & tokens)
             if leaked:
                 raise ValueError(f"{name}: vazamento detectado ({leaked}).")
-        return [f"✅ {name}: Documento texto válido ({len(raw_bytes)} bytes)."]
+        return [t("audit.txt_ok", name=name, size=len(raw_bytes))]
     if name.startswith("passphrase_") and name.endswith(".txt.gpg"):
-        return [f"🔐 {name}: Backup criptografado AES-256 da BIP39 Passphrase presente."]
+        return [t("audit.passphrase_gpg_ok", name=name)]
     if name == "CHECKSUMS.sha256":
-        return [f"✅ {name}: Manifesto de integridade SHA-256 presente."]
+        return [t("audit.checksums_ok", name=name)]
     return []
 
 
@@ -1094,7 +1100,7 @@ def audit_and_extract_bundle(
                     data = extracted.read()
                     extracted_files[safe_name] = data
                     report.extend(_audit_archive_member(safe_name, data, known_secret_words))
-        return [f"✅ {path.name}: descriptografia AES-256 bem-sucedida.", *report], extracted_files
+        return [t("audit.gpg_ok", name=path.name), *report], extracted_files
 
     raise ValueError(f"Formato não suportado para extração: {path.suffix}")
 

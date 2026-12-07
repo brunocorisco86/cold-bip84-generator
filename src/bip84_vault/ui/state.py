@@ -256,12 +256,31 @@ class VaultState:
             f"{addr_heading}\n{addrs}"
         )
 
+    @staticmethod
+    def _localized_recommendations(m: WalletMetrics) -> str:
+        parts: list[str] = []
+        if m.m1_renyi_monobit < 70.0:
+            parts.append(t("metrics.rec.m1"))
+        if m.m2_runs_autocorr < 70.0:
+            parts.append(t("metrics.rec.m2"))
+        if m.m3_bip39_dispersion < 70.0:
+            parts.append(t("metrics.rec.m3"))
+        if m.m4_scalar_edge < 70.0:
+            parts.append(t("metrics.rec.m4"))
+        if m.m5_pubkey_naf < 70.0 or m.m6_group_dispersion < 70.0:
+            parts.append(t("metrics.rec.m56"))
+        if not parts:
+            parts.append(
+                t("metrics.rec.healthy") if m.status == "SAUDÁVEL" else t("metrics.rec.moderate")
+            )
+        return " ".join(parts)
+
     def format_health_summary(self) -> tuple[str, str]:
         """Retorna (nivel, texto) onde nivel é 'idle'|'good'|'warn'|'danger'."""
         m = self.metrics
         if m is None:
             return ("idle", t("results.health_idle"))
-        rec_text = " ".join(m.recommendations)
+        rec_text = self._localized_recommendations(m)
         loc_status = t(f"status.{m.status}")
         msg = t("results.health_prefix", score=m.overall_score, status=loc_status, rec=rec_text)
         if m.status == "SAUDÁVEL":

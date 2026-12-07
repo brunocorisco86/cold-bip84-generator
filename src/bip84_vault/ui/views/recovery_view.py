@@ -224,14 +224,14 @@ class RecoveryView(Gtk.Box):
 
     def _ask_gpg_password(self, target: Path) -> None:
         dlg = Adw.AlertDialog(
-            heading="Senha do Pacote GPG",
-            body=f"Digite a senha para descriptografar {target.name}:",
+            heading=t("audit.gpg_title"),
+            body=t("audit.gpg_body", name=target.name),
         )
         entry = Gtk.PasswordEntry()
         entry.set_show_peek_icon(True)
         dlg.set_extra_child(entry)
-        dlg.add_response("cancel", "Cancelar")
-        dlg.add_response("open", "Descriptografar")
+        dlg.add_response("cancel", t("dialog.cancel"))
+        dlg.add_response("open", t("audit.gpg_decrypt_btn"))
         dlg.set_response_appearance("open", Adw.ResponseAppearance.SUGGESTED)
         dlg.set_default_response("open")
 
@@ -255,9 +255,7 @@ class RecoveryView(Gtk.Box):
                     password=password,
                     known_secret_words=secret_words,
                 )
-                lines.append(
-                    f"\n📦 {len(files_map)} arquivo(s) carregado(s) para extração individual."
-                )
+                lines.append(t("audit.loaded_count", count=len(files_map)))
                 return lines, files_map
             return (
                 exporter.audit_exported_artifact(
@@ -274,7 +272,7 @@ class RecoveryView(Gtk.Box):
             self._loaded_bundle_files = files_map
             self._set_output("\n".join(lines))
             self._refresh_bundle_bar()
-            self._on_toast(f"Auditoria concluída: {target.name}")
+            self._on_toast(t("audit.done_toast", name=target.name))
 
         def _fail(exc: Exception) -> None:
             self._stop_pulse()

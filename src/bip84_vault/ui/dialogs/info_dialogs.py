@@ -121,7 +121,7 @@ def show_constellation_dialog(
     on_toast: Callable[[str], None],
 ) -> None:
     """Abre modal com o Mapa Visual de Dispersão BIP39 (64×32) e download PNG."""
-    dlg = Adw.Dialog(title=f"Mapa de Dispersão BIP39 — [{wallet.master_fingerprint}]")
+    dlg = Adw.Dialog(title=i18n.t("constellation.title", fp=wallet.master_fingerprint))
     dlg.set_content_width(680)
     dlg.set_content_height(600)
 
@@ -131,12 +131,12 @@ def show_constellation_dialog(
 
     png_bytes = exporter.render_seed_constellation_png_bytes(wallet, words)
 
-    dl_btn = Gtk.Button(label="💾 Baixar PNG")
+    dl_btn = Gtk.Button(label=i18n.t("constellation.download_btn"))
     dl_btn.add_css_class("suggested-action")
 
     def _download(_btn: Gtk.Button) -> None:
         out = exporter.export_seed_constellation_png(wallet, words, outdir=export_dir)
-        on_toast(f"Mapa de Dispersão salvo em {out}")
+        on_toast(i18n.t("constellation.saved_toast", path=out))
 
     dl_btn.connect("clicked", _download)
     header.pack_end(dl_btn)
@@ -148,10 +148,7 @@ def show_constellation_dialog(
     box.set_margin_end(14)
 
     warn = Gtk.Label(
-        label=(
-            "⚠ ARTEFATO COLD: este diagrama codifica as posições exatas da sua seed na grade "
-            "64×32 = 2048. Guarde apenas em cofre offline."
-        ),
+        label=i18n.t("constellation.warning"),
         xalign=0.0,
         wrap=True,
     )

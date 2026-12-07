@@ -87,7 +87,7 @@ def show_multimodal_dialog(
     themes_card.set_hexpand(True)
     cols.append(themes_card)
 
-    themes_title = Gtk.Label(label="TEMAS & CATEGORIAS (31)", xalign=0.0)
+    themes_title = Gtk.Label(label=f"TEMAS & CATEGORIAS ({len(MULTIMODAL_OPTIONS)})", xalign=0.0)
     themes_title.add_css_class("section-heading")
     themes_card.append(themes_title)
 
@@ -183,7 +183,7 @@ def show_multimodal_dialog(
     root_box.append(btn_row)
 
     presets: list[tuple[str, tuple[str, ...] | None]] = [
-        ("🎲 Random Select (31)", None),
+        (f"🎲 Random Select ({len(MULTIMODAL_OPTIONS)})", None),
         (
             "🧬 Bio & Ciência",
             ("organelas", "histologia", "aminoacidos", "medicamentos", "materia", "estacoes"),
@@ -197,6 +197,8 @@ def show_multimodal_dialog(
                 "dinastias_china",
                 "faraos",
                 "biblia",
+                "corao",
+                "tribos_povos",
                 "lotr",
                 "duna",
             ),

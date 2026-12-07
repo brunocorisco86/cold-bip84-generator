@@ -610,7 +610,8 @@ def test_bl1101_hardware_telemetry_and_31_multimodal_categories(tmp_path):
     from bip84_vault.multimodal_catalog import MULTIMODAL_THEMES
     from bip84_vault.ui_main import MULTIMODAL_OPTIONS
 
-    assert len(MULTIMODAL_OPTIONS) == 31
+    assert len(MULTIMODAL_OPTIONS) == 33
+    assert "corao" in MULTIMODAL_OPTIONS and "tribos_povos" in MULTIMODAL_OPTIONS
     for category, pool in MULTIMODAL_OPTIONS.items():
         assert len(pool) >= 24, f"{category} tem menos de 24 opções"
 

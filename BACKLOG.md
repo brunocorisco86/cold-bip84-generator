@@ -413,3 +413,44 @@
 - **P0** · 0,5d · `qa-acceptance`
 - Garantir paridade 100% de chaves entre `en`, `pt_BR`, `es` e `zh_CN` (zero chaves órfãs ou placeholders quebrados) e validar geração de artefatos nos 4 idiomas sem regressão nos CAs.
 - **Status:** ✅ done
+
+### BL-1406 — Internacionalização do diálogo de Entropia Multimodal & Catálogo de Temas
+- **P1** · 1d · `ui-engineer`
+- Traduzir botões, cabeçalhos, labels, presets e categorias/temas (`multimodal_catalog.py` + `dialogs/multimodal.py`) nos 5 idiomas (`en`, `pt_BR`, `es`, `zh_CN`, `ru`).
+- **Status:** ☐ todo
+
+### BL-1407 — Internacionalização de cabeçalhos da Tabela Mnemônica, Artefatos Watch-Only & Revisão de nomes de arquivos
+- **P1** · 0,5d · `ui-engineer` + `export-engineer`
+- Traduzir cabeçalhos da tabela Markdown (`Pos | Palavra | Cód. | Binário`), texto de artefatos Watch-Only (`state.py`), banner de saúde/recomendações (`wallet_metrics.py`) e revisar padronização dos nomes de arquivos exportados.
+- **Status:** ☐ todo
+
+### BL-1408 — Síntese de labels em Cirílico (`ru.json`) & Remoção de redundância de menus no HeaderBar
+- **P1** · 0,5d · `ui-engineer`
+- Encurtar textos de botões em `ru.json` que ficaram cortados na largura padrão e consolidar o menu do `HeaderBar` removendo a redundância entre o botão de engrenagem (`⚙`) e o menu de 3 pontos (`open-menu-symbolic`).
+- **Status:** ☐ todo
+
+---
+
+## Sprint 15 — Nova Aba: Gravar em USB / Disco Removível
+
+> Nova aba no `Adw.ViewStack` posicionada logo após **Recuperar & Auditar**, dedicada à gravação segura, verificada e redundante dos backups em pendrives ou discos removíveis offline.
+
+### BL-1501 — Detecção de discos/USB removíveis e verificação de volume vazio
+- **P0** · 1d · `airgap-engineer`
+- Listar exclusivamente dispositivos removíveis via `/sys/block` e `lsblk`/`findmnt` (`shell=False`, nunca expor disco raiz/sistema), exibindo capacidade, sistema de arquivos, ponto de montagem e indicando claramente se o volume está **vazio** ou já contém arquivos.
+- **Status:** ☐ todo
+
+### BL-1502 — Formatação segura de disco removível ou gravação em subpasta dedicada
+- **P0** · 1d · `airgap-engineer`
+- Permitir escolher entre **formatar o disco removível** (FAT32/exFAT/ext4 via `pkexec` com trava de lista branca + confirmação destrutiva explícita) ou **gravar em uma subpasta dedicada** preservando dados existentes no volume.
+- **Status:** ☐ todo
+
+### BL-1503 — Gravação redundante (1 a 10 cópias) com ou sem senha AES-256 e verificação pós-sync
+- **P0** · 1d · `export-engineer` + `airgap-engineer`
+- Permitir gravar de **1 até 10 cópias independentes** (ex.: `copy_01`…`copy_10`) para fallback contra corrupção de arquivos/bit-rot em mídia flash, com escolha entre pacote **criptografado AES-256 (`.tar.gz.gpg`)** ou **sem senha (`.zip`)**, seguida de `os.fsync()` + conferência SHA-256 de cada cópia gravada.
+- **Status:** ☐ todo
+
+### BL-1504 — Aba `Gravar em USB/Disco` no `Adw.ViewStack` (GTK4) e testes com mocks
+- **P1** · 1d · `ui-engineer` + `qa-acceptance`
+- Criar `src/bip84_vault/ui/views/usb_writer_view.py` integrada após `Recuperar & Auditar` (internacionalizada nos 5 idiomas via `i18n-locales`) e suíte `tests/test_usb_writer.py` com mocks de `/sys/block`, verificação de disco vazio, múltiplas cópias e proteção contra gravação em disco de sistema.
+- **Status:** ☐ todo

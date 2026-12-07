@@ -101,5 +101,6 @@ Itens: BL-401 … BL-409 (BL-409 = spike Rust opcional).
 - **Sprint 7 (☐):** Publicação no Flathub (`BL-701`, `BL-702`).
 - **Sprint 8–12 (✅):** Auditoria Matemática (6 Métricas & `secp256k1`), Gráfico Radar, Relatório ELI5, Entropia Multimodal Air-Gapped (31 categorias em 6 temas) e Mapa Visual de Dispersão BIP39 (`v0.2.0`).
 - **Sprint 13 (🔄 em validação AppImage — branch `feat/ui-gtk4-libadwaita`):** Migração modular da UI para **GTK4 + libadwaita** ([ADR-0003](docs/adr/0003-ui-framework-gtk4-libadwaita.md)), Gráfico Radar Cairo vetorial, Stepper Poka-Yoke `1→4` e `org.gnome.Platform` (`BL-1301` … `BL-1304`) — base para `v0.3.0` e Flathub (Sprint 7).
-- **Sprint 14 (✅):** Botão **⚙ Configurações** (`Adw.PreferencesDialog`) e Internacionalização completa (**EN / PT-BR / ES / ZH-CN**) cobrindo interface, diálogos, artefatos HTML e relatório ELI5 (`BL-1401` … `BL-1405`).
+- **Sprint 14 (🔄 polimento pendente):** Botão **⚙ Configurações** (`Adw.PreferencesDialog`), Internacionalização (**EN / PT-BR / ES / ZH-CN / RU**) e skill `i18n-locales` (`BL-1401` … `BL-1405` ✅; pendentes: `BL-1406` multimodal, `BL-1407` cabeçalhos/artefatos, `BL-1408` síntese Cirílico + menu único).
+- **Sprint 15 (☐ planejado):** Nova aba **Gravar em USB/Disco** após *Recuperar & Auditar* — detecção de disco vazio, formatação segura ou subpasta, 1–10 cópias redundantes com verificação SHA-256 e opção com/sem senha AES-256 (`BL-1501` … `BL-1504`).
 - **Horizonte futuro:** BIP86 Taproot (`bc1p`) · SeedQR/CompactSeedQR · Multisig (`wsh(sortedmulti)`) · Build reproduzível bit-a-bit.

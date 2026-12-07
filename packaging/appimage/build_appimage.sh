@@ -13,8 +13,13 @@ cp -a "${ROOT_DIR}/src" "${APP_DIR}/usr/lib/bip84_vault/src"
 cp "${ROOT_DIR}/packaging/appimage/AppRun" "${APP_DIR}/AppRun"
 chmod +x "${APP_DIR}/AppRun"
 cp "${ROOT_DIR}/packaging/appimage/bip84-vault.desktop" "${APP_DIR}/bip84-vault.desktop"
-cp "${ROOT_DIR}/src/bip84_vault/assets/airgap_vault_icon.png" "${APP_DIR}/bip84-vault.png"
-cp "${ROOT_DIR}/src/bip84_vault/assets/airgap_vault_icon.svg" "${APP_DIR}/bip84-vault.svg"
+cp "${ROOT_DIR}/src/bip84_vault/assets/seedshield_icon.png" "${APP_DIR}/org.zerotrustblock.Bip84Vault.png"
+cp "${ROOT_DIR}/src/bip84_vault/assets/seedshield_icon.png" "${APP_DIR}/.DirIcon"
+mkdir -p "${APP_DIR}/usr/share/icons/hicolor/256x256/apps" "${APP_DIR}/usr/share/icons/hicolor/512x512/apps"
+cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/256x256/apps/org.zerotrustblock.Bip84Vault.png" \
+   "${APP_DIR}/usr/share/icons/hicolor/256x256/apps/org.zerotrustblock.Bip84Vault.png"
+cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/512x512/apps/org.zerotrustblock.Bip84Vault.png" \
+   "${APP_DIR}/usr/share/icons/hicolor/512x512/apps/org.zerotrustblock.Bip84Vault.png"
 
 APPIMAGETOOL=""
 for candidate in \

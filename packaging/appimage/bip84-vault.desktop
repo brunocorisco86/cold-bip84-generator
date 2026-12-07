@@ -1,8 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=BIP84 Offline Vault
+Name=SeedShield
+GenericName=Bitcoin BIP84 Offline Vault
 Comment=100% Offline Bitcoin BIP84 Cold Wallet & Air-Gap Switch
 Exec=AppRun
-Icon=bip84-vault
+Icon=org.zerotrustblock.Bip84Vault
+StartupWMClass=org.zerotrustblock.Bip84Vault
 Categories=Utility;Security;
 Terminal=false

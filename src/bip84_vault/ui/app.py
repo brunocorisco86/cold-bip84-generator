@@ -21,12 +21,22 @@ class VaultApplication(Adw.Application):
     def do_startup(self) -> None:  # noqa: N802
         Adw.Application.do_startup(self)
         Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+        self._register_icons()
         self._load_css()
 
     def do_activate(self) -> None:  # noqa: N802
         if self._window is None:
             self._window = VaultWindow(application=self)
         self._window.present()
+
+    @staticmethod
+    def _register_icons() -> None:
+        icons_dir = Path(__file__).resolve().parents[1] / "assets" / "icons"
+        display = Gdk.Display.get_default()
+        if display is not None and icons_dir.is_dir():
+            theme = Gtk.IconTheme.get_for_display(display)
+            theme.add_search_path(str(icons_dir))
+        Gtk.Window.set_default_icon_name(APP_ID)
 
     @staticmethod
     def _load_css() -> None:

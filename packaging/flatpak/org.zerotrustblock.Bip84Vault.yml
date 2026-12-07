@@ -14,7 +14,8 @@ modules:
     buildsystem: simple
     build-commands:
       - install -Dm644 packaging/appimage/bip84-vault.desktop /app/share/applications/org.zerotrustblock.Bip84Vault.desktop
-      - install -Dm644 src/bip84_vault/assets/airgap_vault_icon.svg /app/share/icons/hicolor/scalable/apps/org.zerotrustblock.Bip84Vault.svg
+      - install -Dm644 src/bip84_vault/assets/icons/hicolor/256x256/apps/org.zerotrustblock.Bip84Vault.png /app/share/icons/hicolor/256x256/apps/org.zerotrustblock.Bip84Vault.png
+      - install -Dm644 src/bip84_vault/assets/icons/hicolor/512x512/apps/org.zerotrustblock.Bip84Vault.png /app/share/icons/hicolor/512x512/apps/org.zerotrustblock.Bip84Vault.png
       - cp -a src /app/lib/bip84_vault_src
       - printf '#!/bin/sh\nexport PYTHONPATH=/app/lib/bip84_vault_src\nexec python3 -m bip84_vault "$@"\n' > /app/bin/bip84-vault
       - chmod +x /app/bin/bip84-vault

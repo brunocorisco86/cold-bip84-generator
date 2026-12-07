@@ -507,7 +507,10 @@ def test_export_cold_bundle_zip_gpg_and_audit(tmp_path):
             gpg_path, password="AuditPassword#2026", known_secret_words=secret_words
         )
         assert any("AES-256" in line for line in gpg_report)
-        assert gpg_files == zip_files
+        assert set(gpg_files) == set(zip_files)
+        timestamped = {f"cold_backup_{w.master_fingerprint}.html", "CHECKSUMS.sha256"}
+        for fname in set(zip_files) - timestamped:
+            assert gpg_files[fname] == zip_files[fname]
         with pytest.raises(ValueError, match="Senha obrigatória"):
             exporter.audit_exported_artifact(gpg_path)
         with pytest.raises(ValueError, match="Falha ao descriptografar"):

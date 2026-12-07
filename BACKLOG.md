@@ -429,6 +429,11 @@
 - Encurtar textos de botões em `ru.json` que ficaram cortados na largura padrão e consolidar o menu do `HeaderBar` removendo a redundância entre o botão de engrenagem (`⚙`) e o menu de 3 pontos (`open-menu-symbolic`).
 - **Status:** ☐ todo
 
+### BL-1409 — Internacionalização do Modal Doar, Tooltips ELI5, Inspetor 256-bit & Telemetria/Categorias Novas
+- **P1** · 0,5d · `ui-engineer`
+- Traduzir nos 5 idiomas (`en`, `pt_BR`, `es`, `zh_CN`, `ru`, via skill `i18n-locales`): novo modal **💛 Doar** (propósito, apelo, bloco *Don't trust, verify*), todas as dicas **ELI5 em hover** das 4 zonas, máxima Bitcoin no Stepper, pop-up **🔍 Inspecionar Composição (256 bits)**, ajuda `❓` multimodal, novos campos de hardware (`UEFI / Certificados`, `Armazenamento / FW`, `Hardware PCI IDs`) e as 10 novas categorias (`corao`, `tribos_povos`, `fast_food`, `relogios`, `grifes`, `avioes`, `companhias_aereas`, `bancos`, `seguradoras`, `acoes_mercado`).
+- **Status:** ☐ todo
+
 ---
 
 ## Sprint 15 — Nova Aba: Gravar em USB / Disco Removível

@@ -76,16 +76,14 @@ class ConfigPanel(Gtk.Box):
         self._pass_box.set_visible(False)
         row2.append(self._pass_box)
 
-        self._pass_entry = Gtk.PasswordEntry()
+        self._pass_entry = Gtk.PasswordEntry(placeholder_text="Passphrase (NFKD)")
         self._pass_entry.set_show_peek_icon(True)
-        self._pass_entry.set_placeholder_text("Passphrase (NFKD)")
         self._pass_entry.set_hexpand(True)
         self._pass_entry.connect("changed", self._on_pass_changed)
         self._pass_box.append(self._pass_entry)
 
-        self._confirm_entry = Gtk.PasswordEntry()
+        self._confirm_entry = Gtk.PasswordEntry(placeholder_text="Confirmar passphrase")
         self._confirm_entry.set_show_peek_icon(True)
-        self._confirm_entry.set_placeholder_text("Confirmar passphrase")
         self._confirm_entry.set_hexpand(True)
         self._confirm_entry.connect("changed", self._on_pass_changed)
         self._pass_box.append(self._confirm_entry)

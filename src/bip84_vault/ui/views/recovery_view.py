@@ -63,9 +63,8 @@ class RecoveryView(Gtk.Box):
         rec_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         rec_card.append(rec_row)
 
-        self._pass_entry = Gtk.PasswordEntry()
+        self._pass_entry = Gtk.PasswordEntry(placeholder_text="BIP39 Passphrase (opcional)")
         self._pass_entry.set_show_peek_icon(True)
-        self._pass_entry.set_placeholder_text("BIP39 Passphrase (opcional)")
         self._pass_entry.set_hexpand(True)
         rec_row.append(self._pass_entry)
 

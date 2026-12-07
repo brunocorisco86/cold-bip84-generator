@@ -9,6 +9,7 @@ zeros no ``wipe()``; a garantia é de *melhor esforço*.
 
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import Any
 
 
@@ -40,8 +41,31 @@ class SecretSession:
         _zero_bytearray(self._passphrase)
 
 
+def _clear_gdk4_clipboard() -> bool:
+    """Tenta limpar CLIPBOARD e PRIMARY via GDK4 (Wayland/X11) se GTK4 estiver ativo."""
+    try:
+        import gi
+
+        gi.require_version("Gdk", "4.0")
+        from gi.repository import Gdk
+    except Exception:
+        return False
+
+    display = Gdk.Display.get_default()
+    if display is None:
+        return False
+    with suppress(Exception):
+        display.get_clipboard().set("")
+    with suppress(Exception):
+        display.get_primary_clipboard().set("")
+    return True
+
+
 def clear_clipboard(root: Any = None) -> None:
-    """Limpa CLIPBOARD e PRIMARY (X11/Wayland) via toolkit da UI (BL-203)."""
+    """Limpa CLIPBOARD e PRIMARY (X11/Wayland) via GTK4/GDK4 ou Tkinter (BL-203)."""
+    if root is None and _clear_gdk4_clipboard():
+        return
+
     try:
         import tkinter as tk
     except ImportError:

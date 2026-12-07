@@ -178,6 +178,12 @@ class VaultState:
     def with_simulation_warning(self, text: str) -> str:
         return (SIMULATION_ASCII_WARNING + text) if self.simulation_mode else text
 
+    def format_seed_codes_line(self) -> str:
+        """Retorna os códigos 0001–2048 separados por espaço para colar na recuperação."""
+        if not self.words:
+            return ""
+        return " ".join(w.code_1b for w in self.words)
+
     def format_seed_markdown(self, respect_hidden: bool = True) -> str:
         if not self.words:
             return ""

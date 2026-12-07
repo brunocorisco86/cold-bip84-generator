@@ -98,6 +98,7 @@ class VaultWindow(Adw.ApplicationWindow):
         self._results = ResultsPanel(
             on_toggle_seed=self._on_toggle_seed,
             on_copy_seed_table=self._on_copy_seed_table,
+            on_copy_seed_codes=self._on_copy_seed_codes,
             on_copy_zpub=self._on_copy_zpub,
             on_copy_public_text=self._on_copy_public_text,
             on_toggle_zprv=self._on_toggle_zprv,
@@ -337,6 +338,14 @@ class VaultWindow(Adw.ApplicationWindow):
         md = self.state.format_seed_markdown(respect_hidden=False)
         if md:
             self._copy_text(md, "Tabela mnemônica copiada — lembre de sanitizar antes de religar.")
+
+    def _on_copy_seed_codes(self) -> None:
+        codes = self.state.format_seed_codes_line()
+        if codes:
+            self._copy_text(
+                codes,
+                "Seed Numbers (0001–2048) copiados — lembre de sanitizar antes de religar.",
+            )
 
     def _on_copy_zpub(self) -> None:
         if self.state.wallet:

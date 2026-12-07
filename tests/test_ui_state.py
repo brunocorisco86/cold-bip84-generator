@@ -145,3 +145,23 @@ def test_clear_clipboard_uses_gdk4_when_available(monkeypatch):
     monkeypatch.setattr(memory_sanitizer, "_clear_gdk4_clipboard", fake_gdk4)
     memory_sanitizer.clear_clipboard()
     assert called["gdk4"] == 1
+
+
+def test_seed_codes_line_in_state_and_cold_backup_html(tmp_path):
+    from bip84_vault import exporter
+
+    state = VaultState(network=_offline_state())
+    wallet, metrics = crypto_engine.derive_bip84_with_metrics(TEST_MNEMONIC)
+    words = crypto_engine.word_indices(TEST_MNEMONIC)
+    state.load_generated_wallet(TEST_MNEMONIC, "", wallet, words, metrics)
+
+    expected_line = " ".join(["0001"] * 11 + ["0004"])
+    assert state.format_seed_codes_line() == expected_line
+    assert crypto_engine.mnemonic_from_indices(expected_line.split()) == TEST_MNEMONIC
+
+    html_path = exporter.export_cold_backup(
+        wallet, words, passphrase_enabled=False, outdir=tmp_path
+    )
+    content = html_path.read_text(encoding="utf-8")
+    assert f'<pre id="seed-codes" class="seed-codes">{expected_line}</pre>' in content
+    assert "copySeedCodes()" in content

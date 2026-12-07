@@ -18,6 +18,7 @@ class ResultsPanel(Gtk.Paned):
         *,
         on_toggle_seed: Callable[[], None],
         on_copy_seed_table: Callable[[], None],
+        on_copy_seed_codes: Callable[[], None],
         on_copy_zpub: Callable[[], None],
         on_copy_public_text: Callable[[], None],
         on_toggle_zprv: Callable[[], None],
@@ -68,6 +69,13 @@ class ResultsPanel(Gtk.Paned):
         self._copy_seed_btn = Gtk.Button(label="📋 Copiar Tabela (MD)")
         self._copy_seed_btn.connect("clicked", lambda _b: on_copy_seed_table())
         left_btns.append(self._copy_seed_btn)
+
+        self._copy_codes_btn = Gtk.Button(label="📋 Copiar Códigos")
+        self._copy_codes_btn.set_tooltip_text(
+            "Copia apenas os códigos 0001–2048 separados por espaço (pronto para Recuperação)"
+        )
+        self._copy_codes_btn.connect("clicked", lambda _b: on_copy_seed_codes())
+        left_btns.append(self._copy_codes_btn)
         left_card.append(left_btns)
 
         self.set_start_child(left_card)
@@ -188,6 +196,7 @@ class ResultsPanel(Gtk.Paned):
         )
         self._toggle_seed_btn.set_sensitive(has_wallet)
         self._copy_seed_btn.set_sensitive(has_wallet)
+        self._copy_codes_btn.set_sensitive(has_wallet)
 
         # Artefatos Watch-Only
         self._public_view.get_buffer().set_text(state.format_public_artifacts())

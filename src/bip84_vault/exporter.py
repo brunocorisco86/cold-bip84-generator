@@ -502,6 +502,7 @@ def export_cold_backup(
         f"<td>{entry.bits}</td></tr>"
         for entry in words
     )
+    seed_codes_line = " ".join(entry.code_1b for entry in words)
     addr_rows = "\n".join(
         f"<tr><td>#{addr.index}</td>"
         f"<td>{html.escape(addr.path)}</td>"
@@ -526,6 +527,36 @@ def export_cold_backup(
   table {{ width: 100%; border-collapse: collapse; margin-bottom: 10px; }}
   th, td {{ border: 1px solid #444; padding: 3px 6px; text-align: left; }}
   th {{ background: #eee; }}
+  .codes-box {{
+    border: 1px dashed #333;
+    background: #f8f8f8;
+    padding: 8px;
+    margin-bottom: 10px;
+  }}
+  .codes-header {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }}
+  .seed-codes {{
+    margin: 4px 0 0;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #bbb;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: all;
+    font-size: 12px;
+    font-weight: bold;
+  }}
+  .copy-btn {{
+    font-family: inherit;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }}
+  @media print {{ .no-print {{ display: none !important; }} }}
 </style>
 </head>
 <body>
@@ -548,12 +579,44 @@ def export_cold_backup(
     </thead>
     <tbody>{word_rows}</tbody>
   </table>
+  <div class="codes-box">
+    <div class="codes-header">
+      <strong>
+        Seed Numbers (0001–2048 separados por espaço — colar na Recuperação):
+      </strong>
+      <span class="no-print">
+        <button class="copy-btn" type="button" onclick="copySeedCodes()">📋 Copiar Códigos</button>
+        <span id="copy-status"></span>
+      </span>
+    </div>
+    <pre id="seed-codes" class="seed-codes">{seed_codes_line}</pre>
+  </div>
   <table>
     <thead>
       <tr><th>Índice</th><th>Caminho</th><th>Endereço de Conferência (bc1q...)</th></tr>
     </thead>
     <tbody>{addr_rows}</tbody>
   </table>
+  <script class="no-print">
+    function copySeedCodes() {{
+      var text = document.getElementById("seed-codes").textContent.trim();
+      var status = document.getElementById("copy-status");
+      function ok() {{ status.textContent = " ✓ Copiado!"; }}
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(text).then(ok).catch(fallback);
+      }} else {{
+        fallback();
+      }}
+      function fallback() {{
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {{ document.execCommand("copy"); ok(); }} catch (e) {{}}
+        document.body.removeChild(ta);
+      }}
+    }}
+  </script>
 </body>
 </html>
 """

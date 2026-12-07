@@ -392,12 +392,12 @@
 ### BL-1401 — Motor `i18n.py`, persistência de preferências e catálogos (`en`, `pt_BR`, `es`, `zh_CN`)
 - **P1** · 1d · `ui-engineer`
 - Criar `src/bip84_vault/i18n.py` (`t(key, **kwargs)`, `set_locale()`, `get_locale()`, detecção automática do `LANG` do sistema com fallback `en`), persistência local em `~/.config/bip84-vault/settings.json` (sem rede) e catálogos JSON/dict para `en`, `pt_BR`, `es` e `zh_CN`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1402 — Botão ⚙ Configurações (`Adw.PreferencesDialog`) no HeaderBar
 - **P1** · 0,5d · `ui-engineer`
 - Substituir a entrada escondida no menu por um botão dedicado com ícone de engrenagem (`emblem-system-symbolic`) no `HeaderBar`, abrindo `Adw.PreferencesDialog` com **Idioma (EN / PT-BR / ES / 中文)** e **Pasta Padrão de Exportação**.
-- **Status:** 🔄 doing
+- **Status:** ✅ done
 
 ### BL-1403 — Tradução completa da Interface GTK4 & Diálogos
 - **P1** · 1,5d · `ui-engineer`

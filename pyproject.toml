@@ -37,7 +37,7 @@ bip84-vault = "bip84_vault.main:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-bip84_vault = ["assets/*", "ui/*.css"]
+bip84_vault = ["assets/*", "ui/*.css", "locales/*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

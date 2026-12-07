@@ -7,7 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from bip84_vault import __version__, crypto_engine, exporter, network_guard
+from bip84_vault import __version__, crypto_engine, exporter, i18n, network_guard
 from bip84_vault.memory_sanitizer import clear_clipboard
 from bip84_vault.ui._gtk import Adw, Gdk, Gio, GLib, Gtk
 from bip84_vault.ui.dialogs.info_dialogs import (
@@ -536,42 +536,49 @@ class VaultWindow(Adw.ApplicationWindow):
     # Configurações (⚙), Pasta Padrão, Sobre e Guarda de Fechamento
     # ------------------------------------------------------------------
     def _on_open_settings(self) -> None:
-        dlg = Adw.PreferencesDialog(title="Configurações")
-        page = Adw.PreferencesPage(title="Geral", icon_name="emblem-system-symbolic")
+        dlg = Adw.PreferencesDialog(title=i18n.t("settings.title"))
+        page = Adw.PreferencesPage(
+            title=i18n.t("settings.general"),
+            icon_name="emblem-system-symbolic",
+        )
 
-        # Grupo 1: Idioma / Locale (Sprint 14 — BL-1401..1405)
+        # Grupo 1: Idioma / Locale (BL-1401 / BL-1402)
         lang_group = Adw.PreferencesGroup(
-            title="Idioma / Language",
-            description=(
-                "A wordlist BIP39 (0001–2048) permanece sempre em inglês por padrão da "
-                "especificação BIP39. Tradução completa planejada no Sprint 14 (BL-1401–1405)."
-            ),
+            title=i18n.t("settings.language_group"),
+            description=i18n.t("settings.language_desc"),
         )
         lang_row = Adw.ComboRow(
-            title="Idioma da Interface e Relatórios",
-            subtitle="Selecione o idioma preferido",
+            title=i18n.t("settings.language_row"),
+            subtitle=i18n.t("settings.language_subtitle"),
         )
-        lang_row.set_model(
-            Gtk.StringList.new(
-                [
-                    "Português (Brasil) — nativo",
-                    "English (Standard) — Sprint 14",
-                    "Español — Sprint 14",
-                    "简体中文 (Chinese) — Sprint 14",
-                ]
-            )
-        )
-        lang_row.set_selected(0)
+        locales = list(i18n.SUPPORTED_LOCALES)
+        labels = [i18n.LOCALE_LABELS[loc] for loc in locales]
+        lang_row.set_model(Gtk.StringList.new(labels))
+        current_loc = i18n.get_locale()
+        lang_row.set_selected(locales.index(current_loc) if current_loc in locales else 0)
+
+        def _on_lang_changed(row: Adw.ComboRow, _param: Any) -> None:
+            idx = row.get_selected()
+            if 0 <= idx < len(locales):
+                chosen = locales[idx]
+                if chosen != i18n.get_locale():
+                    i18n.set_locale(chosen, persist=True)
+                    self.show_toast(
+                        i18n.t("settings.language_changed", lang=i18n.LOCALE_LABELS[chosen]),
+                        timeout=5,
+                    )
+
+        lang_row.connect("notify::selected", _on_lang_changed)
         lang_group.add(lang_row)
         page.add(lang_group)
 
         # Grupo 2: Exportação
-        exp_group = Adw.PreferencesGroup(title="Exportação de Artefatos")
+        exp_group = Adw.PreferencesGroup(title=i18n.t("settings.export_group"))
         dir_row = Adw.ActionRow(
-            title="Pasta Padrão de Exportação",
+            title=i18n.t("settings.export_dir_row"),
             subtitle=str(self.state.export_dir),
         )
-        choose_btn = Gtk.Button(label="Alterar…")
+        choose_btn = Gtk.Button(label=i18n.t("settings.change_btn"))
         choose_btn.set_valign(Gtk.Align.CENTER)
         choose_btn.connect("clicked", lambda _b: self._on_choose_export_dir(dir_row))
         dir_row.add_suffix(choose_btn)
@@ -592,6 +599,7 @@ class VaultWindow(Adw.ApplicationWindow):
                 return
             if folder is not None and folder.get_path():
                 self.state.export_dir = Path(folder.get_path())
+                i18n.save_settings({"export_dir": str(self.state.export_dir)})
                 if row is not None:
                     row.set_subtitle(str(self.state.export_dir))
                 self.show_toast(f"Pasta de exportação: {self.state.export_dir}")

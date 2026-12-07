@@ -24,7 +24,14 @@ SIMULATION_ASCII_WARNING = (
 
 
 def default_export_dir() -> Path:
-    """Retorna ~/Downloads se existir, ou o diretório home como fallback."""
+    """Retorna pasta salva em settings.json, ~/Downloads ou home como fallback."""
+    from bip84_vault.i18n import load_settings
+
+    saved = load_settings().get("export_dir")
+    if isinstance(saved, str) and saved:
+        candidate = Path(saved)
+        if candidate.is_dir():
+            return candidate
     downloads = Path.home() / "Downloads"
     return downloads if downloads.is_dir() else Path.home()
 

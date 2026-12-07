@@ -461,27 +461,23 @@ class VaultWindow(Adw.ApplicationWindow):
         dlg.connect("response", _on_resp)
         dlg.present(self)
 
-    # ------------------------------------------------------------------
-    # Interlock: Sanitizar RAM/Clipboard & Religar Rede (CA-03)
-    # ------------------------------------------------------------------
-    def _on_wipe_and_reconnect(self) -> None:
-        dlg = Adw.AlertDialog(
-            heading="⚠ Aviso: Perda Irreversível de Dados e Fundos",
-            body=(
-                "Esta ação vai APAGAR permanentemente a seed, os códigos 0001–2048, "
-                "a passphrase e a área de transferência desta sessão antes de religar a rede.\n\n"
-                "Se você já transmitiu fundos para esta carteira e NÃO salvou nem validou "
-                "seu backup, os fundos serão perdidos para sempre.\n\n"
-                "Para prosseguir, digite BITCOIN abaixo e clique em Confirmar:"
-            ),
-        )
+    def _confirm_destructive_bitcoin(
+        self,
+        *,
+        heading: str,
+        body: str,
+        confirm_label: str,
+        on_confirm: Callable[[], None],
+    ) -> None:
+        """Exige digitar BITCOIN para liberar uma ação irreversível de sanitização."""
+        dlg = Adw.AlertDialog(heading=heading, body=body)
         confirm_entry = Gtk.Entry()
         confirm_entry.set_placeholder_text("Digite BITCOIN")
         confirm_entry.add_css_class("mono")
         dlg.set_extra_child(confirm_entry)
 
         dlg.add_response("cancel", "Cancelar")
-        dlg.add_response("confirm", "🧹 Confirmar, Limpar RAM & Religar")
+        dlg.add_response("confirm", confirm_label)
         dlg.set_response_appearance("confirm", Adw.ResponseAppearance.DESTRUCTIVE)
         dlg.set_response_enabled("confirm", False)
         dlg.set_default_response("cancel")
@@ -492,12 +488,28 @@ class VaultWindow(Adw.ApplicationWindow):
         confirm_entry.connect("changed", _on_changed)
 
         def _on_resp(_d: Adw.AlertDialog, resp: str) -> None:
-            if resp != "confirm" or confirm_entry.get_text().strip() != "BITCOIN":
-                return
-            self._execute_wipe_and_reconnect()
+            if resp == "confirm" and confirm_entry.get_text().strip() == "BITCOIN":
+                on_confirm()
 
         dlg.connect("response", _on_resp)
         dlg.present(self)
+
+    # ------------------------------------------------------------------
+    # Interlock: Sanitizar RAM/Clipboard & Religar Rede (CA-03)
+    # ------------------------------------------------------------------
+    def _on_wipe_and_reconnect(self) -> None:
+        self._confirm_destructive_bitcoin(
+            heading="⚠ Aviso: Perda Irreversível de Dados e Fundos",
+            body=(
+                "Esta ação vai APAGAR permanentemente a seed, os códigos 0001–2048, "
+                "a passphrase e a área de transferência desta sessão antes de religar a rede.\n\n"
+                "Se você já transmitiu fundos para esta carteira e NÃO salvou nem validou "
+                "seu backup, os fundos serão perdidos para sempre.\n\n"
+                "Para prosseguir, digite BITCOIN abaixo e clique em Confirmar:"
+            ),
+            confirm_label="🧹 Confirmar, Limpar RAM & Religar",
+            on_confirm=self._execute_wipe_and_reconnect,
+        )
 
     def _execute_wipe_and_reconnect(self) -> None:
         self.state.wipe_all()
@@ -555,28 +567,26 @@ class VaultWindow(Adw.ApplicationWindow):
                 self._poll_source_id = None
             return False
 
-        dlg = Adw.AlertDialog(
-            heading="Segredos ainda ativos na RAM",
+        def _wipe_and_exit() -> None:
+            self.state.wipe_all()
+            self._config.clear_sensitive_inputs()
+            clear_clipboard()
+            self._allow_close = True
+            self.close()
+
+        self._confirm_destructive_bitcoin(
+            heading="⚠ Aviso ao Sair: Perda Irreversível de Dados e Fundos",
             body=(
-                "Deseja sanitizar a memória RAM e a área de transferência "
-                "antes de encerrar o aplicativo?"
+                "Ainda existem segredos ativos na RAM desta sessão (seed, códigos 0001–2048 "
+                "e/ou passphrase).\n\n"
+                "Fechar o aplicativo vai sanitizar e APAGAR permanentemente esses dados da "
+                "memória e da área de transferência. Se você já transmitiu fundos e NÃO salvou "
+                "seu backup, os fundos serão perdidos para sempre.\n\n"
+                "Para confirmar o encerramento, digite BITCOIN abaixo:"
             ),
+            confirm_label="🧹 Confirmar, Sanitizar e Sair",
+            on_confirm=_wipe_and_exit,
         )
-        dlg.add_response("cancel", "Cancelar")
-        dlg.add_response("wipe_close", "🧹 Sanitizar e Sair")
-        dlg.set_response_appearance("wipe_close", Adw.ResponseAppearance.DESTRUCTIVE)
-        dlg.set_default_response("cancel")
-
-        def _on_resp(_d: Adw.AlertDialog, response: str) -> None:
-            if response == "wipe_close":
-                self.state.wipe_all()
-                self._config.clear_sensitive_inputs()
-                clear_clipboard()
-                self._allow_close = True
-                self.close()
-
-        dlg.connect("response", _on_resp)
-        dlg.present(self)
         return True
 
     # ------------------------------------------------------------------

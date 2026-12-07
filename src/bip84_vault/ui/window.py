@@ -10,7 +10,15 @@ from typing import Any
 from bip84_vault import __version__, crypto_engine, exporter, network_guard
 from bip84_vault.memory_sanitizer import clear_clipboard
 from bip84_vault.ui._gtk import Adw, Gdk, Gio, GLib, Gtk
+from bip84_vault.ui.dialogs.info_dialogs import (
+    show_constellation_dialog,
+    show_donations_dialog,
+    show_eli5_dialog,
+)
+from bip84_vault.ui.dialogs.multimodal import show_multimodal_dialog
+from bip84_vault.ui.dialogs.sanity import show_sanity_dialog
 from bip84_vault.ui.state import VaultState
+from bip84_vault.ui.views.recovery_view import RecoveryView
 from bip84_vault.ui.widgets.action_bar import ActionBar
 from bip84_vault.ui.widgets.airgap_banner import AirGapBanner
 from bip84_vault.ui.widgets.config_panel import ConfigPanel
@@ -115,17 +123,15 @@ class VaultWindow(Adw.ApplicationWindow):
         )
         p1.set_badge_number(0)
 
-        # ---- Aba 2: Recuperar & Auditar (implementada na Fase 3) ----
-        recovery_placeholder = Adw.StatusPage(
-            title="Recuperação Inversa & Auditoria de Pacotes",
-            description=(
-                "Recupere carteiras a partir de códigos 0001–2048 e audite "
-                "pacotes .zip / .tar.gz.gpg (em integração na Fase 3)."
-            ),
-            icon_name="document-open-recent-symbolic",
+        # ---- Aba 2: Recuperar & Auditar ----
+        self._recovery_view = RecoveryView(
+            parent_window=self,
+            state=self.state,
+            run_async=self._run_async,
+            on_toast=self.show_toast,
         )
         self._stack.add_titled_with_icon(
-            recovery_placeholder,
+            self._recovery_view,
             "recovery",
             "Recuperar & Auditar",
             "edit-find-symbolic",
@@ -494,13 +500,27 @@ class VaultWindow(Adw.ApplicationWindow):
         return True
 
     # ------------------------------------------------------------------
-    # Hooks dos Diálogos (Fase 3)
+    # Diálogos Modais (Sanidade, Multimodal, ELI5, Constelação, Doações)
     # ------------------------------------------------------------------
     def _on_open_sanity_modal(self) -> None:
-        self.show_toast("Modal de Sanidade (3 posições) será conectado na Fase 3.")
+        if not self.state.words:
+            return
+
+        def _on_ok() -> None:
+            self.state.mark_backup_validated()
+            self._sync_ui()
+            self.show_toast("✅ Backup validado! Exportação liberada (Passo 4).")
+
+        show_sanity_dialog(self, self.state.words, on_success=_on_ok)
 
     def _on_open_multimodal(self) -> None:
-        self.show_toast("Modal de Entropia Multimodal será conectado na Fase 3.")
+        def _on_apply(digest: bytes, code: str) -> None:
+            self.state.set_multimodal_entropy(digest, code)
+            self._config.set_extra_entropy_text(code)
+            self._sync_ui()
+            self.show_toast(f"🎲 Entropia multimodal aplicada ({code}).")
+
+        show_multimodal_dialog(self, on_apply=_on_apply)
 
     def _on_open_multimodal_help(self) -> None:
         current = self._config.extra_entropy_text
@@ -520,10 +540,18 @@ class VaultWindow(Adw.ApplicationWindow):
         )
 
     def _on_open_eli5(self) -> None:
-        self.show_toast("Modal ELI5 das 6 métricas será conectado na Fase 3.")
+        if self.state.metrics is not None:
+            show_eli5_dialog(self, self.state.metrics)
 
     def _on_open_constellation(self) -> None:
-        self.show_toast("Modal Mapa de Dispersão BIP39 será conectado na Fase 3.")
+        if self.state.wallet is not None and self.state.words:
+            show_constellation_dialog(
+                self,
+                self.state.wallet,
+                self.state.words,
+                self.state.export_dir,
+                on_toast=self.show_toast,
+            )
 
     def _on_open_donations(self) -> None:
-        self.show_toast("Modal de Doações será conectado na Fase 3.")
+        show_donations_dialog(self, on_copy=self._copy_text)

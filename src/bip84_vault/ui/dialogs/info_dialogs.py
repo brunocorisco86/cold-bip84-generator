@@ -9,21 +9,24 @@ from bip84_vault import crypto_engine, exporter, i18n
 from bip84_vault.ui._gtk import Adw, Gdk, GLib, Gtk
 from bip84_vault.wallet_metrics import ELI5_METRIC_DOCS, WalletMetrics
 
-DONATION_CHANNELS: tuple[tuple[str, str, str], ...] = (
+DONATION_CHANNELS: tuple[tuple[str, str, str, str], ...] = (
     (
         "Bitcoin On-Chain",
         "bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0",
         "bitcoin:bc1qryfqec5axtpu0wtce75wfkkdj62kecrpl6a2a0",
+        "seedshield-bitcoin-onchain",
     ),
     (
         "Lightning (WoS)",
         "joyousend53@walletofsatoshi.com",
         "lightning:joyousend53@walletofsatoshi.com",
+        "seedshield-lightning",
     ),
     (
         "Liquid Network",
         "lq1qq07l4j0cp22zkfak0c3mhws0k52w8mm4csqk6j00rjutpveav20h9x0vlhmzvsynrr6ya3dg9fcg3y8kwkhnggguplp2wg4sw",
         "liquidnetwork:lq1qq07l4j0cp22zkfak0c3mhws0k52w8mm4csqk6j00rjutpveav20h9x0vlhmzvsynrr6ya3dg9fcg3y8kwkhnggguplp2wg4sw",
+        "seedshield-liquid",
     ),
 )
 
@@ -243,7 +246,7 @@ def show_donations_dialog(
     verify_box.append(verify_lbl)
     outer.append(verify_box)
 
-    for label, addr, qr_uri in DONATION_CHANNELS:
+    for label, addr, qr_uri, icon_name in DONATION_CHANNELS:
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         page.set_margin_top(10)
         page.set_margin_bottom(6)
@@ -276,7 +279,7 @@ def show_donations_dialog(
         )
         page.append(copy_btn)
 
-        stack.add_titled(page, label.lower().replace(" ", "_"), label)
+        stack.add_titled_with_icon(page, label.lower().replace(" ", "_"), label, icon_name)
 
     outer.append(stack)
 

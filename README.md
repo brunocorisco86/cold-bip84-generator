@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="images/logos/logo-candidate-07.png" alt="Logo BIP84 Offline Vault — Escudo Cold Storage com Semente Bitcoin" width="180">
+  <img src="images/logos/logo-candidate-07.png" alt="Logo SeedShield — Escudo Cold Storage com Semente Bitcoin" width="180">
 </p>
 
-<h1 align="center">🔐 bip84-offline-vault</h1>
+<h1 align="center">🛡️ SeedShield</h1>
 
-> Gerador **100% offline** de carteiras Bitcoin **BIP84 (Native SegWit — `bc1q…`)** para Linux, com tradução da seed em **índices numéricos `0001–2048`** para gravação em aço, *Air-Gap Switch* nativo e separação estrita entre artefatos **Cold** e **Watch-Only**.
+> **SeedShield** (`bip84-offline-vault`) é um gerador **100% offline** de carteiras Bitcoin **BIP84 (Native SegWit — `bc1q…`)** para Linux, com tradução da seed em **índices numéricos `0001–2048`** para gravação em aço, *Air-Gap Switch* nativo e separação estrita entre artefatos **Cold** e **Watch-Only**.
 
 ### 🛡️ Significado da Identidade Visual
 - **Escudo bipartido escuro (`#212b33` / `#182127`):** representa a blindagem de autocustódia offline e a separação estrita entre artefatos **Cold** (segredos) e **Watch-Only** (públicos).
@@ -84,9 +84,10 @@ Para remover a regra: `sudo rm -f /etc/polkit-1/rules.d/90-bip84-vault-network.r
 
 Dedicado a **Ian Coleman** — veja [docs/CREDITS.md](docs/CREDITS.md).
 
-## 📄 Licença
+## 📄 Licença e Isenção de Responsabilidade (License & Disclaimer)
 
-[MIT](LICENSE)
+- **Licença:** [MIT License](LICENSE)
+- **Aviso Legal / Isenção de Responsabilidade:** Leia o [DISCLAIMER.md](DISCLAIMER.md) antes de utilizar o **SeedShield** com fundos reais. Este software é fornecido *"AS IS"*, sem garantias; a autocustódia de Bitcoin é irreversível e de responsabilidade exclusiva do usuário.
 
 ---
 

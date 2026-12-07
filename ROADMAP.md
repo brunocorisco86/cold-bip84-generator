@@ -1,4 +1,4 @@
-# 🗺️ ROADMAP — bip84-offline-vault (v0.1.0)
+# 🗺️ ROADMAP — SeedShield (`bip84-offline-vault`)
 
 > **Janela:** 23/11/2026 → 20/12/2026 · **4 sprints semanais** · Stack: Python 3.10+ / Tkinter / embit ([ADR-0001](docs/adr/0001-stack-python-and-oracle.md))
 > Backlog detalhado: [BACKLOG.md](BACKLOG.md) · Critérios: [ACCEPTANCE_CRITERIA](docs/ACCEPTANCE_CRITERIA.md)

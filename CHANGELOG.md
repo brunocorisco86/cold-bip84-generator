@@ -1,4 +1,4 @@
-# Changelog
+# Changelog — SeedShield (`bip84-offline-vault`)
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 

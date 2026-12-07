@@ -1,6 +1,6 @@
 # 🤖 AGENTS.md — Diretrizes Globais para Agentes de IA e Colaboradores
 
-Este repositório (`bip84-offline-vault`) é um gerador 100% offline de carteiras Bitcoin BIP84 (`bc1q...`) com tradução para índices numéricos (`0001–2048`) e controle ativo de isolamento de rede (*Air-Gap Switch*) para Linux.
+Este repositório (**SeedShield** / pacote Python `bip84-offline-vault`) é um gerador 100% offline de carteiras Bitcoin BIP84 (`bc1q...`) com tradução para índices numéricos (`0001–2048`) e controle ativo de isolamento de rede (*Air-Gap Switch*) para Linux.
 
 Qualquer agente de IA ou desenvolvedor humano que atue neste projeto **DEVE** seguir rigorosamente as regras abaixo.
 

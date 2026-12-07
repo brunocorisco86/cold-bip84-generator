@@ -14,7 +14,8 @@ def show_sanity_dialog(
     on_success: Callable[[], None],
 ) -> None:
     """Abre modal exigindo 3 posições aleatórias (palavra ou código 0001–2048)."""
-    positions = backup_check.challenge_positions(len(words), count=3)
+    positions = backup_check.challenge_positions(len(words), k=3)
+    mnemonic = " ".join(w.word for w in words)
 
     dlg = Adw.Dialog(title="Teste de Sanidade de Backup (CA-04)")
     dlg.set_content_width(480)
@@ -68,11 +69,15 @@ def show_sanity_dialog(
 
     def _submit(*_args: object) -> None:
         answers = {pos: row.get_text().strip() for pos, row in entries.items()}
-        ok, wrong = backup_check.verify_answers(words, answers)
-        if ok:
+        if backup_check.verify_answers(mnemonic, answers):
             dlg.close()
             on_success()
         else:
+            wrong = [
+                pos
+                for pos, ans in answers.items()
+                if not backup_check.verify_answers(mnemonic, {pos: ans})
+            ]
             wrong_str = ", ".join(f"#{p:02d}" for p in wrong)
             error_lbl.set_label(
                 f"❌ Resposta incorreta nas posições: {wrong_str}. Revise sua transcrição."

@@ -368,19 +368,20 @@ class VaultWindow(Adw.ApplicationWindow):
         out = exporter.export_cold_backup(
             self.state.wallet,
             self.state.words,
-            has_passphrase=self.state.has_passphrase,
-            output_dir=self.state.export_dir,
+            passphrase_enabled=self.state.has_passphrase,
+            outdir=self.state.export_dir,
+            account_zprv=self.state.current_account_zprv(),
         )
         self.show_toast(f"Ficha Cold salva: {out.name}")
 
     def _on_export_watch_only(self) -> None:
         if not (self.state.can_export and self.state.wallet):
             return
-        out = exporter.export_watch_only_json(self.state.wallet, output_dir=self.state.export_dir)
+        out = exporter.export_watch_only_json(self.state.wallet, outdir=self.state.export_dir)
         self.show_toast(f"Watch-Only JSON salvo: {out.name}")
 
     def _on_export_wordlist(self) -> None:
-        out = exporter.export_wordlist_a4(output_dir=self.state.export_dir)
+        out = exporter.render_wordlist_a4(outdir=self.state.export_dir)
         self.show_toast(f"Wordlist A4 salva: {out.name}")
 
     def _on_export_entropy_report(self) -> None:
@@ -389,7 +390,7 @@ class VaultWindow(Adw.ApplicationWindow):
         out = exporter.export_entropy_report(
             self.state.wallet,
             self.state.metrics,
-            output_dir=self.state.export_dir,
+            outdir=self.state.export_dir,
         )
         self.show_toast(f"Relatório ELI5 salvo: {out.name}")
 
@@ -401,13 +402,15 @@ class VaultWindow(Adw.ApplicationWindow):
         metrics = self.state.metrics
         has_pass = self.state.has_passphrase
         out_dir = self.state.export_dir
+        account_zprv = self.state.current_account_zprv()
 
         def _work() -> Path:
             return exporter.export_cold_bundle(
                 wallet,
                 words,
-                has_passphrase=has_pass,
-                output_dir=out_dir,
+                passphrase_enabled=has_pass,
+                outdir=out_dir,
+                account_zprv=account_zprv,
                 metrics=metrics,
             )
 

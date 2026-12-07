@@ -126,8 +126,8 @@ def show_constellation_dialog(
     dl_btn.add_css_class("suggested-action")
 
     def _download(_btn: Gtk.Button) -> None:
-        out = exporter.export_seed_constellation_png(wallet, words, output_dir=export_dir)
-        on_toast(f"Mapa de Dispersão salvo em {out.name}")
+        out = exporter.export_seed_constellation_png(wallet, words, outdir=export_dir)
+        on_toast(f"Mapa de Dispersão salvo em {out}")
 
     dl_btn.connect("clicked", _download)
     header.pack_end(dl_btn)

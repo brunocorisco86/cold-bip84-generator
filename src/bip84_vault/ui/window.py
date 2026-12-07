@@ -678,20 +678,27 @@ class VaultWindow(Adw.ApplicationWindow):
         show_multimodal_dialog(self, on_apply=_on_apply)
 
     def _on_open_multimodal_help(self) -> None:
+        raw_digest = self.state.get_multimodal_entropy_bytes()
         current = self._config.extra_entropy_text
-        status = (
-            f"Código ativo: {current}"
-            if current
-            else "Nenhum código multimodal ativo (usando apenas CSPRNG do sistema)."
-        )
+        if raw_digest is not None:
+            status = (
+                f"Digest ativo em RAM (256 bits / 32 bytes completos):\n{raw_digest.hex()}\n"
+                f"(rótulo resumido no campo: {current})"
+            )
+        elif current:
+            status = f"Texto ativo no campo: {current}"
+        else:
+            status = "Nenhum código multimodal ativo (usando apenas CSPRNG do sistema)."
         self._show_alert(
-            "Como funciona o Código Multimodal",
+            "Como funciona o Código Multimodal (256 bits completos)",
             f"{status}\n\n"
-            "• O código 'multimodal:<hex>' resume os 64 primeiros bits do SHA-256 "
-            "dos sinais locais (/sys, /proc, tempo em nanossegundos) + suas escolhas "
-            "+ sal CSPRNG.\n"
-            "• Anti-viés: entropia_final = os_entropy XOR SHA-256(os_entropy || extra_entropy).\n"
-            "• O digest de 256 bits vive apenas em bytearray efêmero e é zerado após gerar.",
+            "• Todos os 256 bits (32 bytes) do SHA-256 dos sinais locais "
+            "(/sys, /proc, UEFI, armazenamento, PCI IDs, tempo em ns) + suas escolhas "
+            "+ sal CSPRNG entram integralmente na geração.\n"
+            "• O código 'multimodal:<16 hex>' no campo é apenas um rótulo visual curto.\n"
+            "• Anti-viés: entropia_final = os_entropy XOR "
+            "SHA-256(os_entropy || digest_256b || attempt).\n"
+            "• O bytearray de 256 bits é zerado da RAM imediatamente após gerar a carteira.",
         )
 
     def _on_open_eli5(self) -> None:

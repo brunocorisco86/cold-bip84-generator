@@ -138,16 +138,93 @@ def show_multimodal_dialog(
         tab_scroll.set_child(tab_box)
         stack.add_titled(tab_scroll, theme_name, theme_name)
 
-    # Preview SHA-256
-    preview_lbl = Gtk.Label(label="SHA-256 Preview: ...", xalign=0.0)
+    # Preview SHA-256 completo (64 hex = 256 bits) + botão Inspecionar Composição
+    preview_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    root_box.append(preview_row)
+
+    preview_lbl = Gtk.Label(label="SHA-256 (256 bits): ...", xalign=0.0, selectable=True)
+    preview_lbl.set_hexpand(True)
+    preview_lbl.set_wrap(True)
     preview_lbl.add_css_class("mono-sm")
-    root_box.append(preview_lbl)
+    preview_row.append(preview_lbl)
+
+    inspect_btn = Gtk.Button(label="🔍 Inspecionar Composição")
+    inspect_btn.set_tooltip_text("Ver todos os sinais que compõem os 256 bits e a fórmula final")
+    preview_row.append(inspect_btn)
+
+    def _collect_signals() -> dict[str, str]:
+        return {k: e.get_text() for k, e in fields.items()}
 
     def _refresh_preview() -> bytes:
-        signals = {k: e.get_text() for k, e in fields.items()}
+        signals = _collect_signals()
         digest, hex_digest = crypto_engine.build_multimodal_entropy(signals)
-        preview_lbl.set_label(f"SHA-256 Preview: {hex_digest[:32]}…  (256 bits em RAM efêmera)")
+        preview_lbl.set_label(f"SHA-256 (256 bits completos): {hex_digest}")
         return digest
+
+    def _show_composition(_btn: Gtk.Button) -> None:
+        signals = _collect_signals()
+        try:
+            digest, hex_digest = crypto_engine.build_multimodal_entropy(signals)
+        except ValueError as exc:
+            err = Adw.AlertDialog(heading="Entropia inválida", body=str(exc))
+            err.add_response("ok", "OK")
+            err.present(parent)
+            return
+
+        active_items = [(k, v.strip()) for k, v in sorted(signals.items()) if v.strip()]
+        ordered_payload = "|".join(f"{k}={signals.get(k, '').strip()}" for k in sorted(signals))
+        payload_bytes = ordered_payload.encode("utf-8")
+
+        lines = [
+            "=== RESUMO CRIPTOGRÁFICO (256 BITS COMPLETOS) ===",
+            f"SHA-256 (64 hex = 32 bytes = 256 bits):\n  {hex_digest}",
+            (
+                f"Entrada bruta combinada: {len(payload_bytes)} bytes "
+                f"({len(active_items)} sinais ativos)"
+            ),
+            "",
+            "=== COMO COLABORA NA GERAÇÃO DA SEED ===",
+            "1. Todos os 32 bytes (256 bits) do SHA-256 acima são mantidos em bytearray efêmero.",
+            "2. O gerador criptográfico do sistema (secrets.token_bytes) gera 128 ou 256 bits.",
+            "3. A mistura anti-viés aplica:",
+            "     mixed = SHA-256(os_entropy || digest_256b || attempt)",
+            "     entropia_final = os_entropy XOR mixed[:16 ou :32]",
+            "4. O rótulo 'multimodal:<16 hex>' no campo principal é apenas um resumo visual;",
+            "   na geração entram TODOS os 256 bits (e o bytearray é zerado imediatamente após).",
+            "",
+            f"=== SINAIS ATIVOS QUE COLABORARAM ({len(active_items)}) ===",
+        ]
+        for key, val in active_items:
+            lines.append(f"  • {key}: {val}")
+
+        comp_dlg = Adw.Dialog(title="Composição da Entropia Multimodal (256 bits)")
+        comp_dlg.set_content_width(720)
+        comp_dlg.set_content_height(560)
+        comp_tb = Adw.ToolbarView()
+        comp_tb.add_top_bar(Adw.HeaderBar())
+
+        tv = Gtk.TextView()
+        tv.set_editable(False)
+        tv.set_cursor_visible(False)
+        tv.set_monospace(True)
+        tv.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        tv.add_css_class("mono-sm")
+        tv.add_css_class("code-view")
+        tv.get_buffer().set_text("\n".join(lines))
+
+        sc = Gtk.ScrolledWindow()
+        sc.set_vexpand(True)
+        sc.set_margin_top(10)
+        sc.set_margin_bottom(10)
+        sc.set_margin_start(12)
+        sc.set_margin_end(12)
+        sc.set_child(tv)
+        comp_tb.set_content(sc)
+        comp_dlg.set_child(comp_tb)
+        comp_dlg.present(parent)
+        _ = digest
+
+    inspect_btn.connect("clicked", _show_composition)
 
     def _roll_single(key: str, entry: Gtk.Entry) -> None:
         if key in MULTIMODAL_OPTIONS:

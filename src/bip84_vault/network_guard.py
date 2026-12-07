@@ -114,7 +114,7 @@ def _read_uefi_certs_info(efi_path: Path) -> str:
     if not found_vars and secure_boot == "unknown":
         return "UEFI (sem efivars públicos)"
     vars_tag = ",".join(sorted(set(found_vars))) or "none"
-    return f"UEFI SecureBoot={secure_boot} certs[{vars_tag}] sha256:{h.hexdigest()[:16]}"
+    return f"UEFI SecureBoot={secure_boot} certs[{vars_tag}] sha256:{h.hexdigest()}"
 
 
 def _read_storage_info(block_path: Path) -> str:
@@ -168,7 +168,7 @@ def _read_pci_fingerprint(pci_path: Path) -> str:
             count += 1
     if count == 0:
         return "indisponível"
-    return f"{count} PCI devs · sha256:{h.hexdigest()[:16]}"
+    return f"{count} PCI devs · sha256:{h.hexdigest()}"
 
 
 def _read_processor_info(proc_path: Path) -> str:

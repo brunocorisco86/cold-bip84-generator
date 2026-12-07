@@ -56,11 +56,15 @@ class AirGapBanner(Gtk.Box):
 
         # Botão Desligar Rede
         self._offline_btn = Gtk.Button(label=t("airgap.go_offline"))
+        self._offline_btn.set_tooltip_text(
+            "ELI5: Desliga Wi-Fi e rede antes de gerar sua seed — uma chave que nunca tocou "
+            "a internet não pode ser roubada à distância."
+        )
         self._offline_btn.add_css_class("suggested-action")
         self._offline_btn.connect("clicked", lambda _b: on_go_offline())
         self._bar.append(self._offline_btn)
 
-        # Barra Stepper Poka-Yoke (1 -> 2 -> 3 -> 4)
+        # Barra Stepper Poka-Yoke (1 -> 2 -> 3 -> 4) + Máxima Bitcoin
         stepper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         stepper.add_css_class("stepper-bar")
         self.append(stepper)
@@ -76,6 +80,16 @@ class AirGapBanner(Gtk.Box):
             pill.add_css_class("step-pending")
             stepper.append(pill)
             self._step_labels[step_num] = pill
+
+        stepper.append(Gtk.Box(hexpand=True))
+        maxim = Gtk.Label(label="₿ Don't trust, verify · Not your keys, not your coins")
+        maxim.add_css_class("mono-sm")
+        maxim.add_css_class("dim-label")
+        maxim.set_tooltip_text(
+            "Sempre valide sua carteira importando a zpub no Electrum/Sparrow e testando "
+            "com uma pequena quantia antes de enviar valores altos."
+        )
+        stepper.append(maxim)
 
     def _handle_sim_switch(self, _switch: Gtk.Switch, active: bool) -> bool:
         if not self._updating_sim:

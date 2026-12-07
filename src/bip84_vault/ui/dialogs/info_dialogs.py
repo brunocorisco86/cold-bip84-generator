@@ -172,10 +172,10 @@ def show_donations_dialog(
     parent: Gtk.Window,
     on_copy: Callable[[str, str], None],
 ) -> None:
-    """Abre modal de doações com abas Bitcoin On-Chain, Lightning e Liquid."""
-    dlg = Adw.Dialog(title="💛 Apoiar o BIP84 Offline Vault")
-    dlg.set_content_width(540)
-    dlg.set_content_height(460)
+    """Abre modal de doações com logo SeedShield, propósito, Don't Trust Verify e canais."""
+    dlg = Adw.Dialog(title="💛 Apoie o SeedShield")
+    dlg.set_content_width(600)
+    dlg.set_content_height(660)
 
     toolbar = Adw.ToolbarView()
     header = Adw.HeaderBar()
@@ -186,21 +186,76 @@ def show_donations_dialog(
     header.set_title_widget(switcher)
     toolbar.add_top_bar(header)
 
+    outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    outer.set_margin_top(14)
+    outer.set_margin_bottom(14)
+    outer.set_margin_start(18)
+    outer.set_margin_end(18)
+
+    # Cabeçalho com Logo + Propósito + Apelo humano
+    hero = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+    hero.add_css_class("vault-card")
+    logo = Gtk.Image.new_from_icon_name("org.zerotrustblock.Bip84Vault")
+    logo.set_pixel_size(64)
+    logo.set_valign(Gtk.Align.START)
+    hero.append(logo)
+
+    hero_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    hero_text.set_hexpand(True)
+    title_lbl = Gtk.Label(
+        label="SeedShield — Soberania Financeira 100% Offline",
+        xalign=0.0,
+        wrap=True,
+    )
+    title_lbl.add_css_class("section-heading")
+    hero_text.append(title_lbl)
+
+    appeal_lbl = Gtk.Label(
+        label=(
+            "Este software nasceu para tornar a geração de seeds Bitcoin simples, "
+            "segura (Air-Gap real e pacotes criptografados com senha), auditável e conferível — "
+            "100% gratuito, código aberto e sem nenhum rastreador.\n\n"
+            "Se o SeedShield te trouxe paz de espírito para proteger seu patrimônio e o futuro "
+            "da sua família, qualquer satoshi doado ajuda a manter este trabalho independente, "
+            "evoluindo e livre para toda a comunidade."
+        ),
+        xalign=0.0,
+        wrap=True,
+    )
+    hero_text.append(appeal_lbl)
+    hero.append(hero_text)
+    outer.append(hero)
+
+    # Box Don't Trust, Verify
+    verify_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    verify_box.add_css_class("vault-card")
+    verify_lbl = Gtk.Label(
+        label=(
+            '₿ "Don\'t trust, verify." — "Not your keys, not your coins."\n'
+            "Antes de movimentar valores relevantes, importe sua zpub (Watch-Only) no Electrum "
+            "ou Sparrow, envie uma pequena quantia de teste e confirme a recuperação usando "
+            "apenas seu backup offline."
+        ),
+        xalign=0.0,
+        wrap=True,
+    )
+    verify_lbl.add_css_class("warning-label")
+    verify_box.append(verify_lbl)
+    outer.append(verify_box)
+
     for label, addr, qr_uri in DONATION_CHANNELS:
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        page.set_margin_top(16)
-        page.set_margin_bottom(16)
-        page.set_margin_start(18)
-        page.set_margin_end(18)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        page.set_margin_top(10)
+        page.set_margin_bottom(6)
         page.set_halign(Gtk.Align.CENTER)
 
         try:
-            qr_png = exporter.render_zpub_qr_png_bytes(qr_uri, size=190)
+            qr_png = exporter.render_zpub_qr_png_bytes(qr_uri, size=176)
             qr_box = Gtk.Box()
             qr_box.add_css_class("qr-box")
             qr_box.set_halign(Gtk.Align.CENTER)
             pic = Gtk.Picture()
-            pic.set_size_request(190, 190)
+            pic.set_size_request(176, 176)
             pic.set_paintable(Gdk.Texture.new_from_bytes(GLib.Bytes.new(qr_png)))
             qr_box.append(pic)
             page.append(qr_box)
@@ -217,12 +272,19 @@ def show_donations_dialog(
         copy_btn.set_halign(Gtk.Align.CENTER)
         copy_btn.connect(
             "clicked",
-            lambda _b, a=addr, lbl=label: on_copy(a, f"Endereço {lbl} copiado."),
+            lambda _b, a=addr, lbl=label: on_copy(a, f"Endereço {lbl} copiado. Muito obrigado!"),
         )
         page.append(copy_btn)
 
         stack.add_titled(page, label.lower().replace(" ", "_"), label)
 
-    toolbar.set_content(stack)
+    outer.append(stack)
+
+    scroll = Gtk.ScrolledWindow()
+    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroll.set_vexpand(True)
+    scroll.set_child(outer)
+
+    toolbar.set_content(scroll)
     dlg.set_child(toolbar)
     dlg.present(parent)

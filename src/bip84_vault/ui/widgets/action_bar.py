@@ -27,11 +27,19 @@ class ActionBar(Gtk.Box):
         self.add_css_class("action-bar")
 
         self._validate_btn = Gtk.Button(label=t("action.validate"))
+        self._validate_btn.set_tooltip_text(
+            "ELI5 (Don't trust, verify): Pede 3 posições aleatórias para provar que você "
+            "anotou a seed sem erros antes de liberar a exportação."
+        )
         self._validate_btn.add_css_class("suggested-action")
         self._validate_btn.connect("clicked", lambda _b: on_validate())
         self.append(self._validate_btn)
 
         self._bundle_btn = Gtk.Button(label=t("action.export_bundle"))
+        self._bundle_btn.set_tooltip_text(
+            "ELI5: Gera um pacote completo (.zip ou criptografado AES-256 com senha) contendo "
+            "Ficha Cold, Watch-Only JSON, Relatório ELI5, Manual de Metal e checksums SHA-256."
+        )
         self._bundle_btn.add_css_class("suggested-action")
         self._bundle_btn.connect("clicked", lambda _b: on_export_bundle())
         self.append(self._bundle_btn)
@@ -79,6 +87,10 @@ class ActionBar(Gtk.Box):
 
         # Botão Interlock (Limpar RAM & Religar Rede)
         self._wipe_btn = Gtk.Button(label=t("action.wipe_reconnect"))
+        self._wipe_btn.set_tooltip_text(
+            "ELI5: Apaga a seed e a área de transferência da memória RAM antes de religar a "
+            "internet. Só clique depois de salvar e conferir seu backup!"
+        )
         self._wipe_btn.add_css_class("destructive-action")
         self._wipe_btn.connect("clicked", lambda _b: on_wipe_and_reconnect())
         self.append(self._wipe_btn)

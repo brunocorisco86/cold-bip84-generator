@@ -129,14 +129,25 @@ class ResultsPanel(Gtk.Paned):
 
         pub_btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self._copy_zpub_btn = Gtk.Button(label=t("results.copy_zpub"))
+        self._copy_zpub_btn.set_tooltip_text(
+            "ELI5: Chave pública Watch-Only — importe no Electrum/Sparrow para ver saldo e "
+            "receber Bitcoin SEM expor sua seed nem permitir gastos."
+        )
         self._copy_zpub_btn.connect("clicked", lambda _b: on_copy_zpub())
         pub_btns.append(self._copy_zpub_btn)
 
         self._copy_pub_btn = Gtk.Button(label=t("results.copy_text"))
+        self._copy_pub_btn.set_tooltip_text(
+            "ELI5: Copia fingerprint, zpub, notas de saúde e os 10 primeiros endereços públicos."
+        )
         self._copy_pub_btn.connect("clicked", lambda _b: on_copy_public_text())
         pub_btns.append(self._copy_pub_btn)
 
         self._toggle_zprv_btn = Gtk.Button(label=t("results.show_zprv"))
+        self._toggle_zprv_btn.set_tooltip_text(
+            "⚠ ELI5: Chave PRIVADA da conta — quem tiver a zprv pode gastar seus bitcoins. "
+            "Mantenha oculta a menos que precise auditar."
+        )
         self._toggle_zprv_btn.connect("clicked", lambda _b: on_toggle_zprv())
         pub_btns.append(self._toggle_zprv_btn)
         text_col.append(pub_btns)
@@ -175,10 +186,17 @@ class ResultsPanel(Gtk.Paned):
         vis_col.append(self._radar)
 
         self._eli5_btn = Gtk.Button(label=t("results.eli5_btn"))
+        self._eli5_btn.set_tooltip_text(
+            "ELI5: Explica em linguagem simples cada uma das 6 notas matemáticas da sua carteira."
+        )
         self._eli5_btn.connect("clicked", lambda _b: on_open_eli5())
         vis_col.append(self._eli5_btn)
 
         self._constellation_btn = Gtk.Button(label=t("results.constellation_btn"))
+        self._constellation_btn.set_tooltip_text(
+            "ELI5: Mostra visualmente como suas palavras se espalharam pelas 2048 posições BIP39 "
+            "(grade 64×32 — artefato Cold)."
+        )
         self._constellation_btn.connect("clicked", lambda _b: on_open_constellation())
         vis_col.append(self._constellation_btn)
 

@@ -456,6 +456,41 @@ class VaultWindow(Adw.ApplicationWindow):
     # Interlock: Sanitizar RAM/Clipboard & Religar Rede (CA-03)
     # ------------------------------------------------------------------
     def _on_wipe_and_reconnect(self) -> None:
+        dlg = Adw.AlertDialog(
+            heading="⚠ Aviso: Perda Irreversível de Dados e Fundos",
+            body=(
+                "Esta ação vai APAGAR permanentemente a seed, os códigos 0001–2048, "
+                "a passphrase e a área de transferência desta sessão antes de religar a rede.\n\n"
+                "Se você já transmitiu fundos para esta carteira e NÃO salvou nem validou "
+                "seu backup, os fundos serão perdidos para sempre.\n\n"
+                "Para prosseguir, digite BITCOIN abaixo e clique em Confirmar:"
+            ),
+        )
+        confirm_entry = Gtk.Entry()
+        confirm_entry.set_placeholder_text("Digite BITCOIN")
+        confirm_entry.add_css_class("mono")
+        dlg.set_extra_child(confirm_entry)
+
+        dlg.add_response("cancel", "Cancelar")
+        dlg.add_response("confirm", "🧹 Confirmar, Limpar RAM & Religar")
+        dlg.set_response_appearance("confirm", Adw.ResponseAppearance.DESTRUCTIVE)
+        dlg.set_response_enabled("confirm", False)
+        dlg.set_default_response("cancel")
+
+        def _on_changed(entry: Gtk.Entry) -> None:
+            dlg.set_response_enabled("confirm", entry.get_text().strip() == "BITCOIN")
+
+        confirm_entry.connect("changed", _on_changed)
+
+        def _on_resp(_d: Adw.AlertDialog, resp: str) -> None:
+            if resp != "confirm" or confirm_entry.get_text().strip() != "BITCOIN":
+                return
+            self._execute_wipe_and_reconnect()
+
+        dlg.connect("response", _on_resp)
+        dlg.present(self)
+
+    def _execute_wipe_and_reconnect(self) -> None:
         self.state.wipe_all()
         self._config.clear_sensitive_inputs()
         clear_clipboard()

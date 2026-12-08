@@ -527,3 +527,103 @@
 - Adicionar instruções de instalação via `dnf copr` no `README.md`, `README.pt-BR.md` e botão/comando na landing page `site/index.html` (`brunoconter.tech/SeedAegis/`).
 - **DoD:** Documentação e landing page atualizadas com o canal Fedora COPR.
 - **Status:** ✅ done
+
+---
+
+## Sprint 18 — Empacotamento e Publicação no AUR (`seedaegis` `v0.3.1`)
+
+> Distribuição nativa para Arch Linux e derivados (CachyOS, EndeavourOS, Manjaro, Garuda) via **AUR** (`yay -S seedaegis` / `paru -S seedaegis`), construída 100% offline a partir do código-fonte (pacote estável `seedaegis`, `arch=('any')`, `sha256sums` fixo — sem `-git` para preservar auditabilidade *"Don't trust, verify"*), com regra Polkit opt-in e orientações refinadas quando o Air-Gap automático não puder desativar a rede.
+
+### BL-1801 — Manifesto AUR (`packaging/aur/PKGBUILD`, `seedaegis.install` e `.SRCINFO`)
+- **P0** · 0,5d · `release-engineer`
+- Criar `packaging/aur/PKGBUILD` (PEP 517 `python -m build --wheel --no-isolation`, `python -m installer`, `check()` rodando `PYTHONPATH=src pytest -q`, instalação de `.desktop`, `metainfo.xml`, ícones `hicolor/`, licença `MIT` e regra Polkit opt-in em `/usr/share/doc/seedaegis/90-bip84-vault-network.rules`).
+- Criar `packaging/aur/seedaegis.install` (`post_install()`) exibindo o comando de opt-in Polkit e orientação para usuários de `iwd`/`systemd-networkd`.
+- **DoD:** `PKGBUILD` + `seedaegis.install` + `.SRCINFO` gerados conforme *Arch Python Package Guidelines*.
+- **Status:** ☐ todo
+
+### BL-1802 — Refinamento das orientações quando o Air-Gap automático falhar (5 idiomas)
+- **P0** · 0,5d · `ui-engineer` + `airgap-engineer`
+- Refinar `airgap.still_online_body` nos 5 locales (`en`, `pt_BR`, `es`, `ru`, `zh_CN`) com passo a passo claro quando `go_offline()` não conseguir desativar a rede: desligamento manual (cabo/Wi-Fi/`sudo rfkill block all`), comando pronto de opt-in da regra Polkit (`/usr/share/doc/seedaegis/90-bip84-vault-network.rules`) para NetworkManager, e aviso para ambientes `iwd`/`systemd-networkd` ou Flatpak sandbox.
+- **DoD:** Paridade 100% em `tests/test_i18n.py` e textos claros nos 5 idiomas.
+- **Status:** ☐ todo
+
+### BL-1803 — Script de validação automatizada em Arch Linux limpo (`scripts/test_aur_docker.sh`)
+- **P0** · 0,5d · `release-engineer` + `qa-acceptance`
+- Criar `scripts/test_aur_docker.sh` usando container efêmero `archlinux:latest` (usuário não-root `builder`) para rodar `makepkg` (incluindo `check()` com `pytest`), `namcap PKGBUILD *.pkg.tar.zst`, `makepkg --printsrcinfo` e smoke test após `pacman -U` (`bip84-vault --help`).
+- **DoD:** Build verde, `namcap` sem erros (`E:`) e smoke test passando no container Arch.
+- **Status:** ☐ todo
+
+### BL-1804 — Release patch `v0.3.1` & `sha256sums` real no `PKGBUILD`
+- **P0** · 0,5d · `release-engineer`
+- Bump consistente para `0.3.1` (`pyproject.toml`, `src/bip84_vault/__init__.py`, `packaging/rpm/seedaegis.spec`, `packaging/flatpak/io.github.brunocorisco86.seedaegis.metainfo.xml`, `CHANGELOG.md`) garantindo que o tarball oficial da tag `v0.3.1` no GitHub já contenha o `pyproject.toml` PEP 621 corrigido; atualizar `pkgver=0.3.1` e `sha256sums` real no `PKGBUILD` e `.SRCINFO`.
+- **DoD:** Tag `v0.3.1` publicada no GitHub e `sha256sums` validado contra `v0.3.1.tar.gz`.
+- **Status:** ☐ todo
+
+### BL-1805 — Publicação no AUR (`ssh://aur@aur.archlinux.org/seedaegis.git`) e guia de manutenção
+- **P0** · 0,5d · `release-engineer`
+- Registrar conta/chave SSH Ed25519 no `aur.archlinux.org`, publicar `PKGBUILD`, `.SRCINFO` e `seedaegis.install` no repositório `seedaegis.git` do AUR e documentar o checklist de atualização em `packaging/aur/README.md`.
+- **DoD:** Pacote `seedaegis` disponível em `https://aur.archlinux.org/packages/seedaegis` via `yay -S seedaegis` / `paru -S seedaegis`.
+- **Status:** ☐ todo
+
+### BL-1806 — Documentação Arch Linux / AUR no `README.md`, `README.pt-BR.md` e Landing Page
+- **P1** · 0,5d · `release-engineer` + `ui-engineer`
+- Adicionar seção Arch Linux / AUR (`yay -S seedaegis` / `paru -S seedaegis`) em `README.md`, `README.pt-BR.md` (corrigindo numeração duplicada) e botão/comando na landing page `site/index.html`.
+- **DoD:** Documentação e landing page atualizadas com o canal AUR.
+- **Status:** ☐ todo
+
+---
+
+## Sprint 19 — Auditoria de Exposição Quântica & Reuso de Endereços (`zpub`)
+
+> **Storytelling:** O maior risco prático de computadores quânticos (Algoritmo de Shor) em carteiras Bitcoin BIP84 (`bc1q...` / P2WPKH) está em **endereços reutilizados** — uma vez que o primeiro gasto expõe a chave pública `secp256k1` no `scriptWitness`, enquanto endereços que nunca gastaram mantêm proteção por `HASH160`.
+> **Arquitetura (Opção A + B):** Nova **4ª aba** no `Adw.ViewStack` (**`🛡️ Auditoria Quântica`**) mantendo o app desktop **100% offline / Zero Rede** (`src/bip84_vault/` e Flatpak sem `--share=network`), integrada a um **CLI companion separado** (`tools/seedaegis-watch-fetch.py`, suporte a nó próprio/Tor/Esplora) e a uma **página web estática client-side** (`site/quantum/index.html`), com exportação/importação **com ou sem criptografia GPG (AES-256)**, **interlock obrigatório de RAM** ao entrar na aba e **alerta explícito de ambiente quente (conectado)**.
+
+### BL-1901 — Derivação pública BIP32/BIP84 a partir de `zpub` (stdlib pura)
+- **P0** · 1d · `crypto-engineer`
+- Implementar `derive_addresses_from_zpub(zpub, branch=0|1, count=20)` em Python stdlib puro (sem chave privada), validando checksum Base58Check e versão SLIP-132 (`0x04b24746`) para derivar endereços de recebimento (`0/*`) e troco (`1/*`) + testes cruzados contra o oráculo Ian Coleman.
+- **DoD:** Derivação 100% compatível com o oráculo para recebimento e troco; rejeita `xprv`/`zprv` com erro explícito.
+- **Status:** ☐ todo
+
+### BL-1902 — Motor `quantum_audit.py` (Classificação de Risco Quântico & Plano de Migração)
+- **P0** · 1d · `crypto-engineer` + `security-auditor`
+- Criar `src/bip84_vault/quantum_audit.py` (100% offline) lendo snapshots JSON (Esplora/Mempool.space, Sparrow/Electrum ou `seedaegis-watch-fetch`, com suporte a arquivos plain ou criptografados `.gpg` AES-256), classificando os 4 estados:
+  - 🔴 **CRÍTICO (Mover Fundos):** `balance_sats > 0` e `spent_txo_count > 0` (pubkey exposta);
+  - 🟡 **EXPOSTO (Vazio — Não Reusar):** `balance_sats == 0` e `spent_txo_count > 0`;
+  - 🟢 **PROTEGIDO (`HASH160`):** `balance_sats > 0` e `spent_txo_count == 0`;
+  - ⚪ **VIRGEM:** nunca utilizado (sugerido como destino seguro de migração).
+- Calcular % do saldo em risco quântico, nota de higiene quântica (`0–100`) e plano de migração Watch-Only.
+- **DoD:** Motor testado offline sem nenhum import de rede.
+- **Status:** ☐ todo
+
+### BL-1903 — Utilitário CLI companion separado (`tools/seedaegis-watch-fetch.py`)
+- **P1** · 1d · `release-engineer` + `airgap-engineer`
+- Criar script standalone fora de `src/bip84_vault/` (preservando o invariante Zero Rede do pacote principal) que lê uma `zpub` ou lista watch-only (plain ou `.gpg`), consulta API Esplora (`mempool.space` ou nó próprio `http://127.0.0.1:3002`), suporta Tor (`--tor` / SOCKS5), respeita gap limit automático e grava `blockchain_snapshot_<fp>.json` com opção `--encrypt-gpg` (AES-256).
+- **DoD:** Script CLI funcional em máquina online com opção GPG e documentação de privacidade.
+- **Status:** ☐ todo
+
+### BL-1904 — Página estática client-side (`site/quantum/index.html`)
+- **P1** · 1d · `ui-engineer` + `release-engineer`
+- Criar página estática client-side em `site/quantum/index.html` (`brunoconter.tech/SeedAegis/quantum`, zero backend) com alerta de ambiente quente/privacidade, suporte a endpoint Esplora customizado (ex.: instância própria do usuário) e download de `blockchain_snapshot.json` para importação no SeedAegis offline.
+- **DoD:** Página leve, responsiva, zero armazenamento em servidor e compatível com o schema de `quantum_audit.py`.
+- **Status:** ☐ todo
+
+### BL-1905 — 4ª Aba GTK4 (`quantum_audit_view.py`), Interlock de RAM, Alerta de Ambiente Quente & GPG Opcional
+- **P0** · 1,5d · `ui-engineer` + `airgap-engineer`
+- Adicionar a 4ª aba no `Adw.ViewStack` (`src/bip84_vault/ui/views/quantum_audit_view.py`) com:
+  - **Interlock obrigatório de RAM:** ao entrar/ativar a aba com segredos em RAM (`state.session.has_secrets`), exibir alerta bloqueante exigindo salvar/fechar ou limpar RAM + clipboard (`wipe()`) antes de prosseguir, evitando perda de dados da carteira gerada;
+  - **Alerta explícito de Ambiente Quente (Conectado):** banner persistente + confirmação inicial informando que o fluxo envolve ambiente conectado e que **apenas `zpub`/endereços públicos** devem sair (nunca seed, passphrase ou chaves privadas);
+  - Campo `zpub` / importar `watch_only.json`, exportação/importação **com ou sem criptografia GPG (AES-256)**, cards de resumo (% exposto vs protegido), tabela filtrável (🔴/🟡/🟢/⚪) e painel de plano de migração.
+- **DoD:** Interlock de RAM e alertas validados; UI internacionalizada nos 5 idiomas (`i18n-locales`).
+- **Status:** ☐ todo
+
+### BL-1906 — Relatório HTML ELI5 (`quantum_audit_<fp>.html`) com opção GPG (5 idiomas)
+- **P1** · 0,5d · `export-engineer`
+- Exportar relatório Watch-Only `quantum_audit_<fp>.html` (com opção com ou sem criptografia GPG AES-256, nos 5 idiomas: `en`, `pt_BR`, `es`, `ru`, `zh_CN`) explicando em linguagem acessível P2WPKH × Computação Quântica, lista de endereços 🔴 a migrar e checklist seguro de consolidação.
+- **DoD:** Relatório HTML validado nos 5 idiomas e 100% livre de segredos (CA-05).
+- **Status:** ☐ todo
+
+### BL-1907 — Suíte de testes `tests/test_quantum_audit.py` e guarda Zero Rede
+- **P0** · 0,5d · `qa-acceptance`
+- Cobrir derivação `zpub` contra oráculo, os 4 estados de risco quântico, cálculo de saldo exposto, interlock de RAM na entrada da aba, exportação/importação plain vs GPG (mockado), anti-vazamento e garantir que `test_policy_no_network_or_weak_rng_imports` permaneça 100% verde.
+- **DoD:** Todos os testes verdes e zero regressão nos invariantes de segurança.
+- **Status:** ☐ todo

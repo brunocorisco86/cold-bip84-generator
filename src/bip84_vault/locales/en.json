@@ -384,5 +384,15 @@
   "usb.err_no_bundle": "Select a .tar.gz.gpg or .zip bundle file (or generate/load a wallet first).",
   "usb.log_success": "✅ USB WRITE & VERIFICATION COMPLETE\nTarget folder: {target}\nVerified copies: {verified}/{requested}\nSHA-256: {sha256}\nFiles:\n{files}\nChecksums: {checksums}",
   "usb.error_log": "❌ USB operation failed: {exc}",
-  "usb.pick_dialog_title": "Select Bundle (.tar.gz.gpg or .zip)"
+  "usb.pick_dialog_title": "Select Bundle (.tar.gz.gpg or .zip)",
+  "usb.choose_folder_btn": "📂 Choose Folder / USB…",
+  "usb.choose_folder_dialog": "Choose Target USB or Folder",
+  "usb.manual_folder_status": "📂 Selected folder: {path} ({state})",
+  "usb.manual_empty": "empty",
+  "usb.manual_items": "{count} item(s) — existing files preserved",
+  "airgap.still_online_title": "Network Still Active",
+  "airgap.still_online_body": "Could not disable all interfaces automatically. Disconnect Wi-Fi/Ethernet manually or enable the Polkit rule.",
+  "airgap.offline_toast": "🟢 Air-Gap active — network safely disabled.",
+  "airgap.disabling_progress": "Disabling network (Air-Gap)…",
+  "airgap.simulation_toast": "🟠 Simulation Mode enabled — use for testing only!"
 }

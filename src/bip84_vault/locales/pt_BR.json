@@ -384,5 +384,15 @@
   "usb.err_no_bundle": "Selecione um arquivo .tar.gz.gpg ou .zip (ou gere/carregue uma carteira).",
   "usb.log_success": "✅ GRAVAÇÃO E VERIFICAÇÃO NO USB CONCLUÍDAS\nPasta de destino: {target}\nCópias verificadas: {verified}/{requested}\nSHA-256: {sha256}\nArquivos:\n{files}\nChecksums: {checksums}",
   "usb.error_log": "❌ Falha na operação USB: {exc}",
-  "usb.pick_dialog_title": "Selecionar Pacote (.tar.gz.gpg ou .zip)"
+  "usb.pick_dialog_title": "Selecionar Pacote (.tar.gz.gpg ou .zip)",
+  "usb.choose_folder_btn": "📂 Escolher Pasta / USB…",
+  "usb.choose_folder_dialog": "Escolher Pasta ou Pendrive de Destino",
+  "usb.manual_folder_status": "📂 Pasta selecionada: {path} ({state})",
+  "usb.manual_empty": "vazio",
+  "usb.manual_items": "{count} item(ns) — arquivos existentes preservados",
+  "airgap.still_online_title": "Rede ainda ativa",
+  "airgap.still_online_body": "Não foi possível desligar todas as interfaces automaticamente. Desconecte Wi-Fi/cabo manualmente ou habilite a regra Polkit.",
+  "airgap.offline_toast": "🟢 Air-Gap ativo — rede desligada com segurança.",
+  "airgap.disabling_progress": "Desligando rede (Air-Gap)…",
+  "airgap.simulation_toast": "🟠 Modo Simulação ativado — use apenas para testes!"
 }

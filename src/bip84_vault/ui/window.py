@@ -53,7 +53,7 @@ class VaultWindow(Adw.ApplicationWindow):
         toolbar_view.add_top_bar(header)
 
         brand_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        brand_icon = Gtk.Image.new_from_icon_name("tech.brunoconter.SeedAegis")
+        brand_icon = Gtk.Image.new_from_icon_name("io.github.brunocorisco86.seedaegis")
         brand_icon.set_pixel_size(24)
         brand_lbl = Gtk.Label(label="SeedAegis")
         brand_lbl.add_css_class("heading")
@@ -288,20 +288,19 @@ class VaultWindow(Adw.ApplicationWindow):
             self._sync_ui()
             if net_state.online:
                 self._show_alert(
-                    "Rede ainda ativa",
-                    "Não foi possível desligar todas as interfaces automaticamente. "
-                    "Desconecte Wi-Fi/cabo manualmente ou habilite a regra Polkit.",
+                    i18n.t("airgap.still_online_title"),
+                    i18n.t("airgap.still_online_body"),
                 )
             else:
-                self.show_toast("🟢 Air-Gap ativo — rede desligada com segurança.")
+                self.show_toast(i18n.t("airgap.offline_toast"))
 
-        self._run_async("Desligando rede (Air-Gap)…", network_guard.go_offline, _done)
+        self._run_async(i18n.t("airgap.disabling_progress"), network_guard.go_offline, _done)
 
     def _on_toggle_simulation(self, active: bool) -> None:
         self.state.simulation_mode = active
         self._sync_ui()
         if active:
-            self.show_toast("🟠 Modo Simulação ativado — use apenas para testes!", timeout=4)
+            self.show_toast(i18n.t("airgap.simulation_toast"), timeout=4)
 
     # ------------------------------------------------------------------
     # Geração de Carteira BIP84 + 6 Métricas
@@ -659,7 +658,7 @@ class VaultWindow(Adw.ApplicationWindow):
     def _on_show_about(self) -> None:
         about = Adw.AboutDialog(
             application_name=i18n.t("app.name"),
-            application_icon="tech.brunoconter.SeedAegis",
+            application_icon="io.github.brunocorisco86.seedaegis",
             developer_name="Bruno Conter",
             version=__version__,
             comments=i18n.t("app.tagline"),

@@ -384,5 +384,15 @@
   "usb.err_no_bundle": "请选择 .tar.gz.gpg 或 .zip 文件（或先生成/加载钱包）。",
   "usb.log_success": "✅ USB 写入与校验完成\n目标目录：{target}\n已校验副本：{verified}/{requested}\nSHA-256：{sha256}\n文件列表：\n{files}\n校验清单：{checksums}",
   "usb.error_log": "❌ USB 操作失败：{exc}",
-  "usb.pick_dialog_title": "选择数据包 (.tar.gz.gpg 或 .zip)"
+  "usb.pick_dialog_title": "选择数据包 (.tar.gz.gpg 或 .zip)",
+  "usb.choose_folder_btn": "📂 选择文件夹 / USB…",
+  "usb.choose_folder_dialog": "选择目标文件夹或 U 盘",
+  "usb.manual_folder_status": "📂 已选目录：{path}（{state}）",
+  "usb.manual_empty": "空",
+  "usb.manual_items": "{count} 个项目 — 保留现有文件",
+  "airgap.still_online_title": "网络仍处于活动状态",
+  "airgap.still_online_body": "无法自动关闭所有网络接口。请手动断开 Wi-Fi/网线或启用 Polkit 规则。",
+  "airgap.offline_toast": "🟢 物理隔离 (Air-Gap) 已激活 — 网络已安全断开。",
+  "airgap.disabling_progress": "正在断开网络 (Air-Gap)…",
+  "airgap.simulation_toast": "🟠 已开启模拟模式 — 仅限测试使用！"
 }

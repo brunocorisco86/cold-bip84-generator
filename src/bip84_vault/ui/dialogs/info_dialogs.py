@@ -195,7 +195,7 @@ def show_donations_dialog(
     # Cabeçalho com Logo + Propósito + Apelo humano
     hero = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
     hero.add_css_class("vault-card")
-    logo = Gtk.Image.new_from_icon_name("tech.brunoconter.SeedAegis")
+    logo = Gtk.Image.new_from_icon_name("io.github.brunocorisco86.seedaegis")
     logo.set_pixel_size(64)
     logo.set_valign(Gtk.Align.START)
     hero.append(logo)

@@ -17,7 +17,7 @@
 
 ---
 
-> **SeedAegis** (`bip84-offline-vault`, App-ID `tech.brunoconter.SeedAegis`) is a **100% offline** Linux desktop application built with **GTK4 + libadwaita** for generating **Bitcoin BIP84 (Native SegWit — `bc1q…`)** cold wallets, translating BIP39 mnemonics into **4-digit numeric indices (`0001–2048`)** for steel plate stamping, auditing cryptographic entropy & `secp256k1` health, and writing redundant encrypted backups to removable USB drives.
+> **SeedAegis** (`bip84-offline-vault`, App-ID `io.github.brunocorisco86.seedaegis`) is a **100% offline** Linux desktop application built with **GTK4 + libadwaita** for generating **Bitcoin BIP84 (Native SegWit — `bc1q…`)** cold wallets, translating BIP39 mnemonics into **4-digit numeric indices (`0001–2048`)** for steel plate stamping, auditing cryptographic entropy & `secp256k1` health, and writing redundant encrypted backups to removable USB drives.
 
 ### 🛡️ Brand & Visual Identity
 - **Split Dark Shield (`#212b33` / `#182127`):** offline self-custody armor and strict separation between **Cold** (secrets) and **Watch-Only** (public) artifacts.
@@ -69,8 +69,8 @@ chmod +x BIP84OfflineVault-x86_64.AppImage
 
 ### Option 2: Flatpak (100% Offline Sandbox)
 ```bash
-flatpak install flathub tech.brunoconter.SeedAegis
-flatpak run tech.brunoconter.SeedAegis
+flatpak install flathub io.github.brunocorisco86.seedaegis
+flatpak run io.github.brunocorisco86.seedaegis
 ```
 
 ### Option 3: From Source (Development)

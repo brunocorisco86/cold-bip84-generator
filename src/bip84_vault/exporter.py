@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import html
-import io
 import json
 import re
 import shutil
@@ -52,16 +51,36 @@ def build_watch_only_payload(wallet: WalletInfo, label: str = "Cold_Vault_BIP84"
     }
 
 
+def _render_qr_png_bytes(payload: str, size: int = 320) -> bytes:
+    """Renderiza QR Code nítido (nearest-neighbor) usando apenas ``qrcode`` + ``MiniCanvas``."""
+    import qrcode
+
+    qr = qrcode.QRCode(border=4)
+    qr.add_data(payload)
+    qr.make(fit=True)
+    matrix = qr.get_matrix()
+    n = len(matrix)
+    canvas = MiniCanvas(size, size, (255, 255, 255))
+    black = (0, 0, 0)
+    for r, row in enumerate(matrix):
+        y0 = (r * size) // n
+        y1 = ((r + 1) * size) // n - 1
+        if y1 < y0:
+            y1 = y0
+        for c, dark in enumerate(row):
+            if not dark:
+                continue
+            x0 = (c * size) // n
+            x1 = ((c + 1) * size) // n - 1
+            if x1 < x0:
+                x1 = x0
+            canvas.fill_rect(x0, y0, x1, y1, black)
+    return canvas.to_png_bytes()
+
+
 def render_zpub_qr_png_bytes(zpub: str, size: int = 320) -> bytes:
     """Gera bytes PNG nítidos (NEAREST) do QR Code da ``zpub``."""
-    import qrcode
-    from PIL import Image
-
-    resample = getattr(Image, "Resampling", Image).NEAREST
-    img = qrcode.make(zpub).convert("RGB").resize((size, size), resample)
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return buf.getvalue()
+    return _render_qr_png_bytes(zpub, size=size)
 
 
 def _lerp_rgb(c1: tuple[int, int, int], c2: tuple[int, int, int], t: float) -> tuple[int, int, int]:
@@ -323,17 +342,11 @@ def export_seed_qr_png(
     wallet: WalletInfo, words: list[WordIndex], outdir: Path = DEFAULT_EXPORT_DIR
 ) -> Path:
     """Exporta QR Code no padrão aberto Standard SeedQR (0-based 4 dígitos) — Artefato COLD."""
-    import qrcode
-    from PIL import Image
-
     payload = "".join(w.code_0b for w in words)
-    resample = getattr(Image, "Resampling", Image).NEAREST
-    img = qrcode.make(payload).convert("RGB").resize((320, 320), resample)
+    png_bytes = _render_qr_png_bytes(payload, size=320)
     outdir.mkdir(parents=True, exist_ok=True)
     target = outdir / f"seed_qr_{wallet.master_fingerprint}.png"
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    target.write_bytes(buf.getvalue())
+    target.write_bytes(png_bytes)
     return target
 
 

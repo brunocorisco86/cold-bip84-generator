@@ -13,15 +13,15 @@ cp -a "${ROOT_DIR}/src" "${APP_DIR}/usr/lib/bip84_vault/src"
 cp "${ROOT_DIR}/packaging/appimage/AppRun" "${APP_DIR}/AppRun"
 chmod +x "${APP_DIR}/AppRun"
 cp "${ROOT_DIR}/packaging/appimage/bip84-vault.desktop" "${APP_DIR}/bip84-vault.desktop"
-cp "${ROOT_DIR}/src/bip84_vault/assets/seedaegis_icon.png" "${APP_DIR}/tech.brunoconter.SeedAegis.png"
+cp "${ROOT_DIR}/src/bip84_vault/assets/seedaegis_icon.png" "${APP_DIR}/io.github.brunocorisco86.seedaegis.png"
 cp "${ROOT_DIR}/src/bip84_vault/assets/seedaegis_icon.png" "${APP_DIR}/.DirIcon"
 mkdir -p "${APP_DIR}/usr/share/icons/hicolor/256x256/apps" "${APP_DIR}/usr/share/icons/hicolor/512x512/apps" "${APP_DIR}/usr/share/metainfo"
-cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/256x256/apps/tech.brunoconter.SeedAegis.png" \
-   "${APP_DIR}/usr/share/icons/hicolor/256x256/apps/tech.brunoconter.SeedAegis.png"
-cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/512x512/apps/tech.brunoconter.SeedAegis.png" \
-   "${APP_DIR}/usr/share/icons/hicolor/512x512/apps/tech.brunoconter.SeedAegis.png"
-cp "${ROOT_DIR}/packaging/flatpak/tech.brunoconter.SeedAegis.metainfo.xml" \
-   "${APP_DIR}/usr/share/metainfo/tech.brunoconter.SeedAegis.metainfo.xml"
+cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/256x256/apps/io.github.brunocorisco86.seedaegis.png" \
+   "${APP_DIR}/usr/share/icons/hicolor/256x256/apps/io.github.brunocorisco86.seedaegis.png"
+cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/512x512/apps/io.github.brunocorisco86.seedaegis.png" \
+   "${APP_DIR}/usr/share/icons/hicolor/512x512/apps/io.github.brunocorisco86.seedaegis.png"
+cp "${ROOT_DIR}/packaging/flatpak/io.github.brunocorisco86.seedaegis.metainfo.xml" \
+   "${APP_DIR}/usr/share/metainfo/io.github.brunocorisco86.seedaegis.metainfo.xml"
 
 APPIMAGETOOL=""
 for candidate in \

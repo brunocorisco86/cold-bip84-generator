@@ -384,5 +384,15 @@
   "usb.err_no_bundle": "Выберите файл .tar.gz.gpg или .zip (или сначала создайте/загрузите кошелёк).",
   "usb.log_success": "✅ ЗАПИСЬ И ПРОВЕРКА USB ЗАВЕРШЕНЫ\nЦелевая папка: {target}\nПроверено копий: {verified}/{requested}\nSHA-256: {sha256}\nФайлы:\n{files}\nКонтрольные суммы: {checksums}",
   "usb.error_log": "❌ Ошибка операции USB: {exc}",
-  "usb.pick_dialog_title": "Выбрать архив (.tar.gz.gpg или .zip)"
+  "usb.pick_dialog_title": "Выбрать архив (.tar.gz.gpg или .zip)",
+  "usb.choose_folder_btn": "📂 Выбрать папку / USB…",
+  "usb.choose_folder_dialog": "Выберите целевую папку или USB",
+  "usb.manual_folder_status": "📂 Выбранная папка: {path} ({state})",
+  "usb.manual_empty": "пусто",
+  "usb.manual_items": "{count} объект(ов) — существующие файлы сохранятся",
+  "airgap.still_online_title": "Сеть всё ещё активна",
+  "airgap.still_online_body": "Не удалось автоматически отключить все интерфейсы. Отключите Wi-Fi/кабель вручную или включите правило Polkit.",
+  "airgap.offline_toast": "🟢 Air-Gap активен — сеть безопасно отключена.",
+  "airgap.disabling_progress": "Отключение сети (Air-Gap)…",
+  "airgap.simulation_toast": "🟠 Включён режим симуляции — используйте только для тестов!"
 }

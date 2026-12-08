@@ -17,7 +17,7 @@
 
 ---
 
-> **SeedAegis** (`bip84-offline-vault`, App-ID `tech.brunoconter.SeedAegis`) é uma aplicação desktop Linux **100% offline** construída em **GTK4 + libadwaita** para gerar carteiras **Bitcoin BIP84 (Native SegWit — `bc1q…`)**, traduzir seeds BIP39 para **índices numéricos `0001–2048`** para gravação em placas de aço, auditar entropia e parâmetros `secp256k1` e gravar backups redundantes criptografados em pendrives.
+> **SeedAegis** (`bip84-offline-vault`, App-ID `io.github.brunocorisco86.seedaegis`) é uma aplicação desktop Linux **100% offline** construída em **GTK4 + libadwaita** para gerar carteiras **Bitcoin BIP84 (Native SegWit — `bc1q…`)**, traduzir seeds BIP39 para **índices numéricos `0001–2048`** para gravação em placas de aço, auditar entropia e parâmetros `secp256k1` e gravar backups redundantes criptografados em pendrives.
 
 ---
 
@@ -45,8 +45,8 @@ chmod +x BIP84OfflineVault-x86_64.AppImage
 
 ### Flatpak (Sandbox 100% Offline)
 ```bash
-flatpak install flathub tech.brunoconter.SeedAegis
-flatpak run tech.brunoconter.SeedAegis
+flatpak install flathub io.github.brunocorisco86.seedaegis
+flatpak run io.github.brunocorisco86.seedaegis
 ```
 
 ---

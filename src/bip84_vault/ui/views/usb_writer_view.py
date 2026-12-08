@@ -40,6 +40,7 @@ class UsbWriterView(Gtk.Box):
         self._run_async = run_async
         self._on_toast = on_toast
         self._devices: list[usb_writer.RemovableDevice] = []
+        self._manual_mountpoint: Path | None = None
         self._selected_bundle_path: Path | None = None
         self._pulse_id: int | None = None
 
@@ -82,6 +83,10 @@ class UsbWriterView(Gtk.Box):
         self._refresh_btn = Gtk.Button(label=t("usb.refresh_btn"))
         self._refresh_btn.connect("clicked", lambda _b: self._refresh_devices())
         row.append(self._refresh_btn)
+
+        self._choose_folder_btn = Gtk.Button(label=t("usb.choose_folder_btn"))
+        self._choose_folder_btn.connect("clicked", lambda _b: self._on_choose_folder())
+        row.append(self._choose_folder_btn)
 
         self._dev_status_lbl = Gtk.Label(label=t("usb.no_devices"), xalign=0.0)
         self._dev_status_lbl.set_wrap(True)
@@ -258,6 +263,7 @@ class UsbWriterView(Gtk.Box):
         self._include_pass_cb.set_visible(state.has_passphrase)
         self._write_btn.set_sensitive(not busy)
         self._refresh_btn.set_sensitive(not busy)
+        self._choose_folder_btn.set_sensitive(not busy)
         self._mount_btn.set_sensitive(not busy)
         self._sync_source_controls()
 
@@ -297,6 +303,7 @@ class UsbWriterView(Gtk.Box):
         return None
 
     def _refresh_devices(self, select_dev_path: str | None = None) -> None:
+        self._manual_mountpoint = None
         self._devices = usb_writer.list_removable_devices()
         if not self._devices:
             self._dev_dropdown.set_model(Gtk.StringList.new([t("usb.no_devices")]))
@@ -316,6 +323,18 @@ class UsbWriterView(Gtk.Box):
         self._update_device_status()
 
     def _update_device_status(self) -> None:
+        if self._manual_mountpoint is not None:
+            is_empty, count = usb_writer.inspect_volume_empty(self._manual_mountpoint)
+            self._mount_btn.set_visible(False)
+            self._dev_status_lbl.set_text(
+                t(
+                    "usb.manual_folder_status",
+                    path=self._manual_mountpoint,
+                    state=t("usb.manual_empty") if is_empty else t("usb.manual_items", count=count),
+                )
+            )
+            return
+
         dev = self._selected_device()
         if dev is None:
             self._dev_status_lbl.set_text(t("usb.no_devices"))
@@ -352,7 +371,10 @@ class UsbWriterView(Gtk.Box):
 
         def _done(mp: Path) -> None:
             self._stop_pulse()
-            self._refresh_devices(select_dev_path=dev.dev_path)
+            if self._manual_mountpoint is not None:
+                self._update_device_status()
+            elif dev is not None:
+                self._refresh_devices(select_dev_path=dev.dev_path)
             self._on_toast(t("usb.mounted_toast", path=mp))
 
         def _fail(exc: Exception) -> None:
@@ -360,6 +382,21 @@ class UsbWriterView(Gtk.Box):
             self._set_output(t("usb.error_log", exc=exc))
 
         self._run_async(t("usb.mounting_progress", dev=dev.dev_path), _work, _done, _fail)
+
+    def _on_choose_folder(self) -> None:
+        dlg = Gtk.FileDialog(title=t("usb.choose_folder_dialog"))
+
+        def _on_folder(source: Gtk.FileDialog, res: Any) -> None:
+            try:
+                folder = source.select_folder_finish(res)
+            except GLib.Error:
+                return
+            if folder is None or not folder.get_path():
+                return
+            self._manual_mountpoint = Path(folder.get_path())
+            self._update_device_status()
+
+        dlg.select_folder(self._parent, None, _on_folder)
 
     # ------------------------------------------------------------------
     # Seleção de pacote existente & Gravação redundante
@@ -382,14 +419,14 @@ class UsbWriterView(Gtk.Box):
 
     def _on_write_clicked(self) -> None:
         dev = self._selected_device()
-        if dev is None or dev.mountpoint is None:
+        mountpoint = self._manual_mountpoint or (dev.mountpoint if dev is not None else None)
+        if mountpoint is None:
             self._set_output(t("usb.error_log", exc=t("usb.err_no_device")))
             return
 
         use_active = self._mode_active_rb.get_active() and self._state.has_secrets
         copies = int(self._copies_spin.get_value())
         folder_name = self._folder_entry.get_text().strip()
-        mountpoint = dev.mountpoint
 
         if use_active:
             wallet = self._state.wallet
@@ -464,7 +501,10 @@ class UsbWriterView(Gtk.Box):
                     checksums=res.checksums_path.name,
                 )
             )
-            self._refresh_devices(select_dev_path=dev.dev_path)
+            if self._manual_mountpoint is not None:
+                self._update_device_status()
+            elif dev is not None:
+                self._refresh_devices(select_dev_path=dev.dev_path)
             self._on_toast(t("usb.written_toast", count=res.copies_verified))
 
         def _fail(exc: Exception) -> None:

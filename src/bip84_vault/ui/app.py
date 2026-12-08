@@ -8,7 +8,7 @@ from pathlib import Path
 from bip84_vault.ui._gtk import Adw, Gdk, Gtk
 from bip84_vault.ui.window import VaultWindow
 
-APP_ID = "tech.brunoconter.SeedAegis"
+APP_ID = "io.github.brunocorisco86.seedaegis"
 
 
 class VaultApplication(Adw.Application):

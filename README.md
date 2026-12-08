@@ -67,7 +67,16 @@ chmod +x BIP84OfflineVault-x86_64.AppImage
 ./BIP84OfflineVault-x86_64.AppImage
 ```
 
-### Option 2: Flatpak (100% Offline Sandbox)
+### Option 2: Fedora Linux (COPR)
+[![Copr build status](https://copr.fedorainfracloud.org/coprs/brunocorisco86/SeedAegis/package/seedaegis/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/brunocorisco86/SeedAegis/)
+
+```bash
+sudo dnf copr enable brunocorisco86/SeedAegis
+sudo dnf install seedaegis
+bip84-vault
+```
+
+### Option 3: Flatpak (100% Offline Sandbox)
 ```bash
 flatpak install flathub io.github.brunocorisco86.seedaegis
 flatpak run io.github.brunocorisco86.seedaegis

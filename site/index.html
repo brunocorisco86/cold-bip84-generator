@@ -53,6 +53,9 @@
             </svg>
             Download AppImage
           </a>
+          <a class="btn" href="https://copr.fedorainfracloud.org/coprs/brunocorisco86/SeedAegis/" target="_blank" rel="noopener noreferrer">
+            Fedora COPR
+          </a>
           <a class="btn" href="https://github.com/brunocorisco86/seedaegis" target="_blank" rel="noopener noreferrer">
             Source Code
           </a>
@@ -310,11 +313,21 @@
       <div class="code-box">
         <div class="code-box-bar">
           <span>Linux AppImage Verification</span>
-          <button type="button" class="copy-btn" id="copy-verify-btn">Copy commands</button>
+          <button type="button" class="copy-btn" data-copy-target="verify-code">Copy commands</button>
         </div>
         <pre><code id="verify-code">sha256sum -c BIP84OfflineVault-x86_64.AppImage.sha256
 chmod +x BIP84OfflineVault-x86_64.AppImage
 ./BIP84OfflineVault-x86_64.AppImage</code></pre>
+      </div>
+
+      <div class="code-box" style="margin-top: 16px;">
+        <div class="code-box-bar">
+          <span>Fedora Linux (COPR)</span>
+          <button type="button" class="copy-btn" data-copy-target="copr-code">Copy commands</button>
+        </div>
+        <pre><code id="copr-code">sudo dnf copr enable brunocorisco86/SeedAegis
+sudo dnf install seedaegis
+bip84-vault</code></pre>
       </div>
     </section>
   </main>
@@ -420,21 +433,21 @@ chmod +x BIP84OfflineVault-x86_64.AppImage
         }
       });
 
-      const copyBtn = document.getElementById("copy-verify-btn");
-      const verifyCode = document.getElementById("verify-code");
-      if (copyBtn && verifyCode) {
-        copyBtn.addEventListener("click", async () => {
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target) return;
           try {
-            await navigator.clipboard.writeText(verifyCode.textContent.trim());
-            copyBtn.textContent = "Copied";
+            await navigator.clipboard.writeText(target.textContent.trim());
+            btn.textContent = "Copied";
             setTimeout(() => {
-              copyBtn.textContent = "Copy commands";
+              btn.textContent = "Copy commands";
             }, 1800);
           } catch (_err) {
-            copyBtn.textContent = "Select & copy";
+            btn.textContent = "Select & copy";
           }
         });
-      }
+      });
     })();
   </script>
 </body>

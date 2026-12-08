@@ -520,10 +520,10 @@
 - **P0** · 0,5d · `release-engineer`
 - Criar o repositório `brunocorisco86/seedaegis` em `copr.fedorainfracloud.org` (chroots `fedora-41-x86_64`, `fedora-42-x86_64`, `fedora-rawhide-x86_64`), configurar build via GitHub + `.copr/Makefile` e disparar o primeiro build.
 - **DoD:** Pacote `seedaegis` disponível via `dnf copr enable brunocorisco86/seedaegis && dnf install seedaegis`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1705 — Documentação COPR no `README.md` e Landing Page
 - **P1** · 0,5d · `release-engineer` + `ui-engineer`
 - Adicionar instruções de instalação via `dnf copr` no `README.md`, `README.pt-BR.md` e botão/comando na landing page `site/index.html` (`brunoconter.tech/SeedAegis/`).
 - **DoD:** Documentação e landing page atualizadas com o canal Fedora COPR.
-- **Status:** ☐ todo
+- **Status:** ✅ done

@@ -18,16 +18,17 @@ classifiers = [
     "Development Status :: 4 - Beta",
 ]
 
-[project.urls]
-Homepage = "https://brunoconter.tech/SeedAegis"
-Repository = "https://github.com/brunocorisco86/seedaegis"
-Issues = "https://github.com/brunocorisco86/seedaegis/issues"
 # Versões serão fixadas por hash (requirements.lock) no BL-402 / Sprint 4.
 # Motor criptográfico é 100% Python stdlib (sem dependência externa de cripto).
 dependencies = [
     "qrcode>=7.4",
     "Pillow>=10.0",
 ]
+
+[project.urls]
+Homepage = "https://brunoconter.tech/SeedAegis"
+Repository = "https://github.com/brunocorisco86/seedaegis"
+Issues = "https://github.com/brunocorisco86/seedaegis/issues"
 
 [project.optional-dependencies]
 dev = [

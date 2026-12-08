@@ -8,9 +8,16 @@ WORKDIR := $(shell mktemp -d)
 TARBALL := $(NAME)-$(VERSION).tar.gz
 
 srpm:
-	mkdir -p "$(outdir)" "$(WORKDIR)/$(NAME)-$(VERSION)"
-	git -C "$(ROOT_DIR)" archive --format=tar --prefix="$(NAME)-$(VERSION)/" HEAD | tar -xf - -C "$(WORKDIR)"
-	tar -czf "$(WORKDIR)/$(TARBALL)" -C "$(WORKDIR)" "$(NAME)-$(VERSION)"
+	mkdir -p "$(outdir)"
+	tar -czf "$(WORKDIR)/$(TARBALL)" \
+		--exclude='.git' \
+		--exclude='.venv' \
+		--exclude='build' \
+		--exclude='dist' \
+		--exclude='exports' \
+		--exclude='__pycache__' \
+		--transform="s,^\.,$(NAME)-$(VERSION)," \
+		-C "$(ROOT_DIR)" .
 	rpmbuild -bs \
 		--define "_sourcedir $(WORKDIR)" \
 		--define "_srcrpmdir $(outdir)" \

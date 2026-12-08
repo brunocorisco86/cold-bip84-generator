@@ -7,19 +7,33 @@ OUT_DIR="${1:-${ROOT_DIR}/dist}"
 OUT_APPIMAGE="${OUT_DIR}/BIP84OfflineVault-x86_64.AppImage"
 
 rm -rf "$APP_DIR"
-mkdir -p "${APP_DIR}/usr/lib/bip84_vault" "$OUT_DIR"
+mkdir -p "${APP_DIR}/usr/lib/bip84_vault/vendor" "$OUT_DIR"
 
 cp -a "${ROOT_DIR}/src" "${APP_DIR}/usr/lib/bip84_vault/src"
+
+PIP_PY="python3"
+if ! "$PIP_PY" -m pip --version >/dev/null 2>&1 && [[ -x /usr/bin/python3 ]]; then
+    PIP_PY="/usr/bin/python3"
+fi
+QRCODE_REQ="$(mktemp)"
+grep -A1 "^qrcode==" "${ROOT_DIR}/requirements.lock" > "$QRCODE_REQ"
+"$PIP_PY" -m pip install --quiet --no-deps --require-hashes -r "$QRCODE_REQ" \
+    --target "${APP_DIR}/usr/lib/bip84_vault/vendor"
+rm -f "$QRCODE_REQ"
 cp "${ROOT_DIR}/packaging/appimage/AppRun" "${APP_DIR}/AppRun"
 chmod +x "${APP_DIR}/AppRun"
-cp "${ROOT_DIR}/packaging/appimage/bip84-vault.desktop" "${APP_DIR}/bip84-vault.desktop"
+cp "${ROOT_DIR}/packaging/appimage/bip84-vault.desktop" "${APP_DIR}/io.github.brunocorisco86.seedaegis.desktop"
 cp "${ROOT_DIR}/src/bip84_vault/assets/seedaegis_icon.png" "${APP_DIR}/io.github.brunocorisco86.seedaegis.png"
 cp "${ROOT_DIR}/src/bip84_vault/assets/seedaegis_icon.png" "${APP_DIR}/.DirIcon"
-mkdir -p "${APP_DIR}/usr/share/icons/hicolor/256x256/apps" "${APP_DIR}/usr/share/icons/hicolor/512x512/apps" "${APP_DIR}/usr/share/metainfo"
+mkdir -p "${APP_DIR}/usr/share/applications" "${APP_DIR}/usr/share/icons/hicolor/256x256/apps" "${APP_DIR}/usr/share/icons/hicolor/512x512/apps" "${APP_DIR}/usr/share/icons/hicolor/scalable/apps" "${APP_DIR}/usr/share/metainfo"
+cp "${ROOT_DIR}/packaging/appimage/bip84-vault.desktop" \
+   "${APP_DIR}/usr/share/applications/io.github.brunocorisco86.seedaegis.desktop"
 cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/256x256/apps/io.github.brunocorisco86.seedaegis.png" \
    "${APP_DIR}/usr/share/icons/hicolor/256x256/apps/io.github.brunocorisco86.seedaegis.png"
 cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/512x512/apps/io.github.brunocorisco86.seedaegis.png" \
    "${APP_DIR}/usr/share/icons/hicolor/512x512/apps/io.github.brunocorisco86.seedaegis.png"
+cp "${ROOT_DIR}/src/bip84_vault/assets/icons/hicolor/scalable/apps/"*.svg \
+   "${APP_DIR}/usr/share/icons/hicolor/scalable/apps/"
 cp "${ROOT_DIR}/packaging/flatpak/io.github.brunocorisco86.seedaegis.metainfo.xml" \
    "${APP_DIR}/usr/share/metainfo/io.github.brunocorisco86.seedaegis.metainfo.xml"
 

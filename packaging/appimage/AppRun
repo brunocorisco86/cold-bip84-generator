@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export PYTHONPATH="${HERE}/usr/lib/bip84_vault/src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="${HERE}/usr/lib/bip84_vault/src:${HERE}/usr/lib/bip84_vault/vendor${PYTHONPATH:+:$PYTHONPATH}"
+export XDG_DATA_DIRS="${HERE}/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
 
 # Prefere o Python do sistema quando um virtualenv ativo não possui PyGObject (gi)
 PY_BIN="python3"

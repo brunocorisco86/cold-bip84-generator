@@ -490,3 +490,40 @@
 - **P0** · 0.5d · `release-engineer`
 - Reconstruir AppImage, validar suíte completa e orientar/preparar tag `v0.3.0` + PR em `flathub/flathub`.
 - **Status:** 🔄 in_progress
+
+---
+
+## Sprint 17 — Implantação no Fedora COPR (`brunocorisco86/seedaegis`)
+
+> Distribuição nativa em `.rpm` para Fedora Linux (41, 42 e Rawhide) via Fedora COPR, construída offline a partir do repositório GitHub com `.copr/Makefile` e `packaging/rpm/seedaegis.spec` enquanto o prazo de histórico do Flathub (`too new`, 1–2 meses) é cumprido.
+
+### BL-1701 — Manifesto RPM (`packaging/rpm/seedaegis.spec`)
+- **P0** · 0,5d · `release-engineer`
+- Criar `packaging/rpm/seedaegis.spec` (`noarch`) usando `%pyproject_wheel` / `%pyproject_install`, instalando `bip84-vault`, `io.github.brunocorisco86.seedaegis.desktop`, `io.github.brunocorisco86.seedaegis.metainfo.xml` e ícones `hicolor/` (`256x256`, `512x512`, `scalable`).
+- Declarar dependências nativas do Fedora: `python3-gobject`, `gtk4`, `libadwaita`, `python3-qrcode`, `NetworkManager` (`nmcli`) e `util-linux` (`rfkill`).
+- **DoD:** `.spec` sintaticamente válido com `%files` completos e licença `MIT`.
+- **Status:** ✅ done
+
+### BL-1702 — Integração automática GitHub → COPR (`.copr/Makefile`)
+- **P0** · 0,5d · `release-engineer`
+- Criar `.copr/Makefile` no padrão oficial do COPR (target `srpm` recebendo `outdir`), empacotando o tarball fonte e executando `rpmbuild -bs` sem acesso à rede na etapa de build.
+- **DoD:** `.copr/Makefile` testável localmente e pronto para webhook/SCM do COPR.
+- **Status:** ✅ done
+
+### BL-1703 — Validação de build SRPM/RPM em ambiente Fedora (`mock` / container)
+- **P1** · 0,5d · `release-engineer` + `qa-acceptance`
+- Validar geração do `.src.rpm`, rodar `rpmlint` e testar instalação limpa em Fedora 41/42 confirmando abertura da UI GTK4, QR Code da `zpub` e ícones.
+- **DoD:** `rpmlint` sem erros críticos e `bip84-vault` executando no Fedora.
+- **Status:** ☐ todo
+
+### BL-1704 — Criação e publicação no Fedora COPR (`brunocorisco86/seedaegis`)
+- **P0** · 0,5d · `release-engineer`
+- Criar o repositório `brunocorisco86/seedaegis` em `copr.fedorainfracloud.org` (chroots `fedora-41-x86_64`, `fedora-42-x86_64`, `fedora-rawhide-x86_64`), configurar build via GitHub + `.copr/Makefile` e disparar o primeiro build.
+- **DoD:** Pacote `seedaegis` disponível via `dnf copr enable brunocorisco86/seedaegis && dnf install seedaegis`.
+- **Status:** ☐ todo
+
+### BL-1705 — Documentação COPR no `README.md` e Landing Page
+- **P1** · 0,5d · `release-engineer` + `ui-engineer`
+- Adicionar instruções de instalação via `dnf copr` no `README.md`, `README.pt-BR.md` e botão/comando na landing page `site/index.html` (`brunoconter.tech/SeedAegis/`).
+- **DoD:** Documentação e landing page atualizadas com o canal Fedora COPR.
+- **Status:** ☐ todo

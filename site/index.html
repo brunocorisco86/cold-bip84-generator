@@ -6,91 +6,436 @@
   <title>SeedAegis — 100% Offline Bitcoin BIP84 Cold Wallet for Linux</title>
   <meta name="description" content="100% offline Bitcoin BIP84 (Native SegWit bc1q...) cold wallet generator, mathematical entropy auditor, and Linux Air-Gap Switch.">
   <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand-mini">
-        <img src="logo.png" alt="SeedAegis" width="28" height="28">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand-mini" href="#">
+        <img src="logo.png" alt="" width="30" height="30">
         <span>SeedAegis</span>
-      </div>
-      <nav class="nav-links">
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#screenshots">Screenshots</a>
         <a href="#features">Features</a>
         <a href="#verify">Verify</a>
-        <a href="https://github.com/brunocorisco86/seedaegis">GitHub</a>
-        <a href="https://github.com/brunocorisco86/seedaegis/blob/main/README.pt-BR.md">PT-BR</a>
+        <a href="https://github.com/brunocorisco86/seedaegis" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/brunocorisco86/seedaegis/blob/main/README.pt-BR.md" target="_blank" rel="noopener noreferrer">PT-BR</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <section class="hero">
-      <div>
-        <span class="badge">v0.3.0 · GTK4 + libadwaita · Zero Network</span>
-        <h1>100% Offline Bitcoin BIP84 Cold Storage</h1>
+  <main id="main-content" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="badge">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V7l7-4z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+          </svg>
+          v0.3.0 · GTK4 + libadwaita · Zero Network
+        </span>
+        <h1 id="hero-title">100% Offline Bitcoin BIP84 Cold Storage</h1>
         <p class="subtitle">
           Generate Native SegWit (<code>bc1q…</code>) wallets on Linux with steel-ready
           <strong>0001–2048</strong> numeric indices, an active <strong>Air-Gap Switch</strong>,
           6-axis cryptographic health auditing, and redundant USB backups.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/brunocorisco86/seedaegis/releases/latest">
-            Download AppImage (GitHub)
+          <a class="btn btn-primary" href="https://github.com/brunocorisco86/seedaegis/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+            Download AppImage
           </a>
-          <a class="btn" href="https://flathub.org/apps/io.github.brunocorisco86.seedaegis">
-            Flathub (io.github.brunocorisco86.seedaegis)
-          </a>
-          <a class="btn" href="https://github.com/brunocorisco86/seedaegis">
+          <a class="btn" href="https://github.com/brunocorisco86/seedaegis" target="_blank" rel="noopener noreferrer">
             Source Code
           </a>
         </div>
       </div>
-      <img class="logo-hero" src="logo.png" alt="SeedAegis Shield Logo">
+
+      <figure class="hero-preview">
+        <div class="window-chrome" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="window-title">SeedAegis — BIP84 Offline Vault</span>
+        </div>
+        <button
+          type="button"
+          class="preview-trigger"
+          data-lightbox-index="0"
+          aria-label="Open full-size screenshot: Main Vault and Air-Gap Switch"
+        >
+          <img
+            src="screenshots/01_wallet_online_sim.png"
+            alt="SeedAegis GTK4 main interface showing BIP84 derivation, numeric seed table, and Air-Gap status banner"
+            width="1200"
+            height="750"
+          >
+          <span class="zoom-pill">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+            Expand UI
+          </span>
+        </button>
+      </figure>
     </section>
 
-    <h2 id="features" class="section-title">Six Pillars of Self-Custody</h2>
-    <div class="grid">
-      <article class="card">
-        <h3>🛡️ Active Linux Air-Gap Switch</h3>
-        <p>Monitors <code>/sys/class/net</code> in real time, disables Wi-Fi/Ethernet via <code>nmcli</code> and <code>rfkill</code>, and locks reconnection until RAM and clipboard are wiped.</p>
-      </article>
-      <article class="card">
-        <h3>🔢 Steel-Ready Seed Numbers</h3>
-        <p>Every BIP39 word maps to a 4-digit code (<code>0001–2048</code>) and 11-bit binary, paired with a printable A4 wordlist and Metal Punch Guide.</p>
-      </article>
-      <article class="card">
-        <h3>📊 6-Axis Mathematical Audit</h3>
-        <p>Evaluates Rényi H2, NIST Runs, BIP39 Dispersion, <code>secp256k1</code> algebraic margins, NAF weight, and KS dispersion across 100 addresses with an ELI5 HTML report.</p>
-      </article>
-      <article class="card">
-        <h3>🔐 Strict Cold vs. Watch-Only</h3>
-        <p>Export Sparrow/Electrum <code>watch_only.json</code>, descriptors, and <code>zpub</code> QR codes with zero secrets, audited against leaks before leaving the app.</p>
-      </article>
-      <article class="card">
-        <h3>💾 Redundant USB Fallback</h3>
-        <p>Writes 1 to 10 verified copies (<code>.tar.gz.gpg</code> AES-256 or <code>.zip</code>) into a discreet timestamp folder with <code>os.fsync()</code> and SHA-256 read-back checks.</p>
-      </article>
-      <article class="card">
-        <h3>🌍 5 Languages Native</h3>
-        <p>Full UI, printable Cold Sheets, Metal Guides, Playbooks, and ELI5 reports in English, Português (BR), Español, Русский, and 简体中文.</p>
-      </article>
-    </div>
+    <section class="metrics-strip" aria-label="Security guarantees">
+      <div class="metric-item">
+        <span class="metric-value">0</span>
+        <span class="metric-label">Network Imports in <code>src/</code> (AST-Verified)</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-value">0001–2048</span>
+        <span class="metric-label">Steel-Ready BIP39 Numeric Indices</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-value">6-Axis</span>
+        <span class="metric-label">Mathematical Entropy &amp; Health Audit</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-value">5 Locales</span>
+        <span class="metric-label">EN, PT-BR, ES, RU &amp; ZH-CN Native</span>
+      </div>
+    </section>
 
-    <h2 id="verify" class="section-title">Verify Before You Trust</h2>
-    <p style="color: var(--muted);">
-      All downloads are hosted directly on GitHub Releases and Flathub with reproducible SHA-256 checksums.
-      Core cryptography uses Python stdlib only and is cross-checked against the offline Ian Coleman BIP39 oracle.
-    </p>
-    <pre><code>sha256sum -c BIP84OfflineVault-x86_64.AppImage.sha256
+    <section id="screenshots" class="section" aria-labelledby="screenshots-title">
+      <div class="section-head">
+        <div>
+          <h2 id="screenshots-title" class="section-title">Inside the GTK4 + libadwaita Vault</h2>
+          <p class="section-desc">
+            Real captures of the Linux desktop interface. Click any screen to inspect it in full resolution.
+          </p>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <article class="shot-card">
+          <button
+            type="button"
+            class="shot-thumb"
+            data-lightbox-index="0"
+            aria-label="Enlarge screenshot: Main Vault and Air-Gap Banner"
+          >
+            <img
+              src="screenshots/01_wallet_online_sim.png"
+              alt="Main SeedAegis window with online simulation warning banner and BIP84 wallet results"
+              loading="lazy"
+            >
+          </button>
+          <div class="shot-meta">
+            <span class="shot-tag">01 · Main Vault</span>
+            <h3>Air-Gap Banner &amp; BIP84 Results</h3>
+            <p>Real-time <code>/sys/class/net</code> status, <code>bc1q…</code> addresses, <code>zpub</code> QR code, and 0001–2048 table.</p>
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <button
+            type="button"
+            class="shot-thumb"
+            data-lightbox-index="1"
+            aria-label="Enlarge screenshot: Multimodal Air-Gapped Entropy Modal"
+          >
+            <img
+              src="screenshots/02_multimodal_entropy_modal.png"
+              alt="Multimodal entropy mixing dialog combining OS CSPRNG, dice rolls, and mouse motion"
+              loading="lazy"
+            >
+          </button>
+          <div class="shot-meta">
+            <span class="shot-tag">02 · Entropy</span>
+            <h3>Multimodal Entropy Mixing</h3>
+            <p>Combines <code>secrets</code> CSPRNG with physical dice/coin rolls and pointer jitter via SHA-256.</p>
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <button
+            type="button"
+            class="shot-thumb"
+            data-lightbox-index="2"
+            aria-label="Enlarge screenshot: Mandatory 3-Position Backup Sanity Check"
+          >
+            <img
+              src="screenshots/03_sanity_modal.png"
+              alt="Poka-Yoke backup validation modal asking for 3 random mnemonic positions"
+              loading="lazy"
+            >
+          </button>
+          <div class="shot-meta">
+            <span class="shot-tag">03 · Poka-Yoke</span>
+            <h3>3-Position Backup Sanity Check</h3>
+            <p>Locks exports until you confirm 3 randomly chosen words or 4-digit codes from your written backup.</p>
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <button
+            type="button"
+            class="shot-thumb"
+            data-lightbox-index="3"
+            aria-label="Enlarge screenshot: Code Recovery and 6-Axis Audit Tab"
+          >
+            <img
+              src="screenshots/04_recovery_audit_tab.png"
+              alt="Recovery and audit tab reconstructing a mnemonic from 0001-2048 codes"
+              loading="lazy"
+            >
+          </button>
+          <div class="shot-meta">
+            <span class="shot-tag">04 · Recovery</span>
+            <h3>Numeric Recovery &amp; Audit</h3>
+            <p>Reconstruct wallets from steel plate numbers (<code>0001–2048</code>) and audit 6 cryptographic axes.</p>
+          </div>
+        </article>
+
+        <article class="shot-card shot-card-wide">
+          <button
+            type="button"
+            class="shot-thumb"
+            data-lightbox-index="4"
+            aria-label="Enlarge screenshot: Redundant USB and Disk Writer"
+          >
+            <img
+              src="screenshots/05_usb_backup_feature.png"
+              alt="USB / Disk tab detecting removable drives and writing 1 to 10 verified backup copies"
+              loading="lazy"
+            >
+          </button>
+          <div class="shot-meta">
+            <span class="shot-tag">05 · Redundancy</span>
+            <h3>Redundant USB / Disk Backup</h3>
+            <p>Detects removable drives, creates timestamped folders, and writes 1–10 encrypted <code>.tar.gz.gpg</code> or <code>.zip</code> copies verified with <code>os.fsync()</code> and SHA-256 read-back.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="section-head">
+        <div>
+          <h2 id="features-title" class="section-title">Six Pillars of Self-Custody</h2>
+          <p class="section-desc">Designed around zero-trust Linux isolation, reproducible cryptography, and steel-plate longevity.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V7l7-4z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <h3>Active Linux Air-Gap Switch</h3>
+          <p>Monitors <code>/sys/class/net</code> in real time, disables Wi-Fi/Ethernet via <code>nmcli</code> and <code>rfkill</code>, and locks reconnection until RAM and clipboard are wiped.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h10"/>
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+            </svg>
+          </div>
+          <h3>Steel-Ready Seed Numbers</h3>
+          <p>Every BIP39 word maps to a 4-digit code (<code>0001–2048</code>) and 11-bit binary, paired with a printable A4 wordlist and Metal Punch Guide.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16V9m5 7V5m5 11v-4"/>
+            </svg>
+          </div>
+          <h3>6-Axis Mathematical Audit</h3>
+          <p>Evaluates Rényi H2, NIST Runs, BIP39 Dispersion, <code>secp256k1</code> algebraic margins, NAF weight, and KS dispersion across 100 addresses with an ELI5 HTML report.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <rect x="4" y="11" width="16" height="9" rx="2"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 018 0v4"/>
+            </svg>
+          </div>
+          <h3>Strict Cold vs. Watch-Only</h3>
+          <p>Export Sparrow/Electrum <code>watch_only.json</code>, descriptors, and <code>zpub</code> QR codes with zero secrets, audited against leaks before leaving the app.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10l3 3v9a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21v-6h8v6"/>
+            </svg>
+          </div>
+          <h3>Redundant USB Fallback</h3>
+          <p>Writes 1 to 10 verified copies (<code>.tar.gz.gpg</code> AES-256 or <code>.zip</code>) into a discreet timestamp folder with <code>os.fsync()</code> and SHA-256 read-back checks.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <circle cx="12" cy="12" r="9"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>
+            </svg>
+          </div>
+          <h3>5 Languages Native</h3>
+          <p>Full UI, printable Cold Sheets, Metal Guides, Playbooks, and ELI5 reports in English, Português (BR), Español, Русский, and 简体中文.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="verify" class="section" aria-labelledby="verify-title">
+      <div class="section-head">
+        <div>
+          <h2 id="verify-title" class="section-title">Verify Before You Trust</h2>
+          <p class="section-desc">
+            All downloads are hosted directly on GitHub Releases with reproducible SHA-256 checksums.
+            Core cryptography uses Python stdlib only and is cross-checked against the offline Ian Coleman BIP39 oracle.
+          </p>
+        </div>
+      </div>
+
+      <div class="code-box">
+        <div class="code-box-bar">
+          <span>Linux AppImage Verification</span>
+          <button type="button" class="copy-btn" id="copy-verify-btn">Copy commands</button>
+        </div>
+        <pre><code id="verify-code">sha256sum -c BIP84OfflineVault-x86_64.AppImage.sha256
 chmod +x BIP84OfflineVault-x86_64.AppImage
 ./BIP84OfflineVault-x86_64.AppImage</code></pre>
+      </div>
+    </section>
+  </main>
 
-    <footer class="footer">
-      <span>SeedAegis (`io.github.brunocorisco86.seedaegis`) · MIT License · Bruno Conter</span>
-      <span>
-        <a href="https://github.com/brunocorisco86/seedaegis">GitHub</a> ·
-        <a href="https://github.com/brunocorisco86/seedaegis/blob/main/docs/AUDIT_CHECKLIST.md">Audit Checklist</a>
-      </span>
-    </footer>
-  </div>
+  <footer class="wrap footer">
+    <span>SeedAegis (<code>io.github.brunocorisco86.seedaegis</code>) · MIT License · Bruno Conter</span>
+    <span class="footer-links">
+      <a href="https://github.com/brunocorisco86/seedaegis" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/brunocorisco86/seedaegis/blob/main/docs/AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">Audit Checklist</a>
+    </span>
+  </footer>
+
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <h3 id="lightbox-title" class="lightbox-title"></h3>
+        <button type="button" id="lightbox-close" class="lightbox-btn" aria-label="Close screenshot preview">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+      <img id="lightbox-img" src="" alt="">
+      <div class="lightbox-foot">
+        <p id="lightbox-caption"></p>
+        <div class="lightbox-nav">
+          <button type="button" id="lightbox-prev" class="lightbox-btn">Previous</button>
+          <button type="button" id="lightbox-next" class="lightbox-btn">Next</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const SHOTS = [
+        {
+          src: "screenshots/01_wallet_online_sim.png",
+          title: "01 · Main Vault & Air-Gap Banner",
+          caption: "BIP84 derivation (bc1q...), 0001-2048 numeric seed table, zpub QR code, and live /sys/class/net Air-Gap status."
+        },
+        {
+          src: "screenshots/02_multimodal_entropy_modal.png",
+          title: "02 · Multimodal Air-Gapped Entropy",
+          caption: "Combines Python secrets CSPRNG with physical dice/coin rolls and pointer motion via SHA-256 whitening."
+        },
+        {
+          src: "screenshots/03_sanity_modal.png",
+          title: "03 · Mandatory 3-Position Sanity Check",
+          caption: "Poka-Yoke verification locking exports until 3 randomly selected mnemonic positions are confirmed."
+        },
+        {
+          src: "screenshots/04_recovery_audit_tab.png",
+          title: "04 · Numeric Recovery & 6-Axis Audit",
+          caption: "Reconstruct BIP39 seeds from 0001-2048 steel plate numbers and inspect the 6-axis mathematical health score."
+        },
+        {
+          src: "screenshots/05_usb_backup_feature.png",
+          title: "05 · Redundant USB / Disk Backup",
+          caption: "Writes 1 to 10 encrypted .tar.gz.gpg or .zip copies to removable drives with os.fsync() and SHA-256 read-back."
+        }
+      ];
+
+      const dialog = document.getElementById("lightbox");
+      const imgEl = document.getElementById("lightbox-img");
+      const titleEl = document.getElementById("lightbox-title");
+      const capEl = document.getElementById("lightbox-caption");
+      const closeBtn = document.getElementById("lightbox-close");
+      const prevBtn = document.getElementById("lightbox-prev");
+      const nextBtn = document.getElementById("lightbox-next");
+      let current = 0;
+      let lastTrigger = null;
+
+      function renderShot(idx) {
+        current = (idx + SHOTS.length) % SHOTS.length;
+        const item = SHOTS[current];
+        imgEl.src = item.src;
+        imgEl.alt = item.title + " — " + item.caption;
+        titleEl.textContent = item.title;
+        capEl.textContent = item.caption;
+      }
+
+      document.querySelectorAll("[data-lightbox-index]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          lastTrigger = btn;
+          renderShot(Number(btn.getAttribute("data-lightbox-index")) || 0);
+          dialog.showModal();
+          closeBtn.focus();
+        });
+      });
+
+      prevBtn.addEventListener("click", () => renderShot(current - 1));
+      nextBtn.addEventListener("click", () => renderShot(current + 1));
+      closeBtn.addEventListener("click", () => dialog.close());
+
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      dialog.addEventListener("close", () => {
+        if (lastTrigger && typeof lastTrigger.focus === "function") {
+          lastTrigger.focus();
+        }
+      });
+
+      const copyBtn = document.getElementById("copy-verify-btn");
+      const verifyCode = document.getElementById("verify-code");
+      if (copyBtn && verifyCode) {
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(verifyCode.textContent.trim());
+            copyBtn.textContent = "Copied";
+            setTimeout(() => {
+              copyBtn.textContent = "Copy commands";
+            }, 1800);
+          } catch (_err) {
+            copyBtn.textContent = "Select & copy";
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

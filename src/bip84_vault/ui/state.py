@@ -70,6 +70,30 @@ class VaultState:
     def can_go_offline(self) -> bool:
         return self.network.online
 
+    def airgap_indicator_status(self) -> tuple[str, str, str]:
+        """Retorna ``(level, label, tooltip)`` para o indicador global persistente no HeaderBar.
+
+        ``level`` é ``'offline'`` (verde), ``'online'`` (vermelho) ou ``'sim'`` (âmbar).
+        """
+        if not self.network.online:
+            return (
+                "offline",
+                t("airgap.pill_offline"),
+                t("airgap.pill_offline_tooltip"),
+            )
+        ifaces = ", ".join(self.network.active_interfaces) or "network"
+        if self.simulation_mode:
+            return (
+                "sim",
+                t("airgap.pill_sim"),
+                t("airgap.pill_sim_tooltip", ifaces=ifaces),
+            )
+        return (
+            "online",
+            t("airgap.pill_online"),
+            t("airgap.pill_online_tooltip", ifaces=ifaces),
+        )
+
     @property
     def can_generate(self) -> bool:
         return network_guard.generation_allowed(self.network, simulation_mode=self.simulation_mode)

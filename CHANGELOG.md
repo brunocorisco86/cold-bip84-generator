@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.1] - 2026-12-08
+
+### Added
+- **Indicador Global Persistente de Status Air-Gap (`AirGapIndicator` no `HeaderBar`):**
+  - Pill luminoso fixo ao lado da marca **SeedAegis** no `Adw.HeaderBar`, visível em **todas as abas/seções** do aplicativo (`Cofre BIP84`, `Recuperar & Auditar`, `Gravar em USB` e `Auditoria Quântica`).
+  - LED circular com brilho + texto aceso ao lado refletindo em tempo real os 3 estados da conexão: **verde (`AIR-GAPPED`)** quando offline, **vermelho (`ONLINE`)** com rede ativa e **âmbar (`ONLINE · SIM`)** em modo simulação, com tooltip detalhando as interfaces ativas.
+  - Lógica headless testável em `VaultState.airgap_indicator_status()`, traduções completas nos 5 idiomas (`en`, `pt_BR`, `es`, `ru`, `zh_CN`), cobertura em `tests/test_ui_state.py` e documentação atualizada em `docs/UI_GUIDELINES.md`, `README.md` e `README.pt-BR.md`.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

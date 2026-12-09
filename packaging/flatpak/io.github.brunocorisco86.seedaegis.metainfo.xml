@@ -71,6 +71,11 @@
   </screenshots>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.4.1" date="2026-12-08">
+      <description>
+        <p>Persistent glowing Air-Gap LED and status indicator in the HeaderBar visible across all tabs (AIR-GAPPED green, ONLINE red, ONLINE · SIM amber) in all 5 languages.</p>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-12-08">
       <description>
         <p>4th tab Quantum Exposure &amp; Address Reuse Audit (zpub-only Hot Area with RAM wipe interlock), live 1-by-1 Esplora/Tor scan, zpub entropy health, virgin migration plan, and 5-language ELI5 HTML/GPG report.</p>

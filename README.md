@@ -59,7 +59,7 @@ SeedAegis's **4th Tab — Quantum Audit** ([ELI5 Guide](docs/QUANTUM_AUDIT_ELI5.
 
 ### 1. Cold Vault, Air-Gap Switch &amp; 6-Axis Mathematical Audit
 ![Main Vault](docs/screenshots/01_wallet_online_sim.png)
-- **What it does:** Monitors `/sys/class/net`, `nmcli`, and `rfkill` to disable all network interfaces before generating a BIP84 wallet (`12` or `24` words + optional passphrase). Translates every word into steel-punch `0001–2048` commercial codes and runs **6 mathematical audits** (Rényi $H_2$, NIST Runs/Autocorrelation, BIP39 Dispersion, `secp256k1` Edge Margins, NAF Balance, and Group Dispersion across 100 derived addresses) with a Cairo radar chart and ELI5 report.
+- **What it does:** Monitors `/sys/class/net`, `nmcli`, and `rfkill` to disable all network interfaces before generating a BIP84 wallet (`12` or `24` words + optional passphrase), while a **persistent glowing Air-Gap LED & status label in the top HeaderBar** keeps the connection state (`AIR-GAPPED` green, `ONLINE` red, or `ONLINE · SIM` amber) visible across **every tab** of the app. Translates every word into steel-punch `0001–2048` commercial codes and runs **6 mathematical audits** (Rényi $H_2$, NIST Runs/Autocorrelation, BIP39 Dispersion, `secp256k1` Edge Margins, NAF Balance, and Group Dispersion across 100 derived addresses) with a Cairo radar chart and ELI5 report.
 - **Why it matters:** Guarantees that wallets are born offline with verifiable cryptographic quality, eliminating weak RNGs and human transcription mistakes.
 
 ### 2. Multimodal Air-Gapped Entropy Mixer

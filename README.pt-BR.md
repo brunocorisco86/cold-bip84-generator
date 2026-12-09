@@ -21,11 +21,11 @@
 
 ---
 
-## ✨ Principais Recursos (`v0.3.0`)
+## ✨ Principais Recursos (`v0.4.1`)
 
 - **Criptografia Pure-Stdlib:** BIP39 (12/24 palavras) → PBKDF2-HMAC-SHA512 → BIP32 → BIP84 `m/84'/0'/0'` + passphrase opcional, validado contra o oráculo [`iancoleman/bip39`](https://github.com/iancoleman/bip39).
 - **Índices Numéricos `0001–2048` & Binário 11-bits:** Wordlist A4 em 8 colunas (`SHA-256` verificado) e Manual de Punção em Metal.
-- **Air-Gap Switch Linux:** Monitora `/sys/class/net`, desliga rede via `nmcli`/`rfkill` e impõe interlock de limpeza de RAM/clipboard antes de religar.
+- **Air-Gap Switch Linux & Indicador Global Persistente:** Monitora `/sys/class/net`, desliga rede via `nmcli`/`rfkill`, exibe um **indicador luminoso (LED verde/vermelho/âmbar + texto aceso)** fixo no `HeaderBar` visível em **todas as abas**, e impõe interlock de limpeza de RAM/clipboard antes de religar.
 - **Auditoria Matemática em 6 Eixos:** Rényi $H_2$, Runs/Autocorrelação, Dispersão BIP39, Bordas `secp256k1`, NAF e Dispersão KS (100 endereços) com gráfico radar Cairo e relatório ELI5.
 - **Entropia Multimodal Air-Gapped:** Telemetria local (`/sys`, `/proc`) + 31 categorias em 6 temas misturados via SHA-256.
 - **Gravação Redundante em USB:** Gravação não-destrutiva de **1 a 10 cópias de fallback** (`.tar.gz.gpg` AES-256 ou `.zip`) em subpasta com timestamp discreto, com `os.fsync()` e verificação SHA-256 pós-gravação.

@@ -165,3 +165,33 @@ def test_seed_codes_line_in_state_and_cold_backup_html(tmp_path):
     content = html_path.read_text(encoding="utf-8")
     assert f'<pre id="seed-codes" class="seed-codes">{expected_line}</pre>' in content
     assert "copySeedCodes()" in content
+
+
+def test_airgap_indicator_status_all_states_and_locales():
+    from bip84_vault import i18n
+
+    original_locale = i18n.get_locale()
+    try:
+        for loc in i18n.SUPPORTED_LOCALES:
+            i18n.set_locale(loc, persist=False)
+
+            state = VaultState(network=_online_state(), simulation_mode=False)
+            level, label, tooltip = state.airgap_indicator_status()
+            assert level == "online"
+            assert label and not label.startswith("airgap.")
+            assert "wlo1" in tooltip
+
+            state.simulation_mode = True
+            level, label, tooltip = state.airgap_indicator_status()
+            assert level == "sim"
+            assert label and not label.startswith("airgap.")
+            assert "wlo1" in tooltip
+
+            state.simulation_mode = False
+            state.network = _offline_state()
+            level, label, tooltip = state.airgap_indicator_status()
+            assert level == "offline"
+            assert label and not label.startswith("airgap.")
+            assert tooltip and not tooltip.startswith("airgap.")
+    finally:
+        i18n.set_locale(original_locale, persist=False)

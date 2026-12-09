@@ -23,6 +23,7 @@ from bip84_vault.ui.views.recovery_view import RecoveryView
 from bip84_vault.ui.views.usb_writer_view import UsbWriterView
 from bip84_vault.ui.widgets.action_bar import ActionBar
 from bip84_vault.ui.widgets.airgap_banner import AirGapBanner
+from bip84_vault.ui.widgets.airgap_indicator import AirGapIndicator
 from bip84_vault.ui.widgets.config_panel import ConfigPanel
 from bip84_vault.ui.widgets.results_panel import ResultsPanel
 
@@ -61,6 +62,9 @@ class VaultWindow(Adw.ApplicationWindow):
         brand_box.append(brand_icon)
         brand_box.append(brand_lbl)
         header.pack_start(brand_box)
+
+        self._airgap_indicator = AirGapIndicator()
+        header.pack_start(self._airgap_indicator)
 
         self._stack = Adw.ViewStack()
         switcher = Adw.ViewSwitcher()
@@ -224,6 +228,7 @@ class VaultWindow(Adw.ApplicationWindow):
         self._sync_ui()
 
     def _sync_ui(self) -> None:
+        self._airgap_indicator.sync(self.state)
         self._banner.sync(self.state, busy=self._busy)
         self._config.sync(self.state, busy=self._busy)
         self._results.sync(self.state)

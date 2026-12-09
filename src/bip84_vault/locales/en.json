@@ -389,7 +389,7 @@
   "usb.manual_empty": "empty",
   "usb.manual_items": "{count} item(s) — existing files preserved",
   "airgap.still_online_title": "Network Still Active",
-  "airgap.still_online_body": "Could not disable all interfaces automatically. Disconnect Wi-Fi/Ethernet manually or enable the Polkit rule.",
+  "airgap.still_online_body": "Could not disable all network interfaces automatically.\n\n• Manual Air-Gap: unplug Ethernet, turn off Wi-Fi/Airplane Mode, or run:\n  sudo rfkill block all\n\n• NetworkManager Polkit opt-in (passwordless toggle):\n  sudo install -Dm644 /usr/share/doc/seedaegis/90-bip84-vault-network.rules /etc/polkit-1/rules.d/90-bip84-vault-network.rules\n\n• Note: iwd, systemd-networkd, and Flatpak sandboxes cannot be toggled via nmcli.",
   "airgap.offline_toast": "🟢 Air-Gap active — network safely disabled.",
   "airgap.disabling_progress": "Disabling network (Air-Gap)…",
   "airgap.simulation_toast": "🟠 Simulation Mode enabled — use for testing only!",

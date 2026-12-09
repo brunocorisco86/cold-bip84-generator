@@ -56,6 +56,9 @@
           <a class="btn" href="https://copr.fedorainfracloud.org/coprs/brunocorisco86/SeedAegis/" target="_blank" rel="noopener noreferrer">
             Fedora COPR
           </a>
+          <a class="btn" href="https://aur.archlinux.org/packages/seedaegis" target="_blank" rel="noopener noreferrer">
+            Arch AUR
+          </a>
           <a class="btn" href="https://github.com/brunocorisco86/seedaegis" target="_blank" rel="noopener noreferrer">
             Source Code
           </a>
@@ -327,6 +330,16 @@ chmod +x BIP84OfflineVault-x86_64.AppImage
         </div>
         <pre><code id="copr-code">sudo dnf copr enable brunocorisco86/SeedAegis
 sudo dnf install seedaegis
+bip84-vault</code></pre>
+      </div>
+
+      <div class="code-box" style="margin-top: 16px;">
+        <div class="code-box-bar">
+          <span>Arch Linux &amp; Derivatives (AUR)</span>
+          <button type="button" class="copy-btn" data-copy-target="aur-code">Copy commands</button>
+        </div>
+        <pre><code id="aur-code">yay -S seedaegis
+# or: paru -S seedaegis
 bip84-vault</code></pre>
       </div>
     </section>

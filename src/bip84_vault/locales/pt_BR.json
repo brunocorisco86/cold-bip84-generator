@@ -389,7 +389,7 @@
   "usb.manual_empty": "vazio",
   "usb.manual_items": "{count} item(ns) — arquivos existentes preservados",
   "airgap.still_online_title": "Rede ainda ativa",
-  "airgap.still_online_body": "Não foi possível desligar todas as interfaces automaticamente. Desconecte Wi-Fi/cabo manualmente ou habilite a regra Polkit.",
+  "airgap.still_online_body": "Não foi possível desativar todas as interfaces de rede automaticamente.\n\n• Air-Gap manual: desconecte o cabo Ethernet, desligue o Wi-Fi/Modo Avião ou execute:\n  sudo rfkill block all\n\n• Opt-in Polkit para NetworkManager (sem pedir senha repetida):\n  sudo install -Dm644 /usr/share/doc/seedaegis/90-bip84-vault-network.rules /etc/polkit-1/rules.d/90-bip84-vault-network.rules\n\n• Aviso: ambientes com iwd, systemd-networkd ou sandbox Flatpak exigem desligamento manual no host.",
   "airgap.offline_toast": "🟢 Air-Gap ativo — rede desligada com segurança.",
   "airgap.disabling_progress": "Desligando rede (Air-Gap)…",
   "airgap.simulation_toast": "🟠 Modo Simulação ativado — use apenas para testes!",

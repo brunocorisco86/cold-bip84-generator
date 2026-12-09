@@ -1,0 +1,18 @@
+post_install() {
+  cat <<'EOF'
+==> SeedAegis installed!
+    Launch via application menu or: bip84-vault
+
+    [Optional Air-Gap Polkit rule for NetworkManager]
+    To allow automatic Air-Gap disable/re-enable without repeated sudo prompts:
+      sudo install -Dm644 /usr/share/doc/seedaegis/90-bip84-vault-network.rules \
+        /etc/polkit-1/rules.d/90-bip84-vault-network.rules
+
+    If you use iwd or systemd-networkd instead of NetworkManager, disable Wi-Fi/Ethernet
+    manually or run: sudo rfkill block all
+EOF
+}
+
+post_upgrade() {
+  post_install
+}

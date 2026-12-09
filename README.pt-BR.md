@@ -53,6 +53,13 @@ sudo dnf install seedaegis
 bip84-vault
 ```
 
+### Arch Linux e Derivados (AUR)
+```bash
+yay -S seedaegis
+# ou: paru -S seedaegis
+bip84-vault
+```
+
 ### Flatpak (Sandbox 100% Offline)
 ```bash
 flatpak install flathub io.github.brunocorisco86.seedaegis

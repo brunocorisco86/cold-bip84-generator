@@ -389,7 +389,7 @@
   "usb.manual_empty": "пусто",
   "usb.manual_items": "{count} объект(ов) — существующие файлы сохранятся",
   "airgap.still_online_title": "Сеть всё ещё активна",
-  "airgap.still_online_body": "Не удалось автоматически отключить все интерфейсы. Отключите Wi-Fi/кабель вручную или включите правило Polkit.",
+  "airgap.still_online_body": "Не удалось автоматически отключить все сетевые интерфейсы.\n\n• Ручной Air-Gap: отключите кабель Ethernet, выключите Wi-Fi/режим полёта или выполните:\n  sudo rfkill block all\n\n• Опциональное правило Polkit для NetworkManager:\n  sudo install -Dm644 /usr/share/doc/seedaegis/90-bip84-vault-network.rules /etc/polkit-1/rules.d/90-bip84-vault-network.rules\n\n• Примечание: iwd, systemd-networkd и песочница Flatpak требуют ручного отключения сети на хосте.",
   "airgap.offline_toast": "🟢 Air-Gap активен — сеть безопасно отключена.",
   "airgap.disabling_progress": "Отключение сети (Air-Gap)…",
   "airgap.simulation_toast": "🟠 Включён режим симуляции — используйте только для тестов!",

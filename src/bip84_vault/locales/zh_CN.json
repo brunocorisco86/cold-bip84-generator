@@ -389,7 +389,7 @@
   "usb.manual_empty": "空",
   "usb.manual_items": "{count} 个项目 — 保留现有文件",
   "airgap.still_online_title": "网络仍处于活动状态",
-  "airgap.still_online_body": "无法自动关闭所有网络接口。请手动断开 Wi-Fi/网线或启用 Polkit 规则。",
+  "airgap.still_online_body": "无法自动禁用所有网络接口。\n\n• 手动 Air-Gap：拔掉网线、关闭 Wi-Fi/飞行模式，或执行：\n  sudo rfkill block all\n\n• NetworkManager 可选 Polkit 规则：\n  sudo install -Dm644 /usr/share/doc/seedaegis/90-bip84-vault-network.rules /etc/polkit-1/rules.d/90-bip84-vault-network.rules\n\n• 注意：iwd、systemd-networkd 或 Flatpak 沙盒环境需要在宿主机手动断网。",
   "airgap.offline_toast": "🟢 物理隔离 (Air-Gap) 已激活 — 网络已安全断开。",
   "airgap.disabling_progress": "正在断开网络 (Air-Gap)…",
   "airgap.simulation_toast": "🟠 已开启模拟模式 — 仅限测试使用！",

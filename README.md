@@ -120,13 +120,20 @@ sudo dnf install seedaegis
 bip84-vault
 ```
 
-### Option 3: Flatpak (100% Offline Sandbox)
+### Option 3: Arch Linux &amp; Derivatives (AUR)
+```bash
+yay -S seedaegis
+# or: paru -S seedaegis
+bip84-vault
+```
+
+### Option 4: Flatpak (100% Offline Sandbox)
 ```bash
 flatpak install flathub io.github.brunocorisco86.seedaegis
 flatpak run io.github.brunocorisco86.seedaegis
 ```
 
-### Option 4: From Source (Development)
+### Option 5: From Source (Development)
 ```bash
 git clone --recursive https://github.com/brunocorisco86/seedaegis.git
 cd seedaegis

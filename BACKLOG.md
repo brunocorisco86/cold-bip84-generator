@@ -539,37 +539,37 @@
 - Criar `packaging/aur/PKGBUILD` (PEP 517 `python -m build --wheel --no-isolation`, `python -m installer`, `check()` rodando `PYTHONPATH=src pytest -q`, instalação de `.desktop`, `metainfo.xml`, ícones `hicolor/`, licença `MIT` e regra Polkit opt-in em `/usr/share/doc/seedaegis/90-bip84-vault-network.rules`).
 - Criar `packaging/aur/seedaegis.install` (`post_install()`) exibindo o comando de opt-in Polkit e orientação para usuários de `iwd`/`systemd-networkd`.
 - **DoD:** `PKGBUILD` + `seedaegis.install` + `.SRCINFO` gerados conforme *Arch Python Package Guidelines*.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1802 — Refinamento das orientações quando o Air-Gap automático falhar (5 idiomas)
 - **P0** · 0,5d · `ui-engineer` + `airgap-engineer`
 - Refinar `airgap.still_online_body` nos 5 locales (`en`, `pt_BR`, `es`, `ru`, `zh_CN`) com passo a passo claro quando `go_offline()` não conseguir desativar a rede: desligamento manual (cabo/Wi-Fi/`sudo rfkill block all`), comando pronto de opt-in da regra Polkit (`/usr/share/doc/seedaegis/90-bip84-vault-network.rules`) para NetworkManager, e aviso para ambientes `iwd`/`systemd-networkd` ou Flatpak sandbox.
 - **DoD:** Paridade 100% em `tests/test_i18n.py` e textos claros nos 5 idiomas.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1803 — Script de validação automatizada em Arch Linux limpo (`scripts/test_aur_docker.sh`)
 - **P0** · 0,5d · `release-engineer` + `qa-acceptance`
 - Criar `scripts/test_aur_docker.sh` usando container efêmero `archlinux:latest` (usuário não-root `builder`) para rodar `makepkg` (incluindo `check()` com `pytest`), `namcap PKGBUILD *.pkg.tar.zst`, `makepkg --printsrcinfo` e smoke test após `pacman -U` (`bip84-vault --help`).
 - **DoD:** Build verde, `namcap` sem erros (`E:`) e smoke test passando no container Arch.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1804 — Release patch `v0.3.1` & `sha256sums` real no `PKGBUILD`
 - **P0** · 0,5d · `release-engineer`
 - Bump consistente para `0.3.1` (`pyproject.toml`, `src/bip84_vault/__init__.py`, `packaging/rpm/seedaegis.spec`, `packaging/flatpak/io.github.brunocorisco86.seedaegis.metainfo.xml`, `CHANGELOG.md`) garantindo que o tarball oficial da tag `v0.3.1` no GitHub já contenha o `pyproject.toml` PEP 621 corrigido; atualizar `pkgver=0.3.1` e `sha256sums` real no `PKGBUILD` e `.SRCINFO`.
 - **DoD:** Tag `v0.3.1` publicada no GitHub e `sha256sums` validado contra `v0.3.1.tar.gz`.
-- **Status:** ☐ todo
+- **Status:** ✅ done (consolidado em `v0.4.0`)
 
 ### BL-1805 — Publicação no AUR (`ssh://aur@aur.archlinux.org/seedaegis.git`) e guia de manutenção
 - **P0** · 0,5d · `release-engineer`
 - Registrar conta/chave SSH Ed25519 no `aur.archlinux.org`, publicar `PKGBUILD`, `.SRCINFO` e `seedaegis.install` no repositório `seedaegis.git` do AUR e documentar o checklist de atualização em `packaging/aur/README.md`.
 - **DoD:** Pacote `seedaegis` disponível em `https://aur.archlinux.org/packages/seedaegis` via `yay -S seedaegis` / `paru -S seedaegis`.
-- **Status:** ☐ todo
+- **Status:** 🔄 doing (guia em `packaging/aur/README.md`; aguardando push no AUR após `git push origin main v0.4.0`)
 
 ### BL-1806 — Documentação Arch Linux / AUR no `README.md`, `README.pt-BR.md` e Landing Page
 - **P1** · 0,5d · `release-engineer` + `ui-engineer`
 - Adicionar seção Arch Linux / AUR (`yay -S seedaegis` / `paru -S seedaegis`) em `README.md`, `README.pt-BR.md` (corrigindo numeração duplicada) e botão/comando na landing page `site/index.html`.
 - **DoD:** Documentação e landing page atualizadas com o canal AUR.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ---
 

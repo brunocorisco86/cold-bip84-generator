@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeedAegis — Quantum Exposure &amp; Address Reuse Fetcher (Client-Side)</title>
+  <meta name="description" content="100% client-side Watch-Only fetcher to generate blockchain_snapshot.json for SeedAegis offline Quantum Exposure Audit.">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .qa-wrap { max-width: 980px; margin: 28px auto 64px; padding: 0 18px; }
+    .qa-alert {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      color: #fde68a;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+    .qa-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .qa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; }
+    .qa-stat { background: rgba(0, 0, 0, 0.28); border-radius: 10px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.08); }
+    .qa-stat .lbl { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .qa-stat .val { font-size: 1.28rem; font-weight: 700; margin-top: 4px; font-family: monospace; }
+    label { display: block; font-size: 0.88rem; color: #cbd5e1; margin: 10px 0 6px; font-weight: 600; }
+    input[type="text"], input[type="url"], textarea {
+      width: 100%; box-sizing: border-box;
+      background: #0b1220; color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px; padding: 10px 12px;
+      font-family: monospace; font-size: 0.88rem;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .qa-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .qa-btn {
+      background: #f59e0b; color: #0f172a; font-weight: 700; border: 0;
+      border-radius: 8px; padding: 10px 16px; cursor: pointer; font-size: 0.92rem;
+    }
+    .qa-btn.secondary { background: rgba(255,255,255,0.1); color: #f8fafc; }
+    .qa-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+    th { color: #94a3b8; font-weight: 600; }
+    .mono { font-family: monospace; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .pill-CRITICAL { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .pill-EXPOSED_EMPTY { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .pill-PROTECTED { background: rgba(34,197,94,0.2); color: #86efac; }
+    .pill-VIRGIN { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+    .muted { color: #94a3b8; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand-mini" href="../index.html">
+        <img src="../logo.png" alt="" width="30" height="30">
+        <span>SeedAegis</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="https://github.com/brunocorisco86/seedaegis" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="qa-wrap">
+    <h1>🛡️ Quantum Exposure &amp; Address Reuse Snapshot (Client-Side)</h1>
+    <p class="muted">
+      100% browser-side Esplora fetcher. Zero backend, zero cookies, zero storage.
+      Export <code>blockchain_snapshot.json</code> and import it into <strong>SeedAegis (Air-Gapped)</strong>.
+    </p>
+
+    <div class="qa-alert" role="alert">
+      <strong>⚠️ HOT / CONNECTED ENVIRONMENT WARNING:</strong><br>
+      Never paste your 12/24-word seed, BIP39 passphrase, or <code>zprv</code>/<code>xprv</code> here.
+      Load only your public <code>watch_only_*.json</code> / <code>watch_query_*.json</code> or public <code>bc1q…</code> addresses.
+      For maximum privacy, point the endpoint below to your own local Esplora/Mempool node or use Tor Browser.
+    </div>
+
+    <section class="qa-card">
+      <label for="apiUrl">Esplora REST API Endpoint</label>
+      <input id="apiUrl" type="url" value="https://mempool.space/api" placeholder="https://mempool.space/api or http://127.0.0.1:3002/api">
+
+      <label for="watchFile">Load Watch-Only JSON (<code>watch_only_*.json</code> or <code>watch_query_*.json</code>)</label>
+      <input id="watchFile" type="file" accept=".json,application/json">
+
+      <label for="addrInput">Or paste public <code>bc1q…</code> addresses (one per line, optional <code>path,address</code>)</label>
+      <textarea id="addrInput" placeholder="bc1q..."></textarea>
+
+      <div class="qa-actions">
+        <button id="scanBtn" class="qa-btn" type="button">Scan Public Addresses</button>
+        <button id="downloadBtn" class="qa-btn secondary" type="button" disabled>Download blockchain_snapshot.json</button>
+        <span id="statusTxt" class="muted">Ready.</span>
+      </div>
+    </section>
+
+    <section id="resultsCard" class="qa-card" hidden>
+      <h2>Preview Summary</h2>
+      <div class="qa-grid">
+        <div class="qa-stat"><div class="lbl">Addresses Scanned</div><div id="stTotal" class="val">0</div></div>
+        <div class="qa-stat"><div class="lbl">Total Balance (sats)</div><div id="stBal" class="val">0</div></div>
+        <div class="qa-stat"><div class="lbl">🔴 Exposed (Critical)</div><div id="stCrit" class="val">0</div></div>
+        <div class="qa-stat"><div class="lbl">🟢 Protected (HASH160)</div><div id="stProt" class="val">0</div></div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Status</th><th>Path</th><th>Address</th><th>Balance (sats)</th><th>Spent TXOs</th></tr>
+        </thead>
+        <tbody id="addrBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const apiEl = document.getElementById("apiUrl");
+      const fileEl = document.getElementById("watchFile");
+      const addrEl = document.getElementById("addrInput");
+      const scanBtn = document.getElementById("scanBtn");
+      const dlBtn = document.getElementById("downloadBtn");
+      const statusEl = document.getElementById("statusTxt");
+      const resultsCard = document.getElementById("resultsCard");
+      const addrBody = document.getElementById("addrBody");
+
+      let loadedMeta = { zpub: "", master_fingerprint: "wallet", entries: [] };
+      let lastSnapshot = null;
+
+      const FORBIDDEN = ["mnemonic", "seed", "zprv", "xprv", "wif", "private_key"];
+
+      fileEl.addEventListener("change", async (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          for (const k of FORBIDDEN) {
+            if (Object.prototype.hasOwnProperty.call(parsed, k)) {
+              alert("Rejected: file contains private field '" + k + "'.");
+              fileEl.value = "";
+              return;
+            }
+          }
+          const addrs = Array.isArray(parsed.addresses) ? parsed.addresses : [];
+          loadedMeta = {
+            zpub: String(parsed.zpub || ""),
+            master_fingerprint: String(parsed.master_fingerprint || "wallet"),
+            entries: addrs
+          };
+          addrEl.value = addrs.map((a) => (typeof a === "string" ? a : a.address)).filter(Boolean).join("\n");
+          statusEl.textContent = "Loaded " + addrs.length + " public addresses (" + loadedMeta.master_fingerprint + ").";
+        } catch (err) {
+          alert("Invalid JSON file: " + err.message);
+        }
+      });
+
+      function classify(bal, spent) {
+        if (spent > 0) return bal > 0 ? "CRITICAL" : "EXPOSED_EMPTY";
+        return bal > 0 ? "PROTECTED" : "VIRGIN";
+      }
+
+      scanBtn.addEventListener("click", async () => {
+        const base = apiEl.value.trim().replace(/\/+$/, "");
+        const lines = addrEl.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        if (!base || lines.length === 0) {
+          alert("Provide an Esplora API URL and at least one bc1q... address.");
+          return;
+        }
+        scanBtn.disabled = true;
+        dlBtn.disabled = true;
+        addrBody.innerHTML = "";
+        resultsCard.hidden = false;
+
+        const metaByAddr = new Map();
+        for (const e of loadedMeta.entries) {
+          if (e && e.address) metaByAddr.set(e.address, e);
+        }
+
+        const scanned = [];
+        let totalSats = 0, critCount = 0, protCount = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+          const rawLine = lines[i];
+          const address = rawLine.includes(",") ? rawLine.split(",").pop().trim() : rawLine;
+          if (/^(zprv|xprv|yprv|tprv)/i.test(address)) {
+            alert("Private extended key detected and blocked.");
+            scanBtn.disabled = false;
+            return;
+          }
+          statusEl.textContent = "Querying " + (i + 1) + "/" + lines.length + "…";
+          try {
+            const resp = await fetch(base + "/address/" + encodeURIComponent(address));
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            const data = await resp.json();
+            const c = data.chain_stats || {};
+            const m = data.mempool_stats || {};
+            const fundedSum = (c.funded_txo_sum || 0) + (m.funded_txo_sum || 0);
+            const spentSum = (c.spent_txo_sum || 0) + (m.spent_txo_sum || 0);
+            const fundedCnt = (c.funded_txo_count || 0) + (m.funded_txo_count || 0);
+            const spentCnt = (c.spent_txo_count || 0) + (m.spent_txo_count || 0);
+            const txCnt = (c.tx_count || 0) + (m.tx_count || 0);
+            const bal = Math.max(0, fundedSum - spentSum);
+            const meta = metaByAddr.get(address) || {};
+            const entry = {
+              address,
+              path: meta.path || "",
+              branch: Number.isInteger(meta.branch) ? meta.branch : 0,
+              index: Number.isInteger(meta.index) ? meta.index : i,
+              balance_sats: bal,
+              funded_txo_count: fundedCnt,
+              spent_txo_count: spentCnt,
+              tx_count: txCnt
+            };
+            scanned.push(entry);
+            totalSats += bal;
+            const st = classify(bal, spentCnt);
+            if (st === "CRITICAL") critCount++;
+            if (st === "PROTECTED") protCount++;
+
+            const tr = document.createElement("tr");
+            const tdSt = document.createElement("td");
+            const pill = document.createElement("span");
+            pill.className = "pill pill-" + st;
+            pill.textContent = st;
+            tdSt.appendChild(pill);
+            const tdPath = document.createElement("td");
+            tdPath.className = "mono";
+            tdPath.textContent = entry.path || ("#" + i);
+            const tdAddr = document.createElement("td");
+            tdAddr.className = "mono";
+            tdAddr.textContent = address;
+            const tdBal = document.createElement("td");
+            tdBal.className = "mono";
+            tdBal.textContent = String(bal);
+            const tdSpent = document.createElement("td");
+            tdSpent.className = "mono";
+            tdSpent.textContent = String(spentCnt);
+            tr.append(tdSt, tdPath, tdAddr, tdBal, tdSpent);
+            addrBody.appendChild(tr);
+          } catch (err) {
+            statusEl.textContent = "Error on " + address + ": " + err.message;
+          }
+        }
+
+        document.getElementById("stTotal").textContent = String(scanned.length);
+        document.getElementById("stBal").textContent = String(totalSats);
+        document.getElementById("stCrit").textContent = String(critCount);
+        document.getElementById("stProt").textContent = String(protCount);
+
+        lastSnapshot = {
+          schema: "seedaegis-quantum-snapshot-v1",
+          master_fingerprint: loadedMeta.master_fingerprint || "wallet",
+          zpub: loadedMeta.zpub || "",
+          source: base,
+          scanned_at: new Date().toISOString(),
+          addresses: scanned
+        };
+        dlBtn.disabled = scanned.length === 0;
+        scanBtn.disabled = false;
+        statusEl.textContent = "Scan finished (" + scanned.length + " addresses).";
+      });
+
+      dlBtn.addEventListener("click", () => {
+        if (!lastSnapshot) return;
+        const blob = new Blob([JSON.stringify(lastSnapshot, null, 2) + "\n"], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "blockchain_snapshot_" + (lastSnapshot.master_fingerprint || "wallet") + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

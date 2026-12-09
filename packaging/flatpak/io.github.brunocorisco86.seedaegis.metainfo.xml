@@ -64,9 +64,18 @@
       <caption>Redundant non-destructive USB backup writer with SHA-256 verification</caption>
       <image>https://raw.githubusercontent.com/brunocorisco86/seedaegis/main/docs/screenshots/05_usb_backup_feature.png</image>
     </screenshot>
+    <screenshot>
+      <caption>Quantum Exposure &amp; Address Reuse Audit (Hot Area with zpub-only query and virgin migration plan)</caption>
+      <image>https://raw.githubusercontent.com/brunocorisco86/seedaegis/main/docs/screenshots/06_Quantum_Risk_Audit.png</image>
+    </screenshot>
   </screenshots>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.4.0" date="2026-12-08">
+      <description>
+        <p>4th tab Quantum Exposure &amp; Address Reuse Audit (zpub-only Hot Area with RAM wipe interlock), live 1-by-1 Esplora/Tor scan, zpub entropy health, virgin migration plan, and 5-language ELI5 HTML/GPG report.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-07">
       <description>
         <p>GTK4 + libadwaita UI, 5-language i18n, and redundant non-destructive USB backup writer.</p>

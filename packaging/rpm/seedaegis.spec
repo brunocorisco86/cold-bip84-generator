@@ -1,5 +1,5 @@
 Name:           seedaegis
-Version:        0.3.0
+Version:        0.4.0
 Release:        1%{?dist}
 Summary:        100% Offline Bitcoin BIP84 Cold Wallet & Air-Gap Switch
 
@@ -74,5 +74,8 @@ done
 %{_datadir}/icons/hicolor/scalable/apps/*.svg
 
 %changelog
+* Tue Dec 08 2026 Bruno Conter <bconter@outlook.com> - 0.4.0-1
+- Release 0.4.0: 4th GTK4 tab (Quantum Exposure & Address Reuse Audit via zpub), zpub entropy health, 1-by-1 live Esplora/Tor streaming, ELI5 report, and Watch-Only migration plan
+
 * Tue Dec 08 2026 Bruno Conter <bconter@outlook.com> - 0.3.0-1
 - Initial Fedora COPR RPM packaging for SeedAegis 0.3.0

@@ -417,3 +417,49 @@ def evaluate_wallet_metrics(
         recommendations=recs,
         address_summary=addr_summary,
     )
+
+
+@dataclass(frozen=True)
+class ZpubEntropyMetrics:
+    """Saúde matemática pública derivada exclusivamente da ``zpub`` (M5/M6 + endereços)."""
+
+    m5_pubkey_naf: float
+    m6_group_dispersion: float
+    overall_score: float
+    status: HealthStatus
+    address_summary: AddressScoreSummary
+
+
+def evaluate_zpub_metrics(
+    *,
+    account_pubkey_x: int,
+    chain_code: bytes,
+    derived_pubkey_x_coords: list[int],
+    secp256k1_p: int,
+    sample_addresses: list[tuple[int, str, str]] | None = None,
+) -> ZpubEntropyMetrics:
+    """Calcula M5/M6 e resumo de saúde dos endereços públicos derivados da ``zpub``."""
+    m5 = score_pubkey_naf(account_pubkey_x)
+    m6 = score_group_dispersion(chain_code, derived_pubkey_x_coords, secp256k1_p)
+    avg = round((m5 + m6) / 2.0, 1)
+    min_score = min(m5, m6)
+    if min_score < 40.0 or avg < 70.0:
+        status: HealthStatus = "ANOMALIA"
+        overall = min(avg, 69.9) if min_score < 40.0 else avg
+    elif avg < 85.0 or min_score < 70.0:
+        status = "ATENÇÃO"
+        overall = avg
+    else:
+        status = "SAUDÁVEL"
+        overall = avg
+
+    summary = _build_address_summary(derived_pubkey_x_coords, sample_addresses)
+    if summary is None:
+        raise ValueError("Lista de coordenadas X derivadas não pode estar vazia.")
+    return ZpubEntropyMetrics(
+        m5_pubkey_naf=m5,
+        m6_group_dispersion=m6,
+        overall_score=round(overall, 1),
+        status=status,
+        address_summary=summary,
+    )

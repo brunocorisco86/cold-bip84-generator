@@ -10,6 +10,9 @@ rm -rf "$APP_DIR"
 mkdir -p "${APP_DIR}/usr/lib/bip84_vault/vendor" "$OUT_DIR"
 
 cp -a "${ROOT_DIR}/src" "${APP_DIR}/usr/lib/bip84_vault/src"
+mkdir -p "${APP_DIR}/usr/lib/bip84_vault/tools"
+cp "${ROOT_DIR}/tools/seedaegis-watch-fetch.py" "${APP_DIR}/usr/lib/bip84_vault/tools/seedaegis-watch-fetch.py"
+chmod +x "${APP_DIR}/usr/lib/bip84_vault/tools/seedaegis-watch-fetch.py"
 
 PIP_PY="python3"
 if ! "$PIP_PY" -m pip --version >/dev/null 2>&1 && [[ -x /usr/bin/python3 ]]; then

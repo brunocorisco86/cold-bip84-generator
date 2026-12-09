@@ -18,6 +18,7 @@ from bip84_vault.ui.dialogs.info_dialogs import (
 from bip84_vault.ui.dialogs.multimodal import show_multimodal_dialog
 from bip84_vault.ui.dialogs.sanity import show_sanity_dialog
 from bip84_vault.ui.state import VaultState
+from bip84_vault.ui.views.quantum_audit_view import QuantumAuditView
 from bip84_vault.ui.views.recovery_view import RecoveryView
 from bip84_vault.ui.views.usb_writer_view import UsbWriterView
 from bip84_vault.ui.widgets.action_bar import ActionBar
@@ -163,6 +164,21 @@ class VaultWindow(Adw.ApplicationWindow):
             "drive-removable-media-symbolic",
         )
 
+        # ---- Aba 4: Auditoria Quântica (BL-1905) ----
+        self._quantum_view = QuantumAuditView(
+            parent_window=self,
+            state=self.state,
+            run_async=self._run_async,
+            on_toast=self.show_toast,
+        )
+        self._stack.add_titled_with_icon(
+            self._quantum_view,
+            "quantum",
+            i18n.t("nav.quantum"),
+            "security-medium-symbolic",
+        )
+        self._stack.connect("notify::visible-child-name", self._on_tab_changed)
+
         toolbar_view.set_content(self._stack)
 
         # Guarda de fechamento com segredos em RAM
@@ -256,6 +272,46 @@ class VaultWindow(Adw.ApplicationWindow):
     # ------------------------------------------------------------------
     # Monitoramento de rede (Air-Gap Guard)
     # ------------------------------------------------------------------
+    def _on_tab_changed(self, stack: Adw.ViewStack, _param: Any) -> None:
+        if stack.get_visible_child_name() != "quantum":
+            return
+        if not self.state.quantum_tab_allowed:
+            stack.set_visible_child_name("vault")
+
+            def _after_wipe() -> None:
+                self.state.wipe_all()
+                clear_clipboard(self)
+                self.state.quantum_hot_acknowledged = True
+                self._sync_ui()
+                stack.set_visible_child_name("quantum")
+
+            self._confirm_destructive_bitcoin(
+                heading=i18n.t("quantum.ram_interlock_title"),
+                body=i18n.t("quantum.ram_interlock_body"),
+                confirm_label=i18n.t("quantum.ram_interlock_wipe"),
+                on_confirm=_after_wipe,
+            )
+            return
+
+        if not self.state.quantum_hot_acknowledged:
+            stack.set_visible_child_name("vault")
+            dlg = Adw.AlertDialog(
+                heading=i18n.t("quantum.hot_ack_title"),
+                body=i18n.t("quantum.hot_ack_body"),
+            )
+            dlg.add_response("stay", i18n.t("quantum.ram_interlock_stay"))
+            dlg.add_response("enter", i18n.t("quantum.hot_ack_confirm"))
+            dlg.set_response_appearance("enter", Adw.ResponseAppearance.SUGGESTED)
+            dlg.set_default_response("stay")
+
+            def _on_ack(_d: Adw.AlertDialog, resp: str) -> None:
+                if resp == "enter":
+                    self.state.quantum_hot_acknowledged = True
+                    stack.set_visible_child_name("quantum")
+
+            dlg.connect("response", _on_ack)
+            dlg.present(self)
+
     def _on_poll_tick(self) -> bool:
         self._trigger_network_check()
         return True

@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from bip84_vault.ui._gtk import Adw, Gdk, Gtk
+from bip84_vault.ui._gtk import Adw, Gdk, GLib, Gtk
 from bip84_vault.ui.window import VaultWindow
 
 APP_ID = "io.github.brunocorisco86.seedaegis"
@@ -15,6 +15,8 @@ class VaultApplication(Adw.Application):
     """Aplicação principal GTK4/libadwaita com Dark Mode nativo."""
 
     def __init__(self) -> None:
+        GLib.set_prgname(APP_ID)
+        GLib.set_application_name("SeedAegis")
         super().__init__(application_id=APP_ID)
         self._window: VaultWindow | None = None
 

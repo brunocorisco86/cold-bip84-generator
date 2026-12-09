@@ -582,7 +582,7 @@
 - **P0** · 1d · `crypto-engineer`
 - Implementar `derive_addresses_from_zpub(zpub, branch=0|1, count=20)` em Python stdlib puro (sem chave privada), validando checksum Base58Check e versão SLIP-132 (`0x04b24746`) para derivar endereços de recebimento (`0/*`) e troco (`1/*`) + testes cruzados contra o oráculo Ian Coleman.
 - **DoD:** Derivação 100% compatível com o oráculo para recebimento e troco; rejeita `xprv`/`zprv` com erro explícito.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1902 — Motor `quantum_audit.py` (Classificação de Risco Quântico & Plano de Migração)
 - **P0** · 1d · `crypto-engineer` + `security-auditor`
@@ -593,19 +593,19 @@
   - ⚪ **VIRGEM:** nunca utilizado (sugerido como destino seguro de migração).
 - Calcular % do saldo em risco quântico, nota de higiene quântica (`0–100`) e plano de migração Watch-Only.
 - **DoD:** Motor testado offline sem nenhum import de rede.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1903 — Utilitário CLI companion separado (`tools/seedaegis-watch-fetch.py`)
 - **P1** · 1d · `release-engineer` + `airgap-engineer`
 - Criar script standalone fora de `src/bip84_vault/` (preservando o invariante Zero Rede do pacote principal) que lê uma `zpub` ou lista watch-only (plain ou `.gpg`), consulta API Esplora (`mempool.space` ou nó próprio `http://127.0.0.1:3002`), suporta Tor (`--tor` / SOCKS5), respeita gap limit automático e grava `blockchain_snapshot_<fp>.json` com opção `--encrypt-gpg` (AES-256).
 - **DoD:** Script CLI funcional em máquina online com opção GPG e documentação de privacidade.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1904 — Página estática client-side (`site/quantum/index.html`)
 - **P1** · 1d · `ui-engineer` + `release-engineer`
 - Criar página estática client-side em `site/quantum/index.html` (`brunoconter.tech/SeedAegis/quantum`, zero backend) com alerta de ambiente quente/privacidade, suporte a endpoint Esplora customizado (ex.: instância própria do usuário) e download de `blockchain_snapshot.json` para importação no SeedAegis offline.
 - **DoD:** Página leve, responsiva, zero armazenamento em servidor e compatível com o schema de `quantum_audit.py`.
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1905 — 4ª Aba GTK4 (`quantum_audit_view.py`), Interlock de RAM, Alerta de Ambiente Quente & GPG Opcional
 - **P0** · 1,5d · `ui-engineer` + `airgap-engineer`
@@ -614,16 +614,16 @@
   - **Alerta explícito de Ambiente Quente (Conectado):** banner persistente + confirmação inicial informando que o fluxo envolve ambiente conectado e que **apenas `zpub`/endereços públicos** devem sair (nunca seed, passphrase ou chaves privadas);
   - Campo `zpub` / importar `watch_only.json`, exportação/importação **com ou sem criptografia GPG (AES-256)**, cards de resumo (% exposto vs protegido), tabela filtrável (🔴/🟡/🟢/⚪) e painel de plano de migração.
 - **DoD:** Interlock de RAM e alertas validados; UI internacionalizada nos 5 idiomas (`i18n-locales`).
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1906 — Relatório HTML ELI5 (`quantum_audit_<fp>.html`) com opção GPG (5 idiomas)
 - **P1** · 0,5d · `export-engineer`
 - Exportar relatório Watch-Only `quantum_audit_<fp>.html` (com opção com ou sem criptografia GPG AES-256, nos 5 idiomas: `en`, `pt_BR`, `es`, `ru`, `zh_CN`) explicando em linguagem acessível P2WPKH × Computação Quântica, lista de endereços 🔴 a migrar e checklist seguro de consolidação.
 - **DoD:** Relatório HTML validado nos 5 idiomas e 100% livre de segredos (CA-05).
-- **Status:** ☐ todo
+- **Status:** ✅ done
 
 ### BL-1907 — Suíte de testes `tests/test_quantum_audit.py` e guarda Zero Rede
 - **P0** · 0,5d · `qa-acceptance`
 - Cobrir derivação `zpub` contra oráculo, os 4 estados de risco quântico, cálculo de saldo exposto, interlock de RAM na entrada da aba, exportação/importação plain vs GPG (mockado), anti-vazamento e garantir que `test_policy_no_network_or_weak_rng_imports` permaneça 100% verde.
 - **DoD:** Todos os testes verdes e zero regressão nos invariantes de segurança.
-- **Status:** ☐ todo
+- **Status:** ✅ done

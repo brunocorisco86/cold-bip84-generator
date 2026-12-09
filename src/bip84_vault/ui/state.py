@@ -61,6 +61,7 @@ class VaultState:
     export_dir: Path = field(default_factory=default_export_dir)
     _multimodal_entropy: bytearray = field(default_factory=bytearray)
     multimodal_code: str = ""
+    quantum_hot_acknowledged: bool = False
 
     # ------------------------------------------------------------------
     # Regras derivadas Poka-Yoke (CA-03, CA-04, CA-05)
@@ -84,6 +85,11 @@ class VaultState:
     @property
     def has_secrets(self) -> bool:
         return self.session.has_secrets or bool(self._multimodal_entropy)
+
+    @property
+    def quantum_tab_allowed(self) -> bool:
+        """Interlock de RAM (BL-1905): bloqueia entrada na aba Quântica com segredos em RAM."""
+        return not self.has_secrets
 
     @property
     def current_step(self) -> int:

@@ -29,6 +29,7 @@
 - **Auditoria Matemática em 6 Eixos:** Rényi $H_2$, Runs/Autocorrelação, Dispersão BIP39, Bordas `secp256k1`, NAF e Dispersão KS (100 endereços) com gráfico radar Cairo e relatório ELI5.
 - **Entropia Multimodal Air-Gapped:** Telemetria local (`/sys`, `/proc`) + 31 categorias em 6 temas misturados via SHA-256.
 - **Gravação Redundante em USB:** Gravação não-destrutiva de **1 a 10 cópias de fallback** (`.tar.gz.gpg` AES-256 ou `.zip`) em subpasta com timestamp discreto, com `os.fsync()` e verificação SHA-256 pós-gravação.
+- **Auditoria Quântica & Reuso de Endereços (ELI5):** Aba de Área Quente com tarja vermelha e trava de RAM (`BITCOIN`) que usa apenas sua `zpub` pública para detectar endereços com chave pública exposta (🔴) e sugerir a migração para endereços virgens (⚪) protegidos por `HASH160` — veja o [Guia ELI5 completo](docs/QUANTUM_AUDIT_ELI5.md) e o [screenshot](docs/screenshots/06_Quantum_Risk_Audit.png).
 - **5 Idiomas Nativos:** Inglês, Português (BR), Espanhol, Russo e Chinês Simplificado.
 
 ---

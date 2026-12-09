@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-12-08
+
+### Added
+- **Sprint 19 — 4ª Aba: Auditoria de Exposição Quântica & Reuso de Endereços (`BL-1901`..`BL-1907`):**
+  - **Derivação pública `zpub` em stdlib pura (`crypto_engine.py`):** `parse_zpub()`, `derive_addresses_from_zpub()` e `derive_zpub_addresses_with_metrics()` validando versão SLIP-132 (`0x04b24746`) e rejeitando chaves privadas (`xprv`/`zprv`).
+  - **Motor offline `quantum_audit.py`:** classificação nos 4 estados (`CRITICAL`, `EXPOSED_EMPTY`, `PROTECTED`, `VIRGIN`), contagem de UTXOs ativos (`utxo_count`), nota de higiene quântica (`0–100`), `%` do saldo exposto, suporte a arquivos plain e `.gpg` (AES-256), guarda anti-vazamento e plano de migração para endereços virgens.
+  - **Saúde da Entropia da `zpub` (`wallet_metrics.py`):** cálculo público M5 (NAF) + M6 (Dispersão no grupo `E(Fp)`) e estatísticas dos `50 + 50` endereços derivados (ajustável de `10` a `500` por ramo).
+  - **Ponte Online Separada (Zero Rede preservado em `src/bip84_vault/`):** utilitário CLI [`tools/seedaegis-watch-fetch.py`](tools/seedaegis-watch-fetch.py) (com suporte a nó Esplora próprio, fallback automático `mempool.space` → `blockstream.info`, `--tor`, `--encrypt-gpg`, e modo streaming `--max-per-branch` / `--empty-stop 3` / `--stream`) e página estática client-side [`site/quantum/index.html`](site/quantum/index.html).
+  - **UI GTK4 Interativa (`quantum_audit_view.py` + `window.py`):** tarja vermelha persistente (`.hot-area-bar`), trava obrigatória de RAM exigindo digitar `BITCOIN` quando há carteira ativa em memória, confirmação de ciência na primeira entrada, consulta 1-a-1 com destaque em negrito, auto-scroll, LED piscante, barra de progresso finita, badges visuais `MAIN 0/*` vs `CHANGE 1/*`, saldos em BTC + sats + UTXOs e suporte completo nos 5 idiomas.
+  - **Relatório ELI5 & Documentação:** `export_quantum_audit_report()` (`quantum_audit_<fp>.html` ou `.html.gpg`), guia [`docs/QUANTUM_AUDIT_ELI5.md`](docs/QUANTUM_AUDIT_ELI5.md), especificação [`docs/ui/quantum_audit_spec.json`](docs/ui/quantum_audit_spec.json), screenshot `06_Quantum_Risk_Audit.png`, `README.md` refatorado e suíte [`tests/test_quantum_audit.py`](tests/test_quantum_audit.py).
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

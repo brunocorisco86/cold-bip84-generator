@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bip84-offline-vault"
-version = "0.3.0"
+version = "0.4.0"
 description = "100% offline Bitcoin BIP84 cold wallet generator with 0001-2048 numeric indices, Air-Gap Switch, and redundant USB backup for Linux."
 readme = "README.md"
 license = { text = "MIT" }

@@ -22,6 +22,7 @@ from . import __version__
 from ._png_canvas import MiniCanvas
 from .crypto_engine import WORDLIST_SHA256, WalletInfo, WordIndex, load_wordlist
 from .i18n import SUPPORTED_LOCALES, t
+from .quantum_audit import QuantumAuditResult, QuantumRiskState, encrypt_bytes_gpg
 from .wallet_metrics import ELI5_METRIC_DOCS, WalletMetrics
 
 DEFAULT_EXPORT_DIR = Path("exports")
@@ -864,6 +865,161 @@ def export_entropy_report(
     return target
 
 
+def export_quantum_audit_report(
+    result: QuantumAuditResult,
+    outdir: Path = DEFAULT_EXPORT_DIR,
+    *,
+    locale: str | None = None,
+    gpg_passphrase: str | None = None,
+) -> Path:
+    """Exporta relatório Watch-Only ELI5 de Auditoria Quântica (HTML ou ``.html.gpg``, BL-1906)."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    html_lang = t("export.html_lang", locale=locale)
+    fp = html.escape(result.master_fingerprint)
+    scanned_at = html.escape(result.scanned_at)
+    ver_esc = html.escape(__version__)
+    title_esc = html.escape(t("quantum_report.title", locale=locale))
+
+    score = result.hygiene_score
+    score_color = "#16a34a" if score >= 80 else ("#d97706" if score >= 50 else "#dc2626")
+
+    if result.migration_plan:
+        mig_rows = []
+        for step in result.migration_plan:
+            mig_rows.append(
+                "<tr>"
+                f"<td class='mono'>{html.escape(step.source_address)}</td>"
+                f"<td class='mono'>{html.escape(step.source_path)}</td>"
+                f"<td class='mono'>{step.source_balance_sats:,}</td>"
+                f"<td class='mono'><strong>{html.escape(step.destination_address)}</strong></td>"
+                f"<td class='mono'>{html.escape(step.destination_path)}</td>"
+                "</tr>"
+            )
+        mig_html = (
+            "<table><thead><tr>"
+            "<th>Source (Exposed)</th><th>Path</th><th>Balance (sats)</th>"
+            "<th>Destination (Virgin)</th><th>Target Path</th>"
+            "</tr></thead><tbody>" + "".join(mig_rows) + "</tbody></table>"
+        )
+    else:
+        mig_html = (
+            f"<p class='ok'>{html.escape(t('quantum_report.migration_none', locale=locale))}</p>"
+        )
+
+    addr_rows = []
+    badge_map = {
+        QuantumRiskState.CRITICAL: ("#dc2626", "🔴 CRITICAL"),
+        QuantumRiskState.EXPOSED_EMPTY: ("#d97706", "🟡 EXPOSED"),
+        QuantumRiskState.PROTECTED: ("#16a34a", "🟢 PROTECTED"),
+        QuantumRiskState.VIRGIN: ("#64748b", "⚪ VIRGIN"),
+    }
+    for it in result.items:
+        color, label = badge_map[it.state]
+        addr_rows.append(
+            "<tr>"
+            f"<td><span class='badge' style='background:{color}'>{label}</span></td>"
+            f"<td class='mono'>{html.escape(it.path or '-')}</td>"
+            f"<td class='mono'>{html.escape(it.address)}</td>"
+            f"<td class='mono'>{it.balance_sats / 100_000_000:.8f} BTC "
+            f"({it.balance_sats:,} sats)</td>"
+            f"<td class='mono'>{it.utxo_count}</td>"
+            f"<td class='mono'>{it.spent_txo_count}</td>"
+            "</tr>"
+        )
+
+    doc = f"""<!DOCTYPE html>
+<html lang="{html_lang}">
+<head>
+<meta charset="utf-8">
+<title>{title_esc} — {fp}</title>
+<style>
+  body {{ font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", "DejaVu Sans", sans-serif;
+         color: #111827; max-width: 960px; margin: 24px auto; padding: 0 16px; line-height: 1.5; }}
+  h1, h2 {{ color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }}
+  .meta {{ font-family: "DejaVu Sans Mono", monospace; font-size: 13px; color: #334155; }}
+  .banner {{ background: {score_color}; color: #fff; padding: 14px 18px;
+             border-radius: 8px; margin: 14px 0; }}
+  .kpi-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }}
+  .kpi {{ border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; text-align: center; }}
+  .kpi span {{ display: block; font-size: 12px; color: #64748b; }}
+  .kpi strong {{ font-size: 17px; color: #0f172a; font-family: "DejaVu Sans Mono", monospace; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }}
+  th, td {{ border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }}
+  th {{ background: #f1f5f9; }}
+  .mono {{ font-family: "DejaVu Sans Mono", monospace; word-break: break-all; }}
+  .badge {{ color: #fff; padding: 2px 7px; border-radius: 999px;
+            font-size: 11px; font-weight: 700; white-space: nowrap; }}
+  .ok {{ background: #ecfdf5; border: 1px solid #86efac; padding: 10px 14px;
+         border-radius: 8px; color: #166534; }}
+  @media print {{ body {{ margin: 0; }} }}
+</style>
+</head>
+<body>
+  <h1>{html.escape(t("quantum_report.heading", locale=locale))}</h1>
+  <p class="meta">Master Fingerprint: <strong>[{fp}]</strong> &middot;
+    Snapshot: {scanned_at} &middot;
+    SeedAegis {ver_esc}</p>
+  <div class="banner">
+    <strong>{html.escape(t("quantum.kpi_score", locale=locale))}: {score}/100</strong>
+    &middot; {html.escape(t("quantum.kpi_exposed", locale=locale))}:
+    {result.exposed_balance_sats:,} sats ({result.exposed_pct:.1f}%)
+  </div>
+
+  <h2>{html.escape(t("quantum_report.eli5_heading", locale=locale))}</h2>
+  <p>{html.escape(t("quantum_report.eli5_body", locale=locale))}</p>
+
+  <h2>{html.escape(t("quantum_report.summary_heading", locale=locale))}</h2>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <span>{html.escape(t("quantum.kpi_score", locale=locale))}</span>
+      <strong>{score}/100</strong>
+    </div>
+    <div class="kpi">
+      <span>{html.escape(t("quantum.kpi_exposed", locale=locale))}</span>
+      <strong>{result.exposed_balance_sats:,} sats</strong>
+    </div>
+    <div class="kpi">
+      <span>{html.escape(t("quantum.kpi_protected", locale=locale))}</span>
+      <strong>{result.protected_balance_sats:,} sats</strong>
+    </div>
+    <div class="kpi">
+      <span>{html.escape(t("quantum.kpi_reused", locale=locale))}</span>
+      <strong>{result.reused_addresses_count}</strong>
+    </div>
+  </div>
+
+  <h2>{html.escape(t("quantum_report.migration_heading", locale=locale))}</h2>
+  {mig_html}
+
+  <h2>{html.escape(t("quantum_report.checklist_heading", locale=locale))}</h2>
+  <ul>
+    <li>{html.escape(t("quantum_report.checklist_1", locale=locale))}</li>
+    <li>{html.escape(t("quantum_report.checklist_2", locale=locale))}</li>
+    <li>{html.escape(t("quantum_report.checklist_3", locale=locale))}</li>
+  </ul>
+
+  <h2>{html.escape(t("quantum_report.addresses_heading", locale=locale))}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Status</th><th>Path</th><th>Address</th>
+        <th>Balance</th><th>UTXOs</th><th>Spent TXOs</th>
+      </tr>
+    </thead>
+    <tbody>{"".join(addr_rows)}</tbody>
+  </table>
+</body>
+</html>
+"""
+    raw_bytes = doc.encode("utf-8")
+    if gpg_passphrase:
+        target = outdir / f"quantum_audit_{result.master_fingerprint}.html.gpg"
+        return encrypt_bytes_gpg(raw_bytes, target, gpg_passphrase)
+    target = outdir / f"quantum_audit_{result.master_fingerprint}.html"
+    target.write_bytes(raw_bytes)
+    return target
+
+
 def _run_gpg(args: list[str], passphrase: str) -> subprocess.CompletedProcess[str]:
     gpg_bin = shutil.which("gpg")
     if not gpg_bin:
@@ -1020,6 +1176,10 @@ def _audit_html_text(raw: str, name: str) -> list[str]:
         if "Master Fingerprint:" not in raw:
             raise ValueError(f"{name}: estrutura esperada do relatório de entropia ausente.")
         return [t("audit.entropy_report_ok", name=name)]
+    if name.startswith("quantum_audit_"):
+        if "Master Fingerprint:" not in raw:
+            raise ValueError(f"{name}: estrutura esperada do relatório quântico ausente.")
+        return [t("audit.quantum_report_ok", name=name)]
     if name.startswith("metal_punch_guide_"):
         has_pass_label = any(
             t("export.passphrase_enabled", locale=loc) in raw for loc in SUPPORTED_LOCALES

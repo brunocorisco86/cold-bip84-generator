@@ -15,7 +15,12 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bip84_vault.wallet_metrics import WalletMetrics, evaluate_wallet_metrics
+from bip84_vault.wallet_metrics import (
+    WalletMetrics,
+    ZpubEntropyMetrics,
+    evaluate_wallet_metrics,
+    evaluate_zpub_metrics,
+)
 
 #: SHA-256 oficial da wordlist inglesa BIP39 (2048 palavras separadas por "\n").
 WORDLIST_SHA256 = "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda"
@@ -294,6 +299,16 @@ _HARDENED = 0x80000000
 _XPUB_VERSION = bytes.fromhex("0488b21e")  # BIP32 mainnet xpub
 _ZPUB_VERSION = bytes.fromhex("04b24746")  # SLIP-132 mainnet P2WPKH zpub
 _ZPRV_VERSION = bytes.fromhex("04b2430c")  # SLIP-132 mainnet P2WPKH zprv
+_PRIVATE_EXT_VERSIONS = frozenset(
+    {
+        bytes.fromhex("0488ade4"),  # xprv
+        bytes.fromhex("049d7878"),  # yprv
+        _ZPRV_VERSION,  # zprv
+        bytes.fromhex("04358394"),  # tprv
+        bytes.fromhex("044a4e28"),  # uprv
+        bytes.fromhex("045f18bc"),  # vprv
+    }
+)
 
 
 def _point_add(
@@ -353,6 +368,43 @@ def _b58check_encode(payload: bytes) -> str:
     return ("1" * leading_zeros) + "".join(reversed(encoded))
 
 
+def _b58check_decode(text: str) -> bytes:
+    cleaned = text.strip()
+    if not cleaned:
+        raise ValueError("Chave Base58Check vazia.")
+    num = 0
+    for ch in cleaned:
+        idx = _BASE58_ALPHABET.find(ch)
+        if idx < 0:
+            raise ValueError(f"Caractere Base58 inválido: {ch!r}.")
+        num = num * 58 + idx
+    raw_body = num.to_bytes((num.bit_length() + 7) // 8, "big") if num else b""
+    leading_zeros = len(cleaned) - len(cleaned.lstrip("1"))
+    raw = (b"\x00" * leading_zeros) + raw_body
+    if len(raw) < 4:
+        raise ValueError("Dados Base58Check truncados.")
+    payload, checksum = raw[:-4], raw[-4:]
+    expected = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    if checksum != expected:
+        raise ValueError("Checksum Base58Check inválido.")
+    return payload
+
+
+def _decompress_pubkey(pubkey: bytes) -> tuple[int, int]:
+    if len(pubkey) != 33 or pubkey[0] not in (2, 3):
+        raise ValueError("Chave pública comprimida inválida (esperado 33 bytes com prefixo 02/03).")
+    x = int.from_bytes(pubkey[1:], "big")
+    if x == 0 or x >= _SECP256K1_P:
+        raise ValueError("Coordenada X da chave pública fora da curva secp256k1.")
+    y_sq = (pow(x, 3, _SECP256K1_P) + 7) % _SECP256K1_P
+    y = pow(y_sq, (_SECP256K1_P + 1) // 4, _SECP256K1_P)
+    if (y * y) % _SECP256K1_P != y_sq:
+        raise ValueError("Ponto não pertence à curva secp256k1.")
+    if (y & 1) != (pubkey[0] - 2):
+        y = _SECP256K1_P - y
+    return x, y
+
+
 def _bech32_polymod(values: list[int]) -> int:
     chk = 1
     for val in values:
@@ -402,6 +454,115 @@ def _ckd_priv(k_par: int, c_par: bytes, index: int) -> tuple[int, bytes]:
     if il >= _SECP256K1_N or child_k == 0:  # pragma: no cover
         raise ValueError("Chave derivada BIP32 inválida.")
     return child_k, ir
+
+
+def _ckd_pub(pub_par: bytes, c_par: bytes, index: int) -> tuple[bytes, bytes]:
+    if index < 0 or index >= _HARDENED:
+        raise ValueError("Derivação pública BIP32 não suporta índices hardened.")
+    data = pub_par + struct.pack(">I", index)
+    digest = hmac.new(c_par, data, hashlib.sha512).digest()
+    il = int.from_bytes(digest[:32], "big")
+    ir = digest[32:]
+    if il >= _SECP256K1_N:  # pragma: no cover
+        raise ValueError("Chave pública derivada BIP32 inválida.")
+    child_pt = _point_add(_point_mul(il), _decompress_pubkey(pub_par))
+    if child_pt is None:  # pragma: no cover
+        raise ValueError("Ponto derivado no infinito.")
+    return _serialize_pubkey(child_pt), ir
+
+
+@dataclass(frozen=True)
+class ZpubInfo:
+    """Metadados públicos extraídos de uma chave estendida ``zpub`` (SLIP-132)."""
+
+    depth: int
+    parent_fingerprint: str
+    child_number: int
+    chain_code: bytes
+    pubkey: bytes
+    zpub_fingerprint: str
+
+
+def parse_zpub(zpub: str) -> ZpubInfo:
+    """Decodifica e valida uma chave pública estendida ``zpub`` (SLIP-132 ``0x04b24746``)."""
+    payload = _b58check_decode(zpub)
+    if len(payload) != 78:
+        raise ValueError(
+            f"Tamanho inválido para chave estendida ({len(payload)} bytes; esperado 78)."
+        )
+    version = payload[:4]
+    if version in _PRIVATE_EXT_VERSIONS:
+        raise ValueError(
+            "Chave estendida privada (xprv/yprv/zprv) não é permitida; informe apenas zpub pública."
+        )
+    if version != _ZPUB_VERSION:
+        raise ValueError("Versão de chave estendida inválida: esperado zpub SLIP-132 (0x04b24746).")
+    depth = payload[4]
+    parent_fp = payload[5:9].hex()
+    child_number = struct.unpack(">I", payload[9:13])[0]
+    chain_code = payload[13:45]
+    pubkey = payload[45:78]
+    _decompress_pubkey(pubkey)
+    return ZpubInfo(
+        depth=depth,
+        parent_fingerprint=parent_fp,
+        child_number=child_number,
+        chain_code=chain_code,
+        pubkey=pubkey,
+        zpub_fingerprint=_hash160(pubkey)[:4].hex(),
+    )
+
+
+def derive_addresses_from_zpub(
+    zpub: str,
+    branch: int = 0,
+    count: int = 20,
+    start_index: int = 0,
+) -> list[Address]:
+    """Deriva endereços BIP84 ``bc1q...`` apenas da ``zpub`` (sem chave privada, BL-1901)."""
+    if branch not in (0, 1):
+        raise ValueError("branch deve ser 0 (recebimento) ou 1 (troco).")
+    if count < 1:
+        raise ValueError("count deve ser >= 1.")
+    if start_index < 0:
+        raise ValueError("start_index deve ser >= 0.")
+
+    info = parse_zpub(zpub)
+    pub_branch, c_branch = _ckd_pub(info.pubkey, info.chain_code, branch)
+    addresses: list[Address] = []
+    for idx in range(start_index, start_index + count):
+        pub_addr, _ = _ckd_pub(pub_branch, c_branch, idx)
+        addresses.append(
+            Address(
+                index=idx,
+                path=f"m/84'/0'/0'/{branch}/{idx}",
+                address=_encode_p2wpkh_address(pub_addr),
+                pubkey=pub_addr.hex(),
+            )
+        )
+    return addresses
+
+
+def derive_zpub_addresses_with_metrics(
+    zpub: str,
+    count_per_branch: int = 50,
+) -> tuple[ZpubInfo, list[Address], list[Address], ZpubEntropyMetrics]:
+    """Deriva ``count_per_branch`` endereços de recebimento/troco e calcula entropia pública."""
+    if count_per_branch < 1:
+        raise ValueError("count_per_branch deve ser >= 1.")
+    info = parse_zpub(zpub)
+    recv = derive_addresses_from_zpub(zpub, branch=0, count=count_per_branch)
+    chg = derive_addresses_from_zpub(zpub, branch=1, count=count_per_branch)
+    derived_x = [int(a.pubkey[2:], 16) for a in (*recv, *chg)]
+    sample_addrs = [(a.index, a.path, a.address) for a in recv[:10]]
+    metrics = evaluate_zpub_metrics(
+        account_pubkey_x=int.from_bytes(info.pubkey[1:], "big"),
+        chain_code=info.chain_code,
+        derived_pubkey_x_coords=derived_x,
+        secp256k1_p=_SECP256K1_P,
+        sample_addresses=sample_addrs,
+    )
+    return info, recv, chg, metrics
 
 
 def _serialize_ext_pubkey(

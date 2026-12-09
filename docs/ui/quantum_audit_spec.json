@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "screenshot": "docs/screenshots/06_Quantum_Risk_Audit.png",
+  "tab_id": "quantum",
+  "tab_title": "Quantum Audit",
+  "window_header_tabs": [
+    "BIP84 Vault",
+    "Recover & Audit",
+    "USB / Disk",
+    "Quantum Audit"
+  ],
+  "security_model": {
+    "zone_type": "HOT_ONLINE_BRIDGE",
+    "ram_interlock": "Blocks entry if wallet secrets exist in RAM until user types BITCOIN to wipe RAM and clipboard.",
+    "session_acknowledgement": "Requires explicit confirmation on first entry that blockchain queries use internet with public zpub only.",
+    "zero_network_in_core": "src/bip84_vault/ keeps zero network imports; Esplora queries run via external companion tools/seedaegis-watch-fetch.py."
+  },
+  "sections": [
+    {
+      "id": "hot_area_banner",
+      "css_class": "hot-area-bar",
+      "color_hex": "#991b1b",
+      "text": "HOT / ONLINE AREA: This tab connects to the internet to query the blockchain using ONLY your public zpub (never seed, passphrase, or zprv)."
+    },
+    {
+      "id": "input_and_controls",
+      "heading": "PUBLIC ZPUB AND SNAPSHOT INPUT (100% OFFLINE)",
+      "controls": [
+        "zpub entry (SLIP-132 public key only)",
+        "Esplora API URL entry (default: https://mempool.space/api)",
+        "Tor SOCKS5 toggle (127.0.0.1:9050)",
+        "Addresses/branch SpinButton (10..500, default: 50)",
+        "GPG AES-256 switch + passphrase entry",
+        "Primary button: Query Blockchain (zpub)",
+        "Secondary buttons: Import watch_only.json | Export Watch Query... | Import Snapshot (.json / .gpg)... | Export ELI5 Quantum Report"
+      ],
+      "live_telemetry": {
+        "status_led": "Blinking green/red during scan, solid green on completion, solid red on error",
+        "progress_bar": "Finite progress bar (0%..100%) tracking checked addresses",
+        "stop_rule": "Sequential 1-by-1 scan switching from 0/* to 1/* after 3 consecutive empty addresses and stopping after 3 empty in change",
+        "legend": [
+          "Pending",
+          "Checking",
+          "Critical",
+          "Exposed Empty",
+          "Protected",
+          "Virgin",
+          "Skipped (after 3 empty)"
+        ]
+      }
+    },
+    {
+      "id": "zpub_entropy_health",
+      "heading": "ZPUB ENTROPY HEALTH (50 RECEIVE + 50 CHANGE)",
+      "metrics": [
+        "Overall score (0-100) + status badge (SAUDÁVEL / ATENÇÃO / ANOMALIA)",
+        "M5 NAF (pubkey bit balance)",
+        "M6 Dispersion (group E(Fp) & chain_code)",
+        "100-address summary (Mean, Min, Max, % healthy)"
+      ]
+    },
+    {
+      "id": "quantum_kpis",
+      "cards": [
+        "Quantum Hygiene (0/100..100/100)",
+        "Exposed Balance (sats and %)",
+        "Protected (HASH160) (sats)",
+        "Reused / Spent (count)"
+      ]
+    },
+    {
+      "id": "migration_suggestions",
+      "heading": "MIGRATION SUGGESTIONS TO VIRGIN ADDRESSES",
+      "behavior": "Pairs each CRITICAL address with a distinct VIRGIN address (with Copy Virgin button), or shows the next fresh virgin address when no funds are at risk."
+    },
+    {
+      "id": "address_exposure_table",
+      "heading": "ADDRESS EXPOSURE AUDIT",
+      "filters": ["All", "Critical", "Exposed Empty", "Protected", "Virgin"],
+      "row_layout": [
+        "Branch badge (MAIN 0/* in blue vs CHANGE 1/* in amber)",
+        "Finite state pill (VIRGIN, PROTECTED, EXPOSED, CRITICAL, Skipped)",
+        "Derivation path (m/84'/0'/0'/0/i or /1/i)",
+        "Bech32 address (bc1q...)",
+        "Balance in BTC and sats",
+        "Active UTXO count and spent TXO count"
+      ]
+    }
+  ]
+}
